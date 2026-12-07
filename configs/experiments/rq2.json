@@ -1,0 +1,6 @@
+[
+  {"benchmark":"tau2","domain":"telecom","scheduler":"schema_order"},
+  {"benchmark":"tau2","domain":"telecom","scheduler":"base"},
+  {"benchmark":"tau2","domain":"telecom","scheduler":"fixed"},
+  {"benchmark":"tau2","domain":"telecom","scheduler":"full"}
+]

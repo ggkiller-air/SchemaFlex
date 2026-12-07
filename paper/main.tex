@@ -1,0 +1,73 @@
+\documentclass[11pt]{article}
+\usepackage[review]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{amsthm}
+\usepackage{stmaryrd}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{placeins}
+\usepackage{stfloats}
+\usepackage{capt-of}
+\newenvironment{resulttable}{\par\addvspace{.6\baselineskip}\noindent\begin{minipage}{\columnwidth}\nolinenumbers\centering\small\captionsetup{hypcap=false}}{\end{minipage}\par\addvspace{.6\baselineskip}}
+\input{tables/values}
+
+
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+
+\newcommand{\schedline}[1]{\colorbox{blue!8}{$#1$}}
+\newcommand{\method}{\textsc{SchemaFlex}}
+\newcommand{\schemagen}{\textsc{SchemaGen}}
+
+\title{SchemaFlex: Dependency-Aware Executable Working Memory for Long-Horizon Tool Interaction with Small Language Models}
+\author{Anonymous Submission}
+
+
+\begin{document}
+% Keep natural paragraph spacing instead of stretching sparse columns.
+\raggedbottom
+\setlength{\emergencystretch}{1em}
+\hyphenpenalty=100
+\exhyphenpenalty=100
+% Place the original teaser between the ACL author block and the abstract.
+\makeatletter
+\let\sfACLtitle\@maketitle
+\def\@maketitle{%
+  \sfACLtitle
+  \noindent\begin{minipage}{\textwidth}
+  \captionsetup{hypcap=false}
+\centering\includegraphics[width=.94\textwidth]{figures/Figure1_teaser.pdf}
+\captionof{figure}{Comparison of long-horizon agent execution. Conventional agents repeatedly reconstruct task state and decide the next action from context; \method{} maintains typed working memory and delegates admissible subtask selection, repair, and termination to a deterministic controller. Optional verification is limited to consequential state updates.}
+\label{fig:teaser}
+  \end{minipage}\par\medskip}
+\makeatother
+\maketitle
+\begin{abstract}
+
+Long-horizon tool interaction requires an agent to maintain task state, track dependencies and verify the effects of actions across many steps. Small language models (SLMs) must often reconstruct these global execution decisions from free-form context, even when the individual semantic operations are tractable. We introduce \method{}, a neuro-symbolic framework that turns structured working memory into an executable control artifact. Produce--consume relations among memory fields define an execution dependency structure, allowing a deterministic runtime to schedule admissible subtasks, propagate repairs and revalidate affected evidence without trajectory-level language-model planning. The SLM performs bounded semantic interpretation and action generation; optional large-model verification is restricted to consequential state updates. \schemagen{} compiles candidate schemas offline from domain documents and tool signatures. We evaluate the framework across $\tau^2$-bench, SOPBench and ToolSandbox, examining end-to-end reliability, the contributions of executable control, model dependence and schema construction.
+
+\end{abstract}
+
+\input{sections/introduction}
+% Keep the nested scheduler equation within one ACL column.
+\begingroup
+\algrenewcommand\algorithmicindent{0.75em}
+\input{sections/method}
+\endgroup
+\input{sections/evaluation}
+\input{sections/discussion}
+\bibliography{refs}
+\clearpage
+\appendix
+\input{sections/appendix}
+\end{document}

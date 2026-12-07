@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=0 SF_ROOT="$PWD" SF_SEED=300 SF_SUITE=full POLARS_MAX_THREADS=2
+export SOPBENCH_ROOT="$PWD/benchmarks/sopbench" SCHEMAFLEX_TS_SPEC_DIR="$PWD/schemas/toolsandbox"
+python3 tests/test_driver.py
+PYTHONPATH="$PWD/benchmarks/sopbench:$PWD/adapters/sopbench" .venvs/sopbench/bin/python tests/sop_control.py
+PYTHONPATH="$PWD/benchmarks/toolsandbox:$PWD/adapters/toolsandbox" .venvs/toolsandbox/bin/python tests/ts_catalog.py
+python3 tests/loopback.py "$@"

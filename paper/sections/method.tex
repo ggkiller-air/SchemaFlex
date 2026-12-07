@@ -1,0 +1,39 @@
+\section{Method}\label{sec:method}
+We consider a partially observable tool-interaction episode with a finite horizon $K$, combining backend actions and user dialogue. Success is evaluated against external task assertions. \method{} separates deterministic execution control from local semantic inference (Figure~\ref{fig:overview}); a fixed schema governs the former, while the SLM handles the latter.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.94\textwidth]{figures/figure2_overview.pdf}
+\caption{Architecture of \method{}. The schema defines typed state, entry guards, permitted actions, and completion conditions. The deterministic runtime schedules eligible subtasks using field dependencies. The small language model (SLM) initializes state, executes the active subtask, and parses observations; an optional verifier checks consequential updates.}
+\label{fig:overview}
+\end{figure*}
+
+
+\subsection{Executable Working Memory}\label{sec:problem}
+For each task family $F$, a schema $\Sigma_F$ declares typed task-state fields $S$, initialization rules, a success predicate and an ordered set of subtasks $\langle\sigma_1,\ldots,\sigma_n\rangle$. Each subtask $\sigma$ specifies an entry guard $g$, permitted actions $\mathcal A$, parse rules, a completion predicate $d$, a write allow-list $P$, and optional reset and retest conditions. The runtime evaluates these predicates using a restricted interpreter (Appendix~\ref{app:runtime}), not model-generated code. The memory thus specifies both what is known and what execution is permitted.
+
+\paragraph{State Patching.} Updater outputs are not applied directly; they pass through a schema-defined patch operator
+$\Pi_{P,\mathcal{E}}(o)=\{(f,v)\in o : (\mathrm{set},f)\in P(\sigma),\; v\in \mathcal{E}_f \cup \{\emptyset\}\}$,
+where $P(\sigma)$ is the write allow-list of the active subtask and $\mathcal{E}_f$ the enum domain of field $f$; any update outside either is discarded. This write contract confines each subtask's effects: shared diagnostic subtasks cannot set the global success field, preventing the agent from declaring the task resolved after repairing only one fault of a multi-fault episode. Together with completion predicates, retest guards, and reset rules, these checks turn many invalid state transitions into deterministic domain violations inside the schema rather than open-ended reasoning problems.
+
+
+\subsection{Dependency-Aware Orchestration}\label{sec:safeguards}
+At state $s_t$, the controller selects only from guard-eligible pending subtasks $\mathcal C_t=\{\sigma:g(\sigma,s_t)\}$. An active incomplete subtask remains sticky; otherwise the scheduler selects the next subtask from this set, breaking ties by base order. It cannot create new subtasks or relax their guards.
+
+\paragraph{Produce--Consume Index.}
+For each subtask $\sigma$, $\mathrm{prod}(\sigma)$ contains fields targeted by its parse rules and write allow-list, while $\mathrm{cons}(\sigma)$ contains fields referenced by guards and action conditions. Let $G$ be the fields used by the success predicate and closure flag. After pruning guards already falsified by known state, let $\mathcal{L}_s(X)$ contain the live pending repairs and live pending subtasks whose produce set intersects $X$. The needed set is
+\[
+N(s)=\mu X.\left(G\cup\!\bigcup_{\sigma\in\mathcal{L}_s(X)}\!\mathrm{cons}(\sigma)\right),
+\]
+the least fixed point containing the consumed fields of every live repair or producer of a field already needed. It therefore identifies fields relevant to the goal under the declared dependencies.
+
+\paragraph{Priority Tiers.}
+Eligible subtasks are ranked as \textbf{T4 repair} $\succ$ \textbf{T3 closer} $\succ$ \textbf{T2 informative diagnostic} $\succ$ \textbf{T1 deferred}. T4 mutates backend or device state; T3 verifies a goal field after a repair; T2 writes an unknown field in $N(s_t)$ or performs a necessary post-repair retest; and T1 contains off-chain probes, redundant measurements, and premature retests. This ordering prioritizes state-changing repairs and goal-relevant evidence while demoting redundant confirmation.
+
+
+\paragraph{Repair and revalidation.} Entering a subtask clears its declared stale fields. Post-repair retest conditions restrict subsequent actions, and goal-critical fields can only be updated from their corresponding measurement. A failed retest is demoted while relevant diagnostics remain. Continued user feedback after closure can reopen affected goal fields. These rules prevent old evidence from satisfying a new verification requirement. The controller stops when the success predicate holds or the episode ends; the full execution loop and boundedness discussion are in Appendix~\ref{app:runtime}.
+
+\subsection{Bounded Semantic Execution}\label{sec:verify}
+The SLM initializes state from the ticket, executes the active subtask using its permitted actions, and proposes state patches from observations. Device actions are communicated as atomic instructions; missing elicitable context is requested from the user. A budgeted large-model verifier may re-parse consequential updates (e.g., terminal measurements, protected writes or conflicting evidence). The verifier cannot select subtasks, actions or termination; its output passes through the same write contract. Appendix~\ref{app:interface} details the routing and interfaces.
+
+\subsection{Automatic Schema Construction}
+\schemagen{} extracts candidate task families, tool semantics, fields and subtasks from domain documents and tool signatures. A deterministic compiler translates these candidates into the DSL and validates references, types, guards and writes. Bounded development-time feedback may correct parsing or execution instructions. The deployed schema remains fixed: no online workflow search or schema adaptation occurs. Construction provenance and correction scope are described in Appendix~\ref{app:audit}.

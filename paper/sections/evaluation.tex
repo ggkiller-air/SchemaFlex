@@ -1,0 +1,38 @@
+\section{Experiments}\label{sec:experiments}
+\subsection{Experimental Setup}\label{sec:setup}
+\paragraph{Benchmarks.} The planned matched study covers all 2,449 $\tau^2$ dialogue tasks in the recorded evaluation pool (2,285 Telecom, 50 Airline, 114 Retail) \cite{barres2025tau2bench}, 261 SOPBench tasks \cite{li2025sopbench}, and 54 ToolSandbox scenarios \cite{lu2025toolsandbox}. We fix task IDs, customer checkpoint, seeds, evaluator and per-domain step budgets within each comparison. The upstream benchmark version and completeness must be verified before reporting the final results. ToolSandbox uses the recorded selection and evaluator described in Appendix~\ref{app:protocol}.
+
+\paragraph{Systems.} We compare direct GPT-5.4 tool use, ReAct, HiAgent and native LightWM against \method{} with and without agent-side GPT-5.4 verification. All SLM systems in the main comparison use Qwen3-8B. Customer simulation is separate from agent-side verification. Historical measurements under incompatible protocols are reported separately in Appendix~\ref{app:original}.
+
+\paragraph{Procedural information.}\label{sec:inputs}
+We began the expert Telecom schema with the benchmark workflow documentation. Results and failed trajectories from the development task set may have informed subsequent edits. We therefore treat these tasks as development-exposed. The available records do not establish whether the expert also consulted fault catalogs or evaluator conditions. For the compiled Telecom schema we can trace development cases back to specific evaluation-pool IDs (Section~\ref{sec:rq3}). These are distinct construction histories.
+
+For SOPBench, the adapter derives constraint patterns from the domain tasks, reads the visible procedure at runtime, and uses the benchmark graph compiler. The Library adapter also queries a database getter to check constraints. ToolSandbox selects a schema family by scenario name. Matching the model and evaluator alone therefore does not ensure equal access to procedural information.
+
+\paragraph{Schema sources.}
+We compare schema sources under a fixed runtime on Telecom Solo (2,285 tasks without a simulated customer), ALFWorld (50 valid-unseen tasks across six families) \cite{shridhar2021alfworld}, and ToolSandbox (54 scenarios) \cite{lu2025toolsandbox}. ToolSandbox retains state, tool and minefield checks and excludes milestones that evaluate only the wording of the final response.
+
+\paragraph{Metrics.} Success rate (SR) is the fraction of assigned attempts that succeed, including timeouts in the denominator. Steps and tokens are means per attempt. Cost per success includes failed attempts. We account for local inference and verification separately from customer simulation. Underlines and empty plots mark pending or unvalidated results.
+
+\subsection{Main Results}\label{sec:rq1}
+\input{tables/system}
+Table~\ref{tab:system} will report the matched comparison across domains and benchmarks. The primary comparison uses the verifier-free system; the augmented row isolates the effect of enabling verification under otherwise identical settings.
+
+\subsection{Effectiveness of Executable Memory}\label{sec:rq2}
+Tables~\ref{tab:scheduler} and~\ref{tab:components} separate procedural knowledge, executable control, and individual runtime mechanisms. All variants share a predeclared Telecom task set, seeds, and budget; Appendix~\ref{app:protocol} records the configuration.
+\input{tables/scheduler}
+
+\subsection{Model Dependency and Efficiency}\label{sec:rq4}
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{figures/backbone_comparison.pdf}
+\caption{Effect of backbone size and family on success rate (\%). (a) Qwen3 models at 1.7B, 4B, and 8B parameters; (b) models from different families at comparable sizes. ReAct and \method{} use paired tasks and matched interfaces within each comparison, without agent-side verification. Measurements are pending.}\label{fig:backbone}
+\end{figure*}
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{figures/success_cost.pdf}
+\caption{Reliability versus inference cost on the full matched $\tau^2$ dialogue pool. Each point will represent one of the six systems in Table~\ref{tab:system}. Cost per success includes agent-side local inference and verification across all attempts, including failures, but excludes customer simulation. Measurements are pending.}\label{fig:cost}
+\end{figure}
+Figures~\ref{fig:backbone} and~\ref{fig:cost} examine model dependence and the reliability--cost trade-off. The backbone comparisons share a task pool; the cost analysis reuses the six main systems. Appendix~\ref{app:protocol} records model revisions, action interfaces, verifier usage, and inference latency.
+
+\subsection{Automatic Schema Construction}\label{sec:rq3}
+\input{tables/schema}
+Holding the execution framework and model fixed, we vary the schema source: expert-authored, automatically compiled before correction, and compiled after bounded correction. The archived results are retained in Table~\ref{tab:schema} only as a separately identified historical comparison. We additionally record induction cost, correction effort and performance outside the development-exposed IDs. Exact-ID exclusion does not establish generalization to unseen fault families (Appendix~\ref{app:audit}).

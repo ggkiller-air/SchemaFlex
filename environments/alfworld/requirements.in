@@ -1,0 +1,8 @@
+textworld[pddl]==1.7.0
+numpy==1.26.4
+PyYAML==6.0.2
+tqdm==4.67.1
+termcolor==2.5.0
+openai==1.71.0
+httpx==0.27.2
+requests==2.32.5

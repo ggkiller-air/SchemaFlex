@@ -1,0 +1,50 @@
+\section{Schema sources, exposure and failure attribution}\label{app:audit}
+
+\subsection{Provenance of the two schemas}
+Expert and compiled schemas have different provenance. For the expert Telecom schema the starting point was the benchmark workflow documentation, and the later iteration history is incomplete. In the automatic pipeline the development records include 40 distinct failure IDs in the larger case file and 14 distinct IDs in the repair records. All are in the development-exposed subset. Failure information was available during offline correction. These files alone do not show that the deployed agent accessed evaluator outcomes during a task.
+
+\begin{resulttable}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lp{.44\linewidth}@{}}
+\toprule
+Induction record & Verified value\\
+\midrule
+Telecom induction model & \val{induct-tel}\\
+ALFWorld induction model & \val{induct-alf}\\
+ToolSandbox induction model & \val{induct-tool}\\
+Solo pre-correction artifact & \val{artifact-before}\\
+Solo deployed artifact & \val{artifact-after}\\
+\bottomrule
+\end{tabular*}
+\captionof{table}{Offline schema-construction provenance for Telecom, ALFWorld, and ToolSandbox. Model identifiers refer to induction requests, and artifact identifiers distinguish the pre-correction and deployed Telecom Solo schemas. Blank cells mark unverified records.}\label{tab:induction}
+\end{resulttable}
+
+\begin{resulttable}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lr@{}}
+\toprule
+Earliest supported cause & Cases\\
+\midrule
+Missing or unreachable schema branch & \val{audit-coverage}\\
+Observation parsing or action execution & \val{audit-parse}\\
+Scheduling or revalidation & \val{audit-schedule}\\
+Environment or budget & \val{audit-env}\\
+Unresolved & \val{audit-unknown}\\
+\midrule
+Selected for review & 30\\
+\bottomrule
+\end{tabular*}
+\captionof{table}{Failure attribution for a fixed sample of 30 of the 239 failed multimedia messaging (MMS) tasks outside the development-exposed Telecom Solo IDs. Each case is assigned its earliest supported cause; unresolved cases lack sufficient evidence. Underlines indicate pending trajectory annotation.}\label{tab:failureaudit}
+\end{resulttable}
+
+
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{figures/schema-outcomes.pdf}
+\caption{Success of the deployed compiled schema on 2,285 Telecom Solo tasks. (A) Exact task-ID overlap with the 90-task development subset; (B) success by family among the 2,195 remaining tasks. Labels give successes / assigned tasks; bars show percentages. Multimedia messaging (MMS) achieves 1,715/1,954 (87.8\%). Fault types may overlap across partitions.}\label{fig:split}
+\end{figure*}
+
+\subsection{How to read the overlap check}
+An identifier encodes a task family, injected faults and a persona. The exclusion in Figure~\ref{fig:split} removes an entire identifier even when only one trace for it appeared in the correction records. It cannot exclude the same fault under a different persona or a related combination of faults. The 89.1\% result therefore describes performance outside the directly exposed subset. A claim about generalization to unseen fault families would require a different split.
+
+\paragraph{Structural and semantic edits.} The induction model proposes a representation of fields, subtasks and tool signatures. The compiler checks references and declared writes. The bounded correction stage can change instructions for parsing evidence or executing an existing action. It does not automatically accept structural edits to the graph. A validator can check that a named tool exists. It cannot infer from that fact that the workflow includes every required repair.
+
+\subsection{Coding the 30 failed cases}
+The sample is fixed by sorting the 239 eligible task identifiers by their SHA-256 digest with the common prefix \texttt{schemaflex-20261206|} and retaining the first 30. For each task, the annotation record identifies the first supported divergence, relevant field or node, required action, and evidence in the failed and expert traces. A missing branch requires evidence that the required action is unavailable or unreachable. An available action paired with an incorrectly parsed observation points to a different cause. A timeout alone does not settle which of these occurred. Cases remain unresolved when the available records cannot distinguish them.

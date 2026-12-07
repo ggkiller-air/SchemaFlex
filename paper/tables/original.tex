@@ -1,0 +1,25 @@
+\begin{resulttable}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}\toprule
+Agent & Steps & Raw & Hit rate & Adjusted\\\midrule
+\multicolumn{5}{@{}l}{\emph{$\tau^2$ dialogue}}\\
+ReAct & 36.0 & 1,984,049 & 93.9\% & 456,115\\
+HiAgent & 65.1 & 2,129,136 & 93.9\% & 662,545\\
+LightWM & \textbf{25.7} & 531,383 & 93.2\% & 109,640\\
+SchemaFlex & 84.7 & \textbf{41,897} & \textbf{94.0\%} & \textbf{12,481}\\
+\midrule
+\multicolumn{5}{@{}l}{\emph{SOPBench}}\\
+ReAct & \textbf{5.0} & 124,115 & 87.4\% & 36,165\\
+HiAgent & 10.6 & 337,057 & 53.6\% & 187,617\\
+LightWM & 8.3 & 9,692 & \textbf{98.4\%} & \textbf{2,325}\\
+SchemaFlex & 7.9 & \textbf{8,095} & 97.5\% & 2,473\\
+\midrule
+\multicolumn{5}{@{}l}{\emph{ToolSandbox}}\\
+ReAct & 10.0 & 16,617 & \textbf{88.8\%} & 3,780\\
+HiAgent & 10.0 & 20,834 & 81.1\% & 6,262\\
+LightWM & \textbf{7.2} & 5,525 & 59.3\% & 2,831\\
+SchemaFlex & 8.3 & \textbf{4,583} & 60.8\% & \textbf{2,289}\\
+\bottomrule
+\end{tabular*}
+\captionof{table}{Historical efficiency by benchmark and agent. Steps are averaged per assigned attempt; raw and adjusted tokens per success include failed attempts. Hit rate is the recorded cache-hit rate; adjusted usage weights cached input by 0.1. No GPT-5.4 efficiency record is available. Success rates appear in Table~\ref{tab:oldresults}.}\label{tab:historical}
+\end{resulttable}

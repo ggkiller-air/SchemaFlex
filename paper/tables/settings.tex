@@ -1,0 +1,11 @@
+\begin{resulttable}
+\begin{tabular}{@{}p{.225\linewidth}p{.69\linewidth}@{}}\toprule
+Population & Horizon and evaluator\\\midrule
+$\tau^2$ dialogue & 2,449 tasks with a GPT-5.4 customer. Domain limits include 100 steps in Telecom and 50 in Airline. Domain assertions score each episode.\\
+SOPBench & 261 Hotel and Library tasks. Up to 20 turns and 10 actions where applicable. Workflow, constraint, database and call-graph checks.\\
+ToolSandbox & 54 scenarios. At most 30 messages, with user-reply caps of 3 or 5. Task-state, tool and minefield checks.\\
+Telecom Solo & 2,285 tasks, no simulated user. Qwen3-8B, 100 steps, seed 300.\\
+ALFWorld & 50 valid-unseen tasks across six families. The TextWorld win flag is scored within 50 steps. Optional induction traces came from valid-seen.\\\bottomrule
+\end{tabular}
+\captionof{table}{Original evaluation populations, episode budgets, and scoring rules for the historical comparisons. The customer model is distinct from agent-side verification. These settings need not match the planned dialogue comparison in Table~\ref{tab:config}.}\label{tab:histconfig}
+\end{resulttable}

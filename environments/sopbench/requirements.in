@@ -1,0 +1,6 @@
+openai==1.71.0
+httpx==0.27.2
+tqdm==4.67.1
+numpy==1.26.4
+termcolor==2.5.0
+requests==2.32.5

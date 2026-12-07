@@ -1,0 +1,6 @@
+{
+  "REPLAN": "1", "GROUND": "1", "ELICIT": "1", "SEQ": "1",
+  "THRU": "1", "THRU_V1": "1", "PROV": "1", "UNLATCH": "1",
+  "REPLY": "1", "DIAG": "0", "SAGE": "0", "SUPERVISOR": "0",
+  "SHOTGUN": "0", "WATCHDOG": "0", "HIEXEC": "0", "HILO_MAX": "12"
+}

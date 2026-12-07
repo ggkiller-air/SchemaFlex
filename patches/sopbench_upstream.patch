@@ -1,0 +1,114 @@
+diff --git a/run_simulation.py b/run_simulation.py
+index 80dcebc..38d0d2e 100644
+--- a/run_simulation.py
++++ b/run_simulation.py
+@@ -16,6 +16,7 @@ from swarm.llm_handler import OpenAIHandler, _cleanup_all_handlers
+ from swarm.util import function_to_json, _generate_random_id
+ from env.evaluator import count_constraint_units
+ from env.task import task_default_dep_full, task_initializer
++from hiagent_agent import UsageRecorder
+ 
+ # Store handlers for cleanup
+ _handlers = []
+@@ -308,7 +309,9 @@ def main():
+             tool_calling=True,
+         )
+         _handlers.append(openai_handler)
+-        
++        # per-task token accounting, stored as sf_usage for summarize_schemaflex_metrics.py
++        usage_recorder = UsageRecorder(openai_handler)
++
+         # Initialize assistant agent once
+         assistant_agent = Agent(
+             name="domain assistant",  # Will be updated for each task
+@@ -387,6 +390,7 @@ def main():
+                     continue
+             
+             # Run the task until we have enough runs
++            usage_recorder.reset()
+             num_retry = 0
+             while len(runs) < args.num_run_per_interaction and num_retry <= args.max_num_retries:
+                 try:
+@@ -459,6 +463,8 @@ def main():
+                 },
+                 "task": tasks[i],
+                 "interactions": runs,
++                # falls back to the previously saved usage when a task is resume-skipped
++                "sf_usage": usage_recorder.snapshot() or (result or {}).get("sf_usage") or {},
+             }
+             
+             if i < len(results):
+diff --git a/swarm/constants.py b/swarm/constants.py
+index 1a6ebe8..d5fa85f 100644
+--- a/swarm/constants.py
++++ b/swarm/constants.py
+@@ -4,6 +4,7 @@ OPENAI_MODELS = [
+     "gpt-5",
+     "gpt-5-mini",
+     "gpt-5-nano",
++    "gpt-5.4",
+     
+     # GPT-4 variants
+     "gpt-4o", # -> gpt-4o-2024-08-06
+@@ -62,6 +63,7 @@ FIREWORKS_MODELS = {
+ 
+ # 3B-32B Models
+ OSS_MODELS = {
++    "qwen3-8b": "qwen3-8b",  # served by external vLLM, see SOPBENCH_VLLM_URL in llm_handler
+     "llama3.3-70b-instruct": "meta-llama/Llama-3.3-70B-Instruct",
+     "llama3.1-70b-instruct": "meta-llama/Llama-3.1-70B-Instruct",
+     "qwen2.5-72b-instruct": "Qwen/Qwen2.5-72B-Instruct",
+@@ -149,6 +151,7 @@ FUNCTION_CALLING_MODELS = {
+         "gpt-5",
+         "gpt-5-mini",
+         "gpt-5-nano",
++        "gpt-5.4",
+         "gpt-4o",
+         "gpt-4o-2024-11-20",
+         "gpt-4o-mini",
+diff --git a/swarm/core.py b/swarm/core.py
+index 066c92d..a914c1e 100644
+--- a/swarm/core.py
++++ b/swarm/core.py
+@@ -204,7 +204,8 @@ class Swarm:
+                     }
+                     agent_history.append(new_message)
+                 else: # assistant agent
+-                    if message["content"]:
++                    # openai SDK to_dict() omits content when it is None (pure tool-call turns)
++                    if message.get("content"):
+                         new_message = {
+                             "role": "user",
+                             "content": message["content"],
+diff --git a/swarm/llm_handler.py b/swarm/llm_handler.py
+index 467debc..2d48414 100644
+--- a/swarm/llm_handler.py
++++ b/swarm/llm_handler.py
+@@ -159,6 +159,18 @@ class OpenAIHandler:
+     
+     def _init_vllm(self, num_gpus: int, gpu_memory_utilization: float) -> None:
+         """Initialize VLLM backend."""
++        # SOPBENCH_VLLM_URL: use an already-running OpenAI-compatible server
++        # instead of launching a new vLLM subprocess
++        external_url = os.getenv("SOPBENCH_VLLM_URL")
++        if external_url:
++            self.client = OpenAI(base_url=external_url, api_key="EMPTY")
++            self.process = None
++            served = requests.get(f"{external_url}/models", proxies={"http": None, "https": None}).json()
++            served_ids = [m["id"] for m in served["data"]]
++            assert self.model_name_huggingface in served_ids, \
++                f"{self.model_name_huggingface} not served at {external_url}: {served_ids}"
++            print(f"Using external vLLM at {external_url} (served: {served_ids})")
++            return
+         self.VLLM_PORT = random.randint(3000, 8000)
+         self.client = OpenAI(
+             base_url=f"http://localhost:{self.VLLM_PORT}/v1", 
+@@ -538,7 +550,7 @@ class OpenAIHandler:
+             if self.backend in ["openai", "vllm"]:
+                 if not any(_ in self.model_name_huggingface for _ in ["o1", "o3", "o4"]):
+                     chat_completion_params["parallel_tool_calls"] = test_entry.get("parallel_tool_calls", False)
+-                if self.model_name_huggingface in ["gpt-5", "gpt-5-mini", "gpt-5-nano"]:
++                if self.model_name_huggingface in ["gpt-5", "gpt-5-mini", "gpt-5-nano", "gpt-5.4"]:
+                     # Replace max_tokens with max_completion_tokens
+                     max_completion_tokens = chat_completion_params.get("max_tokens", 1024)
+                     del chat_completion_params["max_tokens"]

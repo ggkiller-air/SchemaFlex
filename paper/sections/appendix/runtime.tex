@@ -1,0 +1,50 @@
+\section{Runtime specification and safeguards}\label{app:runtime}
+\paragraph{Guard/Predicate Language.} Task state is a set of typed fields $S$, and every entry guard $g(\sigma)$, per-action condition, completion predicate $d(\sigma)$, retest guard, and success predicate is written in one small language over $S$, evaluated by a fixed interpreter rather than unrestricted code. Writing $\mathit{Field}$ for a declared field name and $\mathit{Lit}$ for a field value, its grammar is
+\begin{align*}
+\langle\mathit{Guard}\rangle &::= \langle\mathit{Disjunct}\rangle \mid \texttt{always} \mid \texttt{never} \mid \varepsilon\\
+\langle\mathit{Disjunct}\rangle &::= \langle\mathit{Conjunct}\rangle\ (\texttt{or}\ \langle\mathit{Conjunct}\rangle)^{*}\\
+\langle\mathit{Conjunct}\rangle &::= \langle\mathit{Atom}\rangle\ (\texttt{and}\ \langle\mathit{Atom}\rangle)^{*}\\
+\langle\mathit{Atom}\rangle &::= \mathit{Field}\ ({=}{=}\mid{!}{=})\ \langle\mathit{Lit}\rangle \mid \mathit{Field}
+\end{align*}
+a fixed two-level disjunctive normal form with no nesting or negation; a bare $\mathit{Field}$ tests truthiness. Its meaning is the evaluator $\llbracket\cdot\rrbracket: \mathit{Guard}\times S \to \mathbb{B}$, given by structural recursion, e.g.\ $\llbracket f{=}{=}v\rrbracket(s) = (s(f){=}v)$ and $\llbracket c_1\ \texttt{and}\ c_2\rrbracket(s) = \llbracket c_1\rrbracket(s) \wedge \llbracket c_2\rrbracket(s)$ (dually for \texttt{or}). Algorithm~\ref{alg:schemaflex} calls this one evaluator at every guard, completion, and retest check, so its control flow reduces entirely to this language plus the scheduler of Section~\ref{sec:safeguards}; it deliberately excludes free-form computation, as the natural-language parse rules mapping raw tool or user text to candidate $(f,v)$ pairs remain unstructured prompt text outside this grammar.
+
+
+\begin{algorithm}[t]
+\small
+\caption{Online execution of \method{}. Shaded lines implement deterministic dependency-aware scheduling. After initialization, model calls are confined to observation perception (including optional verification) and bounded action execution. The runtime evaluates completion and termination against the live state.}
+\label{alg:schemaflex}
+\begin{algorithmic}[1]
+\Require Ticket $q$, schema $\Sigma_F$, horizon $K$, verifier budget $B$
+\State $s_0 \gets \pi_{\mathrm{init}}(q;\Sigma_F)$;\; $\sigma \gets \bot$;\; $o_0 \gets \emptyset$
+\State $\mathcal{I} \gets \mathrm{CausalIndex}(\Sigma_F)$ \Comment{prod/cons index; offline, once per family}
+\For{$t=1$ to $K$}
+    \State $s_t \gets \textsc{Perceive}(o_{t-1}, s_{t-1}, \sigma;\Sigma_F, B)$ \Comment{$\pi_{\mathrm{upd}}$, $\pi_{\mathrm{verify}}$, $\Pi_{P,\mathcal{E}}$}
+    \State \textbf{if} $\sigma \neq \bot$ \textbf{and} $d(\sigma, s_t)$ \textbf{then} $\sigma \gets \bot$ \Comment{subtask done}
+    \State \textbf{if} $\mathrm{Success}(s_t)$ \textbf{then} \Return $\mathrm{Stop}$
+    \If{$\sigma = \bot$} \Comment{sticky subtask never preempted}
+        \State \schedline{\mathcal{C}_t \gets \{\sigma_i : g(\sigma_i, s_t)\}} \Comment{guard-eligible set}
+        \State \schedline{N_t \gets \mathrm{NeededSet}(s_t; \mathcal{I})} \Comment{causal fixpoint}
+        \State \schedline{\sigma \gets \arg\max\nolimits_{\mathcal{C}_t} \mathrm{Tier}(\cdot\,, N_t)}
+        \Statex \hfill {\small $\triangleright$ T4 $\succ$ T3 $\succ$ T2 $\succ$ T1 (see Sec.~\ref{sec:safeguards})}
+    \EndIf
+    \State $a_t \gets \pi_{\mathrm{exe}}(s_t, \mathrm{Spec}(\sigma))$; execute if agent-side, else instruct user; observe $o_t$
+\EndFor
+\State \Return failure
+\end{algorithmic}
+\end{algorithm}
+
+
+\paragraph{Grounded Instruction and Elicitation.}
+Device-side actions cross a dialogue seam where an unconstrained executor may invent interface steps or combine a repair and retest. The orchestrator instead emits one atomic schema-recorded action per turn and, when a required ticket-context field has no producer, asks one closed-form question before resuming execution. These operations change communication only, never eligibility.
+
+\paragraph{Retest Deferral.}
+Goal retests consume a full user round-trip and are uninformative before repair or while unresolved diagnostics remain. The scheduler therefore defers them until at least one repair has completed and the remaining goal-relevant evidence is resolved. A retest that still reports failure is demoted while diagnostics search for another root cause, preventing repeated wrong-repair--retest cycles.
+
+\paragraph{Termination and No Livelock.}
+Both the subtask set and the $m$ schema fields are finite. The needed-set operator is monotone on the finite lattice $2^{\mathrm{Fields}(\Sigma_F)}$, so iteration from $G$ reaches its least fixed point within at most $m$ rounds. Guard evaluation, fixed-point computation, and tier selection are therefore bounded, and Algorithm~\ref{alg:schemaflex} terminates after at most the explicit horizon $K$.
+
+This horizon bound excludes infinite execution. The targeted repair--retest livelock is also blocked: after a failed closer, the retest is demoted to T1 until a genuinely new T4 repair occurs. Without such a repair, each eligible T2 step must fill a previously unknown diagnostic field, of which there are at most $m$. Thus the closer cannot be selected indefinitely without intervening information or a new repair. We do not claim a universal decreasing potential for every possible dialogue trajectory; closure may be explicitly reopened when new user evidence invalidates it.
+
+\paragraph{Provenance Constraints.}
+Goal-critical verification fields may be written only from the reply to their own measurement action, preventing acknowledgments of a repair from being misread as successful verification. Continued user interaction after closure clears the resolved flag and reopens the affected goal fields.
+

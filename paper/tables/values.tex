@@ -1,0 +1,148 @@
+% Enter values inside the last pair of braces. Empty braces produce an empty PDF cell.
+% Use percentages (e.g. 83.2) without a percent sign in SR columns.
+% Escape TeX special characters in free-text values. No value defaults to zero.
+\newcommand{\setrecord}[2]{\expandafter\def\csname sfvalue:#1\endcsname{#2}}
+\newcommand{\val}[1]{\ifcsname sfvalue:#1\endcsname\csname sfvalue:#1\endcsname\else\PackageError{SchemaFlex}{Unknown result key #1}{Add it to tables/values.tex}\fi}
+% Leave a visible writing line for a requested measurement, with zero reserved for measured values.
+\newcommand{\measurement}[1]{\ifcsempty{sfvalue:#1}{\textcolor{black!45}{\rule{1.9em}{.35pt}}}{\val{#1}}}
+\newcommand{\domainrow}[1]{\measurement{#1-tel}&\measurement{#1-air}&\measurement{#1-ret}&\measurement{#1-all}}
+\newcommand{\resourcecells}[1]{\measurement{#1-calls}&\measurement{#1-in}&\measurement{#1-out}&\measurement{#1-sec}}
+
+% RQ1 and RQ4. light = LightWM, ours = Qwen3-8B SchemaFlex WITHOUT verifier (shared), verified = WITH verifier, q17/q4 = smaller SchemaFlex.
+\setrecord{light-tel}{}
+\setrecord{light-air}{}
+\setrecord{light-ret}{}
+\setrecord{light-all}{}
+\setrecord{ours-tel}{}
+\setrecord{ours-air}{}
+\setrecord{ours-ret}{}
+\setrecord{ours-all}{}
+\setrecord{verified-tel}{}
+\setrecord{verified-air}{}
+\setrecord{verified-ret}{}
+\setrecord{verified-all}{}
+\setrecord{q17-tel}{}
+\setrecord{q17-air}{}
+\setrecord{q17-ret}{}
+\setrecord{q17-all}{}
+\setrecord{q4-tel}{}
+\setrecord{q4-air}{}
+\setrecord{q4-ret}{}
+\setrecord{q4-all}{}
+
+% RQ2. Success percent and mean environment steps per assigned episode.
+\setrecord{base-sr}{}
+\setrecord{base-steps}{}
+\setrecord{screen-sr}{}
+\setrecord{screen-steps}{}
+\setrecord{rank-sr}{}
+\setrecord{rank-steps}{}
+
+% Optional RQ2 control. Use one common Telecom task list, seeds and step cap.
+\setrecord{ctrl-n}{}
+\setrecord{ctrl-react-sr}{}
+\setrecord{ctrl-react-steps}{}
+\setrecord{ctrl-guide-sr}{}
+\setrecord{ctrl-guide-steps}{}
+\setrecord{ctrl-base-sr}{}
+\setrecord{ctrl-base-steps}{}
+\setrecord{ctrl-selected-sr}{}
+\setrecord{ctrl-selected-steps}{}
+
+% RQ3. Conditional matched Solo result, success percent.
+\setrecord{initial-solo}{}
+
+% Appendix. Actual matched-run protocol.
+\setrecord{user-model}{}
+\setrecord{local-revs}{}
+\setrecord{selector}{}
+\setrecord{schema-version}{}
+\setrecord{seeds}{}
+\setrecord{limits}{}
+\setrecord{decoding}{}
+\setrecord{user-decoding}{}
+\setrecord{verifier-config}{}
+\setrecord{verified-domains}{}
+
+% RQ1. Verifier calls, input/output tokens, and time per assigned episode.
+\setrecord{tel-calls}{}
+\setrecord{tel-in}{}
+\setrecord{tel-out}{}
+\setrecord{tel-sec}{}
+\setrecord{air-calls}{}
+\setrecord{air-in}{}
+\setrecord{air-out}{}
+\setrecord{air-sec}{}
+\setrecord{ret-calls}{}
+\setrecord{ret-in}{}
+\setrecord{ret-out}{}
+\setrecord{ret-sec}{}
+\setrecord{all-calls}{}
+\setrecord{all-in}{}
+\setrecord{all-out}{}
+\setrecord{all-sec}{}
+
+% Appendix. Induction record.
+\setrecord{induct-tel}{}
+\setrecord{induct-alf}{}
+\setrecord{induct-tool}{}
+\setrecord{artifact-before}{}
+\setrecord{artifact-after}{}
+
+% Appendix. Failure audit (mutually exclusive counts totalling 30 once complete).
+\setrecord{audit-coverage}{}
+\setrecord{audit-parse}{}
+\setrecord{audit-schedule}{}
+\setrecord{audit-env}{}
+\setrecord{audit-unknown}{}
+
+% Table 5B. Fill the short Llama suffix, number of paired tasks and success counts (not percentages) after checking both runs.
+\setrecord{llama-id}{}
+\setrecord{llama-n}{}
+\setrecord{llama-react}{}
+\setrecord{llama-ours}{}
+\setrecord{gpt-tel}{}
+\setrecord{gpt-air}{}
+\setrecord{gpt-ret}{}
+\setrecord{gpt-all}{}
+\setrecord{gpt-sop}{}
+\setrecord{gpt-tool}{}
+\setrecord{react-tel}{}
+\setrecord{react-air}{}
+\setrecord{react-ret}{}
+\setrecord{react-all}{}
+\setrecord{react-sop}{}
+\setrecord{react-tool}{}
+\setrecord{hi-tel}{}
+\setrecord{hi-air}{}
+\setrecord{hi-ret}{}
+\setrecord{hi-all}{}
+\setrecord{hi-sop}{}
+\setrecord{hi-tool}{}
+\setrecord{light-sop}{}
+\setrecord{light-tool}{}
+\setrecord{ours-sop}{}
+\setrecord{ours-tool}{}
+\setrecord{verified-sop}{}
+\setrecord{verified-tool}{}
+\setrecord{ctrl-react-tokens}{}
+\setrecord{ctrl-guide-tokens}{}
+\setrecord{ctrl-base-tokens}{}
+\setrecord{ctrl-selected-tokens}{}
+\setrecord{abl-filter-sr}{}
+\setrecord{abl-filter-tokens}{}
+\setrecord{abl-priority-sr}{}
+\setrecord{abl-priority-tokens}{}
+\setrecord{abl-repair-sr}{}
+\setrecord{abl-repair-tokens}{}
+\setrecord{abl-reval-sr}{}
+\setrecord{abl-reval-tokens}{}
+\setrecord{expert-solo}{}
+\setrecord{expert-alf}{}
+\setrecord{expert-tool}{}
+\setrecord{auto-solo}{}
+\setrecord{auto-alf}{}
+\setrecord{auto-tool}{}
+\setrecord{fix-solo}{}
+\setrecord{fix-alf}{}
+\setrecord{fix-tool}{}

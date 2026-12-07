@@ -1,0 +1,6 @@
+\section{Historical fault-depth analysis}\label{app:failure}
+\begin{figure*}[t]
+\centering\includegraphics[width=.72\textwidth]{figures/evidence.pdf}
+\caption{Historical Telecom dialogue success rate (\%) for SchemaFlex, SLM-ReAct, and SLM-HiAgent, grouped by the number of simultaneous faults across 2,285 tasks. Groups with eight and nine faults contain 69 and nine tasks, respectively. Task composition varies with fault count; results use the original protocol.}\label{fig:depth}
+\end{figure*}
+This analysis is descriptive: task composition varies with fault count. For future matched runs we record the earliest incomplete stage (identification, repair, verification, or closure), using external trajectory evidence rather than the controller's own success flag. Stage counts alone cannot distinguish a missing schema branch from an observation-interpretation error.

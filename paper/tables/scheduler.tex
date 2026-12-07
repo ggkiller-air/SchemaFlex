@@ -1,0 +1,29 @@
+\begin{resulttable}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Method & SR (\%) & Tokens\\
+\midrule
+ReAct & \measurement{ctrl-react-sr} & \measurement{ctrl-react-tokens}\\
+ReAct + Schema Prompt & \measurement{ctrl-guide-sr} & \measurement{ctrl-guide-tokens}\\
+SchemaFlex (Fixed Order) & \measurement{ctrl-base-sr} & \measurement{ctrl-base-tokens}\\
+SchemaFlex (Full) & \measurement{ctrl-selected-sr} & \measurement{ctrl-selected-tokens}\\
+\bottomrule
+\end{tabular*}
+\captionof{table}{Knowledge versus executable control on matched Telecom tasks (Qwen3-8B, no verifier). Schema Prompt gives ReAct the same fields, guards, actions, dependencies, and termination conditions in text. Fixed Order replaces dynamic selection but retains runtime constraints. SR: success rate; Tokens: mean per attempt. Underlines mark pending values.}\label{tab:scheduler}
+\end{resulttable}
+\begin{resulttable}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Method & SR (\%) & Tokens\\
+\midrule
+SchemaFlex (Full) & \measurement{ctrl-selected-sr} & \measurement{ctrl-selected-tokens}\\
+w/o Dependency Filtering & \measurement{abl-filter-sr} & \measurement{abl-filter-tokens}\\
+w/o Priority Ranking & \measurement{abl-priority-sr} & \measurement{abl-priority-tokens}\\
+w/o Repair Propagation & \measurement{abl-repair-sr} & \measurement{abl-repair-tokens}\\
+w/o Revalidation & \measurement{abl-reval-sr} & \measurement{abl-reval-tokens}\\
+\bottomrule
+\end{tabular*}
+\captionof{table}{Component ablation on matched Telecom tasks (Qwen3-8B, no verifier). Each variant removes one mechanism where separable. SR: success rate; Tokens: mean per attempt. Full shares the reference in Table~\ref{tab:scheduler}. Underlines mark pending values.}\label{tab:components}
+\end{resulttable}

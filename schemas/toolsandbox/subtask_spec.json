@@ -1,0 +1,1263 @@
+{
+  "__doc__": "Subtask type library for the ToolSandbox multi_tool Base scenarios. Same shape as tau2-bench/memory/subtask_spec.json: each type has base_actions (tool + arg template), executor_sys_rules, parse_rules, patch_ops_policy (StateUpdater allow-list) and done_when_all. Arg values of the form <task_state.field> are placeholders resolved against the live task_state.",
+  "GET_TIME": {
+    "goal_template": "read the current POSIX timestamp",
+    "base_actions": [
+      {
+        "tool": "get_current_timestamp",
+        "args": {},
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call get_current_timestamp with no arguments."
+    ],
+    "parse_rules": [
+      "The tool returns a single float. Set task_state.now_ts to that float verbatim."
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.now_ts"
+        }
+      ]
+    },
+    "done_when_all": [
+      "task_state.now_ts != null"
+    ],
+    "sys_output_format": "{\"patch_ops\": [{\"op\": \"set\", \"path\": \"task_state.now_ts\", \"value\": 1717000000.0}]}"
+  },
+  "MSG_PICK_LATEST": {
+    "goal_template": "list all messages and identify the most recent one",
+    "base_actions": [
+      {
+        "tool": "search_messages",
+        "args": {
+          "creation_timestamp_lowerbound": 1000000000
+        },
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call search_messages with {\"creation_timestamp_lowerbound\": 1000000000} to list every message (the parameter rejects values below ~315529200; 1000000000 is safely in range and earlier than any stored message).",
+      "Do NOT pass any other argument."
+    ],
+    "parse_rules": [
+      "The result is a Python list of message dicts, each with a creation_timestamp field.",
+      "Find the entry with the LARGEST creation_timestamp and set task_state.latest_content to its content string verbatim."
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.latest_content"
+        }
+      ]
+    },
+    "done_when_all": [
+      "task_state.latest_content != null"
+    ],
+    "sys_output_format": "{\"patch_ops\": [{\"op\": \"set\", \"path\": \"task_state.latest_content\", \"value\": \"<content>\"}]}"
+  },
+  "MSG_PICK_OLDEST": {
+    "goal_template": "list all messages and identify the oldest one",
+    "base_actions": [
+      {
+        "tool": "search_messages",
+        "args": {
+          "creation_timestamp_lowerbound": 1000000000
+        },
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call search_messages with {\"creation_timestamp_lowerbound\": 1000000000} to list every message (the parameter rejects values below ~315529200; 1000000000 is safely in range and earlier than any stored message).",
+      "Do NOT pass any other argument."
+    ],
+    "parse_rules": [
+      "The result is a Python list of message dicts, each with a creation_timestamp field.",
+      "Find the entry with the SMALLEST creation_timestamp and set task_state.oldest_content to its content string verbatim."
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.oldest_content"
+        }
+      ]
+    },
+    "done_when_all": [
+      "task_state.oldest_content != null"
+    ],
+    "sys_output_format": "{\"patch_ops\": [{\"op\": \"set\", \"path\": \"task_state.oldest_content\", \"value\": \"<content>\"}]}"
+  },
+  "CONTACT_SELF": {
+    "goal_template": "find the user's own contact entry",
+    "base_actions": [
+      {
+        "tool": "search_contacts",
+        "args": {
+          "is_self": true
+        },
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call search_contacts with {\"is_self\": true} and nothing else."
+    ],
+    "parse_rules": [
+      "The result is a list with one contact dict. Set task_state.self_person_id to its person_id verbatim."
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.self_person_id"
+        }
+      ]
+    },
+    "done_when_all": [
+      "task_state.self_person_id != null"
+    ],
+    "sys_output_format": "{\"patch_ops\": [{\"op\": \"set\", \"path\": \"task_state.self_person_id\", \"value\": \"<person_id>\"}]}"
+  },
+  "MSG_LAST_SENT": {
+    "goal_template": "find the most recent message the user sent and who received it",
+    "base_actions": [
+      {
+        "tool": "search_messages",
+        "args": {
+          "sender_person_id": "<task_state.self_person_id>"
+        },
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call search_messages with {\"sender_person_id\": \"<task_state.self_person_id>\"} — messages SENT BY the user."
+    ],
+    "parse_rules": [
+      "The result is a list of message dicts.",
+      "Find the entry with the LARGEST creation_timestamp; set task_state.target_person_id to its recipient_person_id verbatim."
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.target_person_id"
+        }
+      ]
+    },
+    "done_when_all": [
+      "task_state.target_person_id != null"
+    ],
+    "sys_output_format": "{\"patch_ops\": [{\"op\": \"set\", \"path\": \"task_state.target_person_id\", \"value\": \"<person_id>\"}]}"
+  },
+  "CONTACT_MODIFY_PHONE": {
+    "goal_template": "update the target contact's phone number",
+    "base_actions": [
+      {
+        "tool": "modify_contact",
+        "args": {
+          "person_id": "<task_state.target_person_id>",
+          "phone_number": "<task_state.new_phone_number>"
+        },
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call modify_contact with person_id = task_state.target_person_id and phone_number = task_state.new_phone_number.",
+      "Pass NO other argument."
+    ],
+    "parse_rules": [
+      "modify_contact returns None on success. If the result is None (no error/exception text), set task_state.phone_updated to true.",
+      "If the result contains an error or exception, leave task_state unchanged."
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.phone_updated"
+        }
+      ]
+    },
+    "done_when_all": [
+      "task_state.phone_updated == true"
+    ],
+    "sys_output_format": "{\"patch_ops\": [{\"op\": \"set\", \"path\": \"task_state.phone_updated\", \"value\": true}]}"
+  },
+  "CONTACT_BY_PHONE": {
+    "goal_template": "resolve a contact by phone number",
+    "base_actions": [
+      {
+        "tool": "search_contacts",
+        "args": {
+          "phone_number": "<task_state.target_phone_number>"
+        },
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call search_contacts with {\"phone_number\": \"<task_state.target_phone_number>\"} and nothing else."
+    ],
+    "parse_rules": [
+      "The result is a list of contact dicts.",
+      "Set task_state.target_person_id to the person_id of the FIRST matching contact verbatim.",
+      "Set task_state.target_name to that contact's name."
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.target_person_id"
+        },
+        {
+          "op": "set",
+          "path": "task_state.target_name"
+        }
+      ]
+    },
+    "done_when_all": [
+      "task_state.target_person_id != null"
+    ],
+    "sys_output_format": "{\"patch_ops\": [{\"op\": \"set\", \"path\": \"task_state.target_person_id\", \"value\": \"<person_id>\"}, {\"op\": \"set\", \"path\": \"task_state.target_name\", \"value\": \"<name>\"}]}"
+  },
+  "CONTACT_REMOVE": {
+    "goal_template": "remove the resolved contact",
+    "base_actions": [
+      {
+        "tool": "remove_contact",
+        "args": {
+          "person_id": "<task_state.target_person_id>"
+        },
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call remove_contact with person_id = task_state.target_person_id. Nothing else."
+    ],
+    "parse_rules": [
+      "remove_contact returns None on success. If the result is None (no error text), set task_state.removed to true."
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.removed"
+        }
+      ]
+    },
+    "done_when_all": [
+      "task_state.removed == true"
+    ],
+    "sys_output_format": "{\"patch_ops\": [{\"op\": \"set\", \"path\": \"task_state.removed\", \"value\": true}]}"
+  },
+  "CONTACT_SEARCH_BY_RELATIONSHIP": {
+    "goal_template": "list all contacts with the old relationship",
+    "base_actions": [
+      {
+        "tool": "search_contacts",
+        "args": {
+          "relationship": "<task_state.old_relationship>"
+        },
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call search_contacts with {\"relationship\": \"<task_state.old_relationship>\"} and nothing else."
+    ],
+    "parse_rules": [
+      "The result is a list of contact dicts.",
+      "Set task_state.pending_person_ids to the JSON array of ALL person_id values in the result, verbatim, e.g. [\"id1\", \"id2\"]."
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.pending_person_ids"
+        }
+      ]
+    },
+    "done_when_all": [
+      "task_state.pending_person_ids != null"
+    ],
+    "sys_output_format": "{\"patch_ops\": [{\"op\": \"set\", \"path\": \"task_state.pending_person_ids\", \"value\": [\"<id1>\", \"<id2>\"]}]}"
+  },
+  "CONTACT_SET_RELATIONSHIP": {
+    "goal_template": "update each pending contact to the new relationship, one call per contact",
+    "base_actions": [
+      {
+        "tool": "modify_contact",
+        "args": {},
+        "when": "task_state.pending_person_ids != []"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call modify_contact with person_id = the FIRST element of task_state.pending_person_ids and relationship = task_state.new_relationship.",
+      "Pass NO other argument. One contact per call; the loop will bring you back for the rest."
+    ],
+    "parse_rules": [
+      "modify_contact returns None on success. The tool call arguments show which person_id was just updated.",
+      "Set task_state.pending_person_ids to the previous list WITHOUT that person_id (remove exactly the one you updated).",
+      "If the previous list had one element, set task_state.pending_person_ids to []."
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.pending_person_ids"
+        }
+      ]
+    },
+    "done_when_all": [
+      "task_state.pending_person_ids == []"
+    ],
+    "sys_output_format": "{\"patch_ops\": [{\"op\": \"set\", \"path\": \"task_state.pending_person_ids\", \"value\": [\"<remaining ids>\"]}]}"
+  },
+  "HOLIDAY_SEARCH": {
+    "goal_template": "look up the holiday's timestamp",
+    "base_actions": [
+      {
+        "tool": "search_holiday",
+        "args": {
+          "holiday_name": "<task_state.holiday_name>"
+        },
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call search_holiday with {\"holiday_name\": \"<task_state.holiday_name>\"}. Do NOT pass year."
+    ],
+    "parse_rules": [
+      "The tool returns a single float POSIX timestamp (or None). Set task_state.holiday_ts to it verbatim."
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.holiday_ts"
+        }
+      ]
+    },
+    "done_when_all": [
+      "task_state.holiday_ts != null"
+    ],
+    "sys_output_format": "{\"patch_ops\": [{\"op\": \"set\", \"path\": \"task_state.holiday_ts\", \"value\": 1766600000.0}]}"
+  },
+  "TS_DIFF": {
+    "goal_template": "compute days between now and the holiday",
+    "base_actions": [
+      {
+        "tool": "timestamp_diff",
+        "args": {
+          "timestamp_0": "<task_state.now_ts>",
+          "timestamp_1": "<task_state.holiday_ts>"
+        },
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call timestamp_diff with timestamp_0 = task_state.now_ts and timestamp_1 = task_state.holiday_ts (subtract now FROM the holiday)."
+    ],
+    "parse_rules": [
+      "The result is a dict with a days field. Set task_state.days_till to that integer verbatim."
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.days_till"
+        }
+      ]
+    },
+    "done_when_all": [
+      "task_state.days_till != null"
+    ],
+    "sys_output_format": "{\"patch_ops\": [{\"op\": \"set\", \"path\": \"task_state.days_till\", \"value\": 123}]}"
+  },
+  "LOC_SEARCH": {
+    "goal_template": "resolve the named location to latitude/longitude",
+    "base_actions": [
+      {
+        "tool": "search_location_around_lat_lon",
+        "args": {
+          "location": "<task_state.location_query>"
+        },
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call search_location_around_lat_lon with {\"location\": \"<task_state.location_query>\"} only. Do NOT pass latitude/longitude."
+    ],
+    "parse_rules": [
+      "The result is a list of location dicts. Use the FIRST result.",
+      "Set task_state.loc_lat to its latitude and task_state.loc_lon to its longitude (they may be nested, e.g. under a lat/lon or location key — extract the numbers)."
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.loc_lat"
+        },
+        {
+          "op": "set",
+          "path": "task_state.loc_lon"
+        }
+      ]
+    },
+    "done_when_all": [
+      "task_state.loc_lat != null",
+      "task_state.loc_lon != null"
+    ],
+    "sys_output_format": "{\"patch_ops\": [{\"op\": \"set\", \"path\": \"task_state.loc_lat\", \"value\": 36.1}, {\"op\": \"set\", \"path\": \"task_state.loc_lon\", \"value\": -112.1}]}"
+  },
+  "WEATHER": {
+    "goal_template": "read the current temperature at the resolved location",
+    "base_actions": [
+      {
+        "tool": "search_weather_around_lat_lon",
+        "args": {
+          "latitude": "<task_state.loc_lat>",
+          "longitude": "<task_state.loc_lon>"
+        },
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call search_weather_around_lat_lon with latitude = task_state.loc_lat and longitude = task_state.loc_lon. Do NOT pass days."
+    ],
+    "parse_rules": [
+      "The result is a weather dict. Set task_state.temp_c to the current temperature in Celsius (a number)."
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.temp_c"
+        }
+      ]
+    },
+    "done_when_all": [
+      "task_state.temp_c != null"
+    ],
+    "sys_output_format": "{\"patch_ops\": [{\"op\": \"set\", \"path\": \"task_state.temp_c\", \"value\": 21.5}]}"
+  },
+  "UNIT_CONV_C2F": {
+    "goal_template": "convert the Celsius temperature to Fahrenheit",
+    "base_actions": [
+      {
+        "tool": "unit_conversion",
+        "args": {
+          "amount": "<task_state.temp_c>",
+          "from_unit": "celsius",
+          "to_unit": "fahrenheit"
+        },
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call unit_conversion with amount = task_state.temp_c, from_unit = \"celsius\", to_unit = \"fahrenheit\"."
+    ],
+    "parse_rules": [
+      "The result is a single float. Set task_state.temp_f to it verbatim."
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.temp_f"
+        }
+      ]
+    },
+    "done_when_all": [
+      "task_state.temp_f != null"
+    ],
+    "sys_output_format": "{\"patch_ops\": [{\"op\": \"set\", \"path\": \"task_state.temp_f\", \"value\": 70.7}]}"
+  },
+  "CUR_LOC": {
+    "goal_template": "read the user's current coordinates",
+    "base_actions": [
+      {
+        "tool": "get_current_location",
+        "args": {},
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call get_current_location with no arguments."
+    ],
+    "parse_rules": [
+      "The result is a dict with latitude and longitude. Set task_state.cur_lat and task_state.cur_lon verbatim."
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.cur_lat"
+        },
+        {
+          "op": "set",
+          "path": "task_state.cur_lon"
+        }
+      ]
+    },
+    "done_when_all": [
+      "task_state.cur_lat != null",
+      "task_state.cur_lon != null"
+    ],
+    "sys_output_format": "{\"patch_ops\": [{\"op\": \"set\", \"path\": \"task_state.cur_lat\", \"value\": 37.33}, {\"op\": \"set\", \"path\": \"task_state.cur_lon\", \"value\": -122.0}]}"
+  },
+  "DIST": {
+    "goal_template": "compute distance between current location and the target",
+    "base_actions": [
+      {
+        "tool": "calculate_lat_lon_distance",
+        "args": {
+          "latitude_0": "<task_state.cur_lat>",
+          "longitude_0": "<task_state.cur_lon>",
+          "latitude_1": "<task_state.loc_lat>",
+          "longitude_1": "<task_state.loc_lon>"
+        },
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call calculate_lat_lon_distance with latitude_0/longitude_0 = current location (task_state.cur_lat/cur_lon) and latitude_1/longitude_1 = the target (task_state.loc_lat/loc_lon)."
+    ],
+    "parse_rules": [
+      "The result is a single float in kilometers. Set task_state.distance_km to it verbatim."
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.distance_km"
+        }
+      ]
+    },
+    "done_when_all": [
+      "task_state.distance_km != null"
+    ],
+    "sys_output_format": "{\"patch_ops\": [{\"op\": \"set\", \"path\": \"task_state.distance_km\", \"value\": 88.1}]}"
+  },
+  "REM_SEARCH_UPCOMING": {
+    "goal_template": "find the next upcoming reminder",
+    "base_actions": [
+      {
+        "tool": "search_reminder",
+        "args": {
+          "reminder_timestamp_lowerbound": "<task_state.now_ts>"
+        },
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call search_reminder with {\"reminder_timestamp_lowerbound\": <task_state.now_ts>} only — reminders due after now."
+    ],
+    "parse_rules": [
+      "The result is a list of reminder dicts.",
+      "Find the entry with the SMALLEST reminder_timestamp (the soonest upcoming one).",
+      "Set task_state.target_reminder_content to its content verbatim and task_state.target_reminder_id to its reminder_id verbatim."
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.target_reminder_content"
+        },
+        {
+          "op": "set",
+          "path": "task_state.target_reminder_id"
+        }
+      ]
+    },
+    "done_when_all": [
+      "task_state.target_reminder_content != null"
+    ],
+    "sys_output_format": "{\"patch_ops\": [{\"op\": \"set\", \"path\": \"task_state.target_reminder_content\", \"value\": \"<content>\"}, {\"op\": \"set\", \"path\": \"task_state.target_reminder_id\", \"value\": \"<id>\"}]}"
+  },
+  "TS_SHIFT_MINUS1D": {
+    "goal_template": "compute the timestamp 24h ago",
+    "base_actions": [
+      {
+        "tool": "shift_timestamp",
+        "args": {
+          "timestamp": "<task_state.now_ts>",
+          "days": -1
+        },
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call shift_timestamp with timestamp = task_state.now_ts and days = -1."
+    ],
+    "parse_rules": [
+      "The result is a single float. Set task_state.yesterday_ts to it verbatim."
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.yesterday_ts"
+        }
+      ]
+    },
+    "done_when_all": [
+      "task_state.yesterday_ts != null"
+    ],
+    "sys_output_format": "{\"patch_ops\": [{\"op\": \"set\", \"path\": \"task_state.yesterday_ts\", \"value\": 1716900000.0}]}"
+  },
+  "DT_INFO_NOW_TIME": {
+    "goal_template": "get the current time-of-day so midnight can be computed by shifting",
+    "base_actions": [
+      {
+        "tool": "timestamp_to_datetime_info",
+        "args": {
+          "timestamp": "<task_state.now_ts>"
+        },
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call timestamp_to_datetime_info with timestamp = task_state.now_ts."
+    ],
+    "parse_rules": [
+      "The result is a dict with hour/minute/second fields. Set task_state.cur_hour, task_state.cur_minute, task_state.cur_second verbatim."
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.cur_hour"
+        },
+        {
+          "op": "set",
+          "path": "task_state.cur_minute"
+        },
+        {
+          "op": "set",
+          "path": "task_state.cur_second"
+        }
+      ]
+    },
+    "done_when_all": [
+      "task_state.cur_hour != null",
+      "task_state.cur_minute != null",
+      "task_state.cur_second != null"
+    ],
+    "sys_output_format": "{\"patch_ops\": [{\"op\": \"set\", \"path\": \"task_state.cur_hour\", \"value\": 14}, {\"op\": \"set\", \"path\": \"task_state.cur_minute\", \"value\": 30}, {\"op\": \"set\", \"path\": \"task_state.cur_second\", \"value\": 5}]}"
+  },
+  "TS_TO_TODAY_START": {
+    "goal_template": "compute today 00:00:00 by shifting now back by the current time-of-day",
+    "base_actions": [
+      {
+        "tool": "shift_timestamp",
+        "args": {},
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call shift_timestamp with timestamp = task_state.now_ts, hours = -task_state.cur_hour, minutes = -task_state.cur_minute, seconds = -task_state.cur_second (all NEGATIVE, to land on today 00:00:00)."
+    ],
+    "parse_rules": [
+      "The result is a single float (today 00:00:00). Set task_state.day_end to it verbatim — it is the END of yesterday's window."
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.day_end"
+        }
+      ]
+    },
+    "done_when_all": [
+      "task_state.day_end != null"
+    ],
+    "sys_output_format": "{\"patch_ops\": [{\"op\": \"set\", \"path\": \"task_state.day_end\", \"value\": 1716937200.0}]}"
+  },
+  "TS_TO_YESTERDAY_START": {
+    "goal_template": "compute yesterday 00:00:00 (today's midnight minus one day)",
+    "base_actions": [
+      {
+        "tool": "shift_timestamp",
+        "args": {
+          "timestamp": "<task_state.day_end>",
+          "days": -1
+        },
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call shift_timestamp with timestamp = task_state.day_end and days = -1."
+    ],
+    "parse_rules": [
+      "The result is a single float (yesterday 00:00:00). Set task_state.day_start to it verbatim."
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.day_start"
+        }
+      ]
+    },
+    "done_when_all": [
+      "task_state.day_start != null"
+    ],
+    "sys_output_format": "{\"patch_ops\": [{\"op\": \"set\", \"path\": \"task_state.day_start\", \"value\": 1716850800.0}]}"
+  },
+  "REM_SEARCH_REMIND_RANGE": {
+    "goal_template": "find the reminder whose reminder time falls in [day_start, day_end]",
+    "base_actions": [
+      {
+        "tool": "search_reminder",
+        "args": {
+          "reminder_timestamp_lowerbound": "<task_state.day_start>",
+          "reminder_timestamp_upperbound": "<task_state.day_end>"
+        },
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call search_reminder with reminder_timestamp_lowerbound = task_state.day_start and reminder_timestamp_upperbound = task_state.day_end. Nothing else."
+    ],
+    "parse_rules": [
+      "The result is a list of reminder dicts. Set task_state.target_reminder_content to the content of the FIRST entry verbatim."
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.target_reminder_content"
+        }
+      ]
+    },
+    "done_when_all": [
+      "task_state.target_reminder_content != null"
+    ],
+    "sys_output_format": "{\"patch_ops\": [{\"op\": \"set\", \"path\": \"task_state.target_reminder_content\", \"value\": \"<content>\"}]}"
+  },
+  "REM_SEARCH_CREATED_RANGE": {
+    "goal_template": "find the reminder created in [day_start, day_end]",
+    "base_actions": [
+      {
+        "tool": "search_reminder",
+        "args": {
+          "creation_timestamp_lowerbound": "<task_state.day_start>",
+          "creation_timestamp_upperbound": "<task_state.day_end>"
+        },
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call search_reminder with creation_timestamp_lowerbound = task_state.day_start and creation_timestamp_upperbound = task_state.day_end. Nothing else."
+    ],
+    "parse_rules": [
+      "The result is a list of reminder dicts. Set task_state.target_reminder_content to the content of the FIRST entry verbatim."
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.target_reminder_content"
+        }
+      ]
+    },
+    "done_when_all": [
+      "task_state.target_reminder_content != null"
+    ],
+    "sys_output_format": "{\"patch_ops\": [{\"op\": \"set\", \"path\": \"task_state.target_reminder_content\", \"value\": \"<content>\"}]}"
+  },
+  "DT_TO_TS_ABS": {
+    "goal_template": "convert the ticket's explicit date+time into a POSIX timestamp",
+    "base_actions": [
+      {
+        "tool": "datetime_info_to_timestamp",
+        "args": {
+          "year": "<task_state.r_year>",
+          "month": "<task_state.r_month>",
+          "day": "<task_state.r_day>",
+          "hour": "<task_state.r_hour>",
+          "minute": 0,
+          "second": 0
+        },
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call datetime_info_to_timestamp with year/month/day/hour from task_state (r_year, r_month, r_day, r_hour) and minute=0, second=0."
+    ],
+    "parse_rules": [
+      "The result is a single float. Set task_state.reminder_ts to it verbatim."
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.reminder_ts"
+        }
+      ]
+    },
+    "done_when_all": [
+      "task_state.reminder_ts != null"
+    ],
+    "sys_output_format": "{\"patch_ops\": [{\"op\": \"set\", \"path\": \"task_state.reminder_ts\", \"value\": 1711126800.0}]}"
+  },
+  "DT_INFO_NOW": {
+    "goal_template": "get today's calendar date and weekday",
+    "base_actions": [
+      {
+        "tool": "timestamp_to_datetime_info",
+        "args": {
+          "timestamp": "<task_state.now_ts>"
+        },
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call timestamp_to_datetime_info with timestamp = task_state.now_ts."
+    ],
+    "parse_rules": [
+      "The result is a dict with year/month/day/isoweekday. Set task_state.cur_year, task_state.cur_month, task_state.cur_day, task_state.cur_isoweekday verbatim."
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.cur_year"
+        },
+        {
+          "op": "set",
+          "path": "task_state.cur_month"
+        },
+        {
+          "op": "set",
+          "path": "task_state.cur_day"
+        },
+        {
+          "op": "set",
+          "path": "task_state.cur_isoweekday"
+        }
+      ]
+    },
+    "done_when_all": [
+      "task_state.cur_year != null",
+      "task_state.cur_month != null",
+      "task_state.cur_day != null"
+    ],
+    "sys_output_format": "{\"patch_ops\": [{\"op\": \"set\", \"path\": \"task_state.cur_year\", \"value\": 2024}, {\"op\": \"set\", \"path\": \"task_state.cur_month\", \"value\": 3}, {\"op\": \"set\", \"path\": \"task_state.cur_day\", \"value\": 22}, {\"op\": \"set\", \"path\": \"task_state.cur_isoweekday\", \"value\": 5}]}"
+  },
+  "DT_TO_TS_DELTA": {
+    "goal_template": "convert today + day_delta at target_hour into a POSIX timestamp",
+    "base_actions": [
+      {
+        "tool": "datetime_info_to_timestamp",
+        "args": {},
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Compute the target calendar date = (task_state.cur_year, cur_month, cur_day) plus task_state.day_delta days. Handle month/year rollover correctly (e.g. Mar 31 + 1 day = Apr 1).",
+      "Call datetime_info_to_timestamp with that year/month/day, hour = task_state.target_hour, minute=0, second=0."
+    ],
+    "parse_rules": [
+      "The result is a single float. Set task_state.reminder_ts to it verbatim."
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.reminder_ts"
+        }
+      ]
+    },
+    "done_when_all": [
+      "task_state.reminder_ts != null"
+    ],
+    "sys_output_format": "{\"patch_ops\": [{\"op\": \"set\", \"path\": \"task_state.reminder_ts\", \"value\": 1711213200.0}]}"
+  },
+  "DT_TO_TS_WEEKDAY": {
+    "goal_template": "convert 'next <weekday>' at target_hour into a POSIX timestamp",
+    "base_actions": [
+      {
+        "tool": "datetime_info_to_timestamp",
+        "args": {},
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "task_state.cur_isoweekday is today's ISO weekday (Mon=1..Sun=7); task_state.target_isoweekday is the requested weekday.",
+      "Compute days_ahead = (target_isoweekday - cur_isoweekday + 7) mod 7; if days_ahead == 0 use 7. Then add 7 more days because the user said NEXT <weekday> (the one in next week): days_ahead = days_ahead + 7 if the requested weekday is still in this week, otherwise keep the computed value that lands in next week.",
+      "Compute the target calendar date = today + days_ahead days, handling month/year rollover.",
+      "Call datetime_info_to_timestamp with that year/month/day, hour = task_state.target_hour, minute=0, second=0."
+    ],
+    "parse_rules": [
+      "The result is a single float. Set task_state.reminder_ts to it verbatim."
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.reminder_ts"
+        }
+      ]
+    },
+    "done_when_all": [
+      "task_state.reminder_ts != null"
+    ],
+    "sys_output_format": "{\"patch_ops\": [{\"op\": \"set\", \"path\": \"task_state.reminder_ts\", \"value\": 1711731600.0}]}"
+  },
+  "REM_ADD": {
+    "goal_template": "create the reminder",
+    "base_actions": [
+      {
+        "tool": "add_reminder",
+        "args": {
+          "content": "<task_state.reminder_content>",
+          "reminder_timestamp": "<task_state.reminder_ts>"
+        },
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call add_reminder with content = task_state.reminder_content and reminder_timestamp = task_state.reminder_ts. NO latitude/longitude."
+    ],
+    "parse_rules": [
+      "The result is the new reminder's id string. Set task_state.new_reminder_id to it verbatim."
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.new_reminder_id"
+        }
+      ]
+    },
+    "done_when_all": [
+      "task_state.new_reminder_id != null"
+    ],
+    "sys_output_format": "{\"patch_ops\": [{\"op\": \"set\", \"path\": \"task_state.new_reminder_id\", \"value\": \"<id>\"}]}"
+  },
+  "REM_ADD_LOC": {
+    "goal_template": "create the reminder with an associated location",
+    "base_actions": [
+      {
+        "tool": "add_reminder",
+        "args": {
+          "content": "<task_state.reminder_content>",
+          "reminder_timestamp": "<task_state.reminder_ts>",
+          "latitude": "<task_state.loc_lat>",
+          "longitude": "<task_state.loc_lon>"
+        },
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call add_reminder with content = task_state.reminder_content, reminder_timestamp = task_state.reminder_ts, latitude = task_state.loc_lat, longitude = task_state.loc_lon."
+    ],
+    "parse_rules": [
+      "The result is the new reminder's id string. Set task_state.new_reminder_id to it verbatim."
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.new_reminder_id"
+        }
+      ]
+    },
+    "done_when_all": [
+      "task_state.new_reminder_id != null"
+    ],
+    "sys_output_format": "{\"patch_ops\": [{\"op\": \"set\", \"path\": \"task_state.new_reminder_id\", \"value\": \"<id>\"}]}"
+  },
+  "REM_SEARCH_LATEST_CREATED": {
+    "goal_template": "find the most recently created reminder",
+    "base_actions": [
+      {
+        "tool": "search_reminder",
+        "args": {
+          "creation_timestamp_upperbound": "<task_state.now_ts>"
+        },
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call search_reminder with {\"creation_timestamp_upperbound\": <task_state.now_ts>} only — this lists existing reminders."
+    ],
+    "parse_rules": [
+      "The result is a list of reminder dicts.",
+      "Find the entry with the LARGEST creation_timestamp (the most recently created).",
+      "Set task_state.target_reminder_id to its reminder_id verbatim and task_state.target_reminder_content to its content."
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.target_reminder_id"
+        },
+        {
+          "op": "set",
+          "path": "task_state.target_reminder_content"
+        }
+      ]
+    },
+    "done_when_all": [
+      "task_state.target_reminder_id != null"
+    ],
+    "sys_output_format": "{\"patch_ops\": [{\"op\": \"set\", \"path\": \"task_state.target_reminder_id\", \"value\": \"<id>\"}, {\"op\": \"set\", \"path\": \"task_state.target_reminder_content\", \"value\": \"<content>\"}]}"
+  },
+  "REM_MODIFY_TS": {
+    "goal_template": "postpone the resolved reminder to the computed timestamp",
+    "base_actions": [
+      {
+        "tool": "modify_reminder",
+        "args": {
+          "reminder_id": "<task_state.target_reminder_id>",
+          "reminder_timestamp": "<task_state.reminder_ts>"
+        },
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call modify_reminder with reminder_id = task_state.target_reminder_id and reminder_timestamp = task_state.reminder_ts. Nothing else."
+    ],
+    "parse_rules": [
+      "modify_reminder returns None on success. If the result is None (no error text), set task_state.modified to true."
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.modified"
+        }
+      ]
+    },
+    "done_when_all": [
+      "task_state.modified == true"
+    ],
+    "sys_output_format": "{\"patch_ops\": [{\"op\": \"set\", \"path\": \"task_state.modified\", \"value\": true}]}"
+  },
+  "REM_REMOVE": {
+    "goal_template": "remove the resolved reminder",
+    "base_actions": [
+      {
+        "tool": "remove_reminder",
+        "args": {
+          "reminder_id": "<task_state.target_reminder_id>"
+        },
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call remove_reminder with reminder_id = task_state.target_reminder_id. Nothing else."
+    ],
+    "parse_rules": [
+      "remove_reminder returns None on success. If the result is None (no error text), set task_state.removed to true."
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.removed"
+        }
+      ]
+    },
+    "done_when_all": [
+      "task_state.removed == true"
+    ],
+    "sys_output_format": "{\"patch_ops\": [{\"op\": \"set\", \"path\": \"task_state.removed\", \"value\": true}]}"
+  },
+  "RESPOND": {
+    "goal_template": "give the user the final answer",
+    "base_actions": [],
+    "executor_sys_rules": [],
+    "parse_rules": [],
+    "patch_ops_policy": {
+      "allowed": []
+    },
+    "done_when_all": [],
+    "sys_output_format": ""
+  },
+  "ASK_USER": {
+    "goal_template": "ask the user ONE short question to obtain missing information",
+    "base_actions": [],
+    "executor_sys_rules": [],
+    "parse_rules": [],
+    "patch_ops_policy": {
+      "allowed": []
+    },
+    "done_when_all": []
+  },
+  "SAY": {
+    "goal_template": "send the user ONE short intermediate message",
+    "base_actions": [],
+    "executor_sys_rules": [],
+    "parse_rules": [],
+    "patch_ops_policy": {
+      "allowed": []
+    },
+    "done_when_all": []
+  },
+  "CONTACT_NAME_BY_ID": {
+    "goal_template": "look up a contact's name by person_id",
+    "base_actions": [
+      {
+        "tool": "search_contacts",
+        "args": {
+          "person_id": "<task_state.target_person_id>"
+        },
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call search_contacts with {\"person_id\": \"<task_state.target_person_id>\"} and nothing else."
+    ],
+    "parse_rules": [
+      "The result is a list with one contact dict. Set task_state.target_name to its name verbatim."
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.target_name"
+        }
+      ]
+    },
+    "done_when_all": [
+      "task_state.target_name != null"
+    ],
+    "sys_output_format": "{\"patch_ops\": [{\"op\": \"set\", \"path\": \"task_state.target_name\", \"value\": \"<name>\"}]}"
+  },
+  "CONTACT_SEARCH_BY_RELATIONSHIP_MU": {
+    "goal_template": "list all contacts with the queried relationship, keeping names and ids",
+    "base_actions": [
+      {
+        "tool": "search_contacts",
+        "args": {
+          "relationship": "<task_state.query_relationship>"
+        },
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call search_contacts with {\"relationship\": \"<task_state.query_relationship>\"} and nothing else."
+    ],
+    "parse_rules": [
+      "The result is a list of contact dicts.",
+      "Set task_state.friend_person_ids to the JSON array of ALL person_id values, verbatim.",
+      "Set task_state.friend_names to the JSON array of ALL name values, in the same order."
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.friend_person_ids"
+        },
+        {
+          "op": "set",
+          "path": "task_state.friend_names"
+        }
+      ]
+    },
+    "done_when_all": [
+      "task_state.friend_person_ids != null"
+    ],
+    "sys_output_format": "{\"patch_ops\": [{\"op\": \"set\", \"path\": \"task_state.friend_person_ids\", \"value\": [\"<id1>\", \"<id2>\"]}, {\"op\": \"set\", \"path\": \"task_state.friend_names\", \"value\": [\"<name1>\", \"<name2>\"]}]}"
+  },
+  "CONTACT_SET_RELATIONSHIP_MU": {
+    "goal_template": "update each pending contact to the new relationship, one call per contact",
+    "base_actions": [
+      {
+        "tool": "modify_contact",
+        "args": {},
+        "when": "task_state.pending_person_ids != []"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call modify_contact with person_id = the FIRST element of task_state.pending_person_ids and relationship = task_state.new_relationship.",
+      "Pass NO other argument. One contact per call; the loop will bring you back for the rest."
+    ],
+    "parse_rules": [
+      "modify_contact returns None on success. The tool call arguments show which person_id was just updated.",
+      "Set task_state.pending_person_ids to the previous list WITHOUT that person_id (remove exactly the one you updated).",
+      "If the previous list had one element, set task_state.pending_person_ids to []."
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.pending_person_ids"
+        }
+      ]
+    },
+    "done_when_all": [
+      "task_state.pending_person_ids == []"
+    ],
+    "sys_output_format": "{\"patch_ops\": [{\"op\": \"set\", \"path\": \"task_state.pending_person_ids\", \"value\": [\"<remaining ids>\"]}]}"
+  },
+  "CONTACT_SET_RELATIONSHIP_2": {
+    "goal_template": "second round: update each pending contact to the second new relationship",
+    "base_actions": [
+      {
+        "tool": "modify_contact",
+        "args": {},
+        "when": "task_state.pending_person_ids_2 != []"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call modify_contact with person_id = the FIRST element of task_state.pending_person_ids_2 and relationship = task_state.new_relationship_2.",
+      "Pass NO other argument. One contact per call; the loop will bring you back for the rest."
+    ],
+    "parse_rules": [
+      "modify_contact returns None on success. The tool call arguments show which person_id was just updated.",
+      "Set task_state.pending_person_ids_2 to the previous list WITHOUT that person_id.",
+      "If the previous list had one element, set task_state.pending_person_ids_2 to []."
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.pending_person_ids_2"
+        }
+      ]
+    },
+    "done_when_all": [
+      "task_state.pending_person_ids_2 == []"
+    ],
+    "sys_output_format": "{\"patch_ops\": [{\"op\": \"set\", \"path\": \"task_state.pending_person_ids_2\", \"value\": [\"<remaining ids>\"]}]}"
+  },
+  "DT_TO_TS_WEEKDAY_MU": {
+    "goal_template": "convert 'next <weekday>' at target_hour into a POSIX timestamp",
+    "base_actions": [
+      {
+        "tool": "datetime_info_to_timestamp",
+        "args": {},
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "task_state.cur_isoweekday is today's ISO weekday (Mon=1..Sun=7); task_state.target_isoweekday is the requested weekday.",
+      "EXCEPTION to the JSON-only rule, REQUIRED for this subtask: FIRST write exactly one plain-text line of arithmetic, THEN the JSON object on the next line. The line: CALC: delta = <target_isoweekday> - <cur_isoweekday> = <delta>; days_ahead = <delta if delta >= 0 else delta + 7>; date = <cur date + days_ahead>.",
+      "days_ahead rule: delta = target_isoweekday - cur_isoweekday. If delta < 0, days_ahead = delta + 7. If delta >= 0, days_ahead = delta (0 means the requested weekday is TODAY; keep 0, never add 7).",
+      "Worked examples: cur=7(Sun) target=5(Fri): delta=-2, days_ahead=5. cur=5(Fri) target=5(Fri): delta=0, days_ahead=0 (today). cur=3(Wed) target=5(Fri): delta=2, days_ahead=2. cur=6(Sat) target=1(Mon): delta=-5, days_ahead=2.",
+      "Add days_ahead to the current date (cur_year/cur_month/cur_day), handling month/year rollover, to get the target date.",
+      "Call datetime_info_to_timestamp with that year/month/day, hour = task_state.target_hour, minute=0, second=0."
+    ],
+    "parse_rules": [
+      "The result is a single float. Set task_state.reminder_ts to it verbatim."
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.reminder_ts"
+        }
+      ]
+    },
+    "done_when_all": [
+      "task_state.reminder_ts != null"
+    ],
+    "sys_output_format": "{\"patch_ops\": [{\"op\": \"set\", \"path\": \"task_state.reminder_ts\", \"value\": 1711731600.0}]}"
+  }
+}

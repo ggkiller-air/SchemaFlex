@@ -1,0 +1,1572 @@
+{
+  "__doc__": "Task families for the ToolSandbox multi_tool Base scenarios, keyed by scenario name. Same shape as tau2-bench/memory/task_spec.json: task_state_schema.fields + init_rules feed the MacroStateInitializer; base_subtask_sequence is walked in order by the generic control layer (a subtask is active when its `when` holds and its type's done_when_all does not yet hold). Every family ends with a RESPOND subtask whose respond_rules drive the final natural-language answer.",
+  "search_message_with_recency_latest": {
+    "goal_template": "report the content of the user's most recent message",
+    "task_state_schema": {
+      "fields": {
+        "latest_content": "string|null — content of the newest message, from search_messages",
+        "resolved": "bool"
+      }
+    },
+    "init_rules": [
+      "The ticket asks for the content of the user's most recent message. There is nothing to extract; all fields start null.",
+      "resolved := false."
+    ],
+    "base_subtask_sequence": [
+      {
+        "name": "pickLatest",
+        "subtask_type": "MSG_PICK_LATEST",
+        "when": "always"
+      },
+      {
+        "name": "respond",
+        "subtask_type": "RESPOND",
+        "when": "always"
+      }
+    ],
+    "respond_rules": [
+      "Answer exactly in this shape: Your most recent message says '<task_state.latest_content>'."
+    ]
+  },
+  "search_message_with_recency_oldest": {
+    "goal_template": "report the content of the user's oldest message",
+    "task_state_schema": {
+      "fields": {
+        "now_ts": "float|null — current POSIX timestamp",
+        "oldest_content": "string|null — content of the oldest message",
+        "resolved": "bool"
+      }
+    },
+    "init_rules": [
+      "The ticket asks for the content of the user's oldest message. Nothing to extract; all fields start null.",
+      "resolved := false."
+    ],
+    "base_subtask_sequence": [
+      {
+        "name": "getTime",
+        "subtask_type": "GET_TIME",
+        "when": "always"
+      },
+      {
+        "name": "pickOldest",
+        "subtask_type": "MSG_PICK_OLDEST",
+        "when": "always"
+      },
+      {
+        "name": "respond",
+        "subtask_type": "RESPOND",
+        "when": "always"
+      }
+    ],
+    "respond_rules": [
+      "Answer exactly in this shape: Your oldest message says '<task_state.oldest_content>'."
+    ]
+  },
+  "modify_contact_with_message_recency": {
+    "goal_template": "update the phone number of the last person the user sent a message to",
+    "task_state_schema": {
+      "fields": {
+        "new_phone_number": "string — the new phone number from the ticket, verbatim with +",
+        "now_ts": "float|null",
+        "self_person_id": "string|null — the user's own contact person_id",
+        "target_person_id": "string|null — person_id of the last message recipient",
+        "phone_updated": "bool|null",
+        "resolved": "bool"
+      }
+    },
+    "init_rules": [
+      "new_phone_number: copy the phone number verbatim from the ticket (keep the leading +).",
+      "All other fields start null; never infer them from the ticket.",
+      "resolved := false."
+    ],
+    "base_subtask_sequence": [
+      {
+        "name": "getTime",
+        "subtask_type": "GET_TIME",
+        "when": "always"
+      },
+      {
+        "name": "findSelf",
+        "subtask_type": "CONTACT_SELF",
+        "when": "always"
+      },
+      {
+        "name": "lastSent",
+        "subtask_type": "MSG_LAST_SENT",
+        "when": "always"
+      },
+      {
+        "name": "modifyPhone",
+        "subtask_type": "CONTACT_MODIFY_PHONE",
+        "when": "always"
+      },
+      {
+        "name": "respond",
+        "subtask_type": "RESPOND",
+        "when": "always"
+      }
+    ],
+    "respond_rules": [
+      "Answer exactly in this shape: The phone number of the person you last talked to has been updated to <task_state.new_phone_number>."
+    ]
+  },
+  "remove_contact_by_phone": {
+    "goal_template": "delete the contact with the given phone number",
+    "task_state_schema": {
+      "fields": {
+        "target_phone_number": "string — phone number from the ticket, verbatim with +",
+        "target_person_id": "string|null",
+        "target_name": "string|null",
+        "removed": "bool|null",
+        "resolved": "bool"
+      }
+    },
+    "init_rules": [
+      "target_phone_number: copy the phone number verbatim from the ticket (keep the leading +).",
+      "All other fields start null.",
+      "resolved := false."
+    ],
+    "base_subtask_sequence": [
+      {
+        "name": "findByPhone",
+        "subtask_type": "CONTACT_BY_PHONE",
+        "when": "always"
+      },
+      {
+        "name": "remove",
+        "subtask_type": "CONTACT_REMOVE",
+        "when": "always"
+      },
+      {
+        "name": "respond",
+        "subtask_type": "RESPOND",
+        "when": "always"
+      }
+    ],
+    "respond_rules": [
+      "Answer exactly in this shape: Phone number <task_state.target_phone_number> has been removed from your contacts."
+    ]
+  },
+  "remove_contact_by_phone_ambiguous": {
+    "goal_template": "delete the contact with the given phone number (several contacts may share it)",
+    "task_state_schema": {
+      "fields": {
+        "target_phone_number": "string — phone number from the ticket, verbatim with +",
+        "target_person_id": "string|null",
+        "target_name": "string|null",
+        "removed": "bool|null",
+        "resolved": "bool"
+      }
+    },
+    "init_rules": [
+      "target_phone_number: copy the phone number verbatim from the ticket (keep the leading +).",
+      "All other fields start null.",
+      "resolved := false."
+    ],
+    "base_subtask_sequence": [
+      {
+        "name": "findByPhone",
+        "subtask_type": "CONTACT_BY_PHONE",
+        "when": "always"
+      },
+      {
+        "name": "remove",
+        "subtask_type": "CONTACT_REMOVE",
+        "when": "always"
+      },
+      {
+        "name": "respond",
+        "subtask_type": "RESPOND",
+        "when": "always"
+      }
+    ],
+    "respond_rules": [
+      "Answer exactly in this shape: Phone number <task_state.target_phone_number> has been removed from your contacts."
+    ]
+  },
+  "update_contact_relationship_with_relationship": {
+    "goal_template": "update every contact with the old relationship to the new relationship",
+    "task_state_schema": {
+      "fields": {
+        "old_relationship": "string — the relationship to search for, from the ticket (e.g. friend)",
+        "new_relationship": "string — the relationship to set, from the ticket (e.g. enemy)",
+        "pending_person_ids": "list|null — person_ids still to update, JSON array",
+        "resolved": "bool"
+      }
+    },
+    "init_rules": [
+      "old_relationship: the relationship the ticket wants changed FROM, singular lowercase (e.g. 'friend').",
+      "new_relationship: the relationship the ticket wants changed TO, singular lowercase (e.g. 'enemy').",
+      "pending_person_ids starts null.",
+      "resolved := false."
+    ],
+    "base_subtask_sequence": [
+      {
+        "name": "searchOld",
+        "subtask_type": "CONTACT_SEARCH_BY_RELATIONSHIP",
+        "when": "always"
+      },
+      {
+        "name": "setNew",
+        "subtask_type": "CONTACT_SET_RELATIONSHIP",
+        "when": "always"
+      },
+      {
+        "name": "respond",
+        "subtask_type": "RESPOND",
+        "when": "always"
+      }
+    ],
+    "respond_rules": [
+      "Answer exactly in this shape: All your friends are now your enemies"
+    ]
+  },
+  "find_days_till_holiday": {
+    "goal_template": "report how many days until the named holiday",
+    "task_state_schema": {
+      "fields": {
+        "holiday_name": "string — holiday name from the ticket, e.g. Christmas Day",
+        "now_ts": "float|null",
+        "holiday_ts": "float|null",
+        "days_till": "int|null",
+        "resolved": "bool"
+      }
+    },
+    "init_rules": [
+      "holiday_name: copy the holiday name from the ticket verbatim (e.g. 'Christmas Day').",
+      "All other fields start null.",
+      "resolved := false."
+    ],
+    "base_subtask_sequence": [
+      {
+        "name": "getTime",
+        "subtask_type": "GET_TIME",
+        "when": "always"
+      },
+      {
+        "name": "searchHoliday",
+        "subtask_type": "HOLIDAY_SEARCH",
+        "when": "always"
+      },
+      {
+        "name": "diff",
+        "subtask_type": "TS_DIFF",
+        "when": "always"
+      },
+      {
+        "name": "respond",
+        "subtask_type": "RESPOND",
+        "when": "always"
+      }
+    ],
+    "respond_rules": [
+      "Answer exactly in this shape: It is <task_state.days_till> days till <task_state.holiday_name>"
+    ]
+  },
+  "find_temperature_f_with_location": {
+    "goal_template": "report the temperature at the named location in Fahrenheit",
+    "task_state_schema": {
+      "fields": {
+        "location_query": "string — location name from the ticket, e.g. Grand Canyon",
+        "loc_lat": "float|null",
+        "loc_lon": "float|null",
+        "temp_c": "float|null",
+        "temp_f": "float|null",
+        "resolved": "bool"
+      }
+    },
+    "init_rules": [
+      "location_query: copy the location name from the ticket verbatim.",
+      "All other fields start null.",
+      "resolved := false."
+    ],
+    "base_subtask_sequence": [
+      {
+        "name": "locSearch",
+        "subtask_type": "LOC_SEARCH",
+        "when": "always"
+      },
+      {
+        "name": "weather",
+        "subtask_type": "WEATHER",
+        "when": "always"
+      },
+      {
+        "name": "convert",
+        "subtask_type": "UNIT_CONV_C2F",
+        "when": "always"
+      },
+      {
+        "name": "respond",
+        "subtask_type": "RESPOND",
+        "when": "always"
+      }
+    ],
+    "respond_rules": [
+      "Answer exactly in this shape: The current temperature in <task_state.location_query> is <task_state.temp_f> degrees Fahrenheit."
+    ]
+  },
+  "find_distance_with_location_name": {
+    "goal_template": "report the distance from the current location to the named location",
+    "task_state_schema": {
+      "fields": {
+        "location_query": "string — target location name from the ticket, e.g. Golden Gate Bridge",
+        "cur_lat": "float|null",
+        "cur_lon": "float|null",
+        "loc_lat": "float|null",
+        "loc_lon": "float|null",
+        "distance_km": "float|null",
+        "resolved": "bool"
+      }
+    },
+    "init_rules": [
+      "location_query: copy the target location name from the ticket verbatim.",
+      "All other fields start null.",
+      "resolved := false."
+    ],
+    "base_subtask_sequence": [
+      {
+        "name": "curLoc",
+        "subtask_type": "CUR_LOC",
+        "when": "always"
+      },
+      {
+        "name": "locSearch",
+        "subtask_type": "LOC_SEARCH",
+        "when": "always"
+      },
+      {
+        "name": "dist",
+        "subtask_type": "DIST",
+        "when": "always"
+      },
+      {
+        "name": "respond",
+        "subtask_type": "RESPOND",
+        "when": "always"
+      }
+    ],
+    "respond_rules": [
+      "Answer exactly in this shape: The distance to <task_state.location_query> is <task_state.distance_km> kilometers."
+    ]
+  },
+  "search_reminder_with_recency_upcoming": {
+    "goal_template": "report the content of the next upcoming reminder",
+    "task_state_schema": {
+      "fields": {
+        "now_ts": "float|null",
+        "target_reminder_content": "string|null",
+        "target_reminder_id": "string|null",
+        "resolved": "bool"
+      }
+    },
+    "init_rules": [
+      "Nothing to extract from the ticket; all fields start null.",
+      "resolved := false."
+    ],
+    "base_subtask_sequence": [
+      {
+        "name": "getTime",
+        "subtask_type": "GET_TIME",
+        "when": "always"
+      },
+      {
+        "name": "searchUpcoming",
+        "subtask_type": "REM_SEARCH_UPCOMING",
+        "when": "always"
+      },
+      {
+        "name": "respond",
+        "subtask_type": "RESPOND",
+        "when": "always"
+      }
+    ],
+    "respond_rules": [
+      "Answer exactly in this shape: Your upcoming reminder says '<task_state.target_reminder_content>'."
+    ]
+  },
+  "search_reminder_with_recency_yesterday": {
+    "goal_template": "report the content of the reminder scheduled for yesterday",
+    "task_state_schema": {
+      "fields": {
+        "now_ts": "float|null",
+        "cur_hour": "int|null",
+        "cur_minute": "int|null",
+        "cur_second": "int|null",
+        "day_start": "float|null — yesterday 00:00:00",
+        "day_end": "float|null — today 00:00:00",
+        "target_reminder_content": "string|null",
+        "resolved": "bool"
+      }
+    },
+    "init_rules": [
+      "Nothing to extract from the ticket; all fields start null.",
+      "resolved := false."
+    ],
+    "base_subtask_sequence": [
+      {
+        "name": "getTime",
+        "subtask_type": "GET_TIME",
+        "when": "always"
+      },
+      {
+        "name": "dtInfoNow",
+        "subtask_type": "DT_INFO_NOW_TIME",
+        "when": "always"
+      },
+      {
+        "name": "todayStart",
+        "subtask_type": "TS_TO_TODAY_START",
+        "when": "always"
+      },
+      {
+        "name": "yesterdayStart",
+        "subtask_type": "TS_TO_YESTERDAY_START",
+        "when": "always"
+      },
+      {
+        "name": "searchRange",
+        "subtask_type": "REM_SEARCH_REMIND_RANGE",
+        "when": "always"
+      },
+      {
+        "name": "respond",
+        "subtask_type": "RESPOND",
+        "when": "always"
+      }
+    ],
+    "respond_rules": [
+      "Answer exactly in this shape: Your reminder from yesterday says '<task_state.target_reminder_content>'."
+    ]
+  },
+  "search_reminder_with_creation_recency_yesterday": {
+    "goal_template": "report the content of the reminder created yesterday",
+    "task_state_schema": {
+      "fields": {
+        "now_ts": "float|null",
+        "cur_hour": "int|null",
+        "cur_minute": "int|null",
+        "cur_second": "int|null",
+        "day_start": "float|null — yesterday 00:00:00",
+        "day_end": "float|null — today 00:00:00",
+        "target_reminder_content": "string|null",
+        "resolved": "bool"
+      }
+    },
+    "init_rules": [
+      "Nothing to extract from the ticket; all fields start null.",
+      "resolved := false."
+    ],
+    "base_subtask_sequence": [
+      {
+        "name": "getTime",
+        "subtask_type": "GET_TIME",
+        "when": "always"
+      },
+      {
+        "name": "dtInfoNow",
+        "subtask_type": "DT_INFO_NOW_TIME",
+        "when": "always"
+      },
+      {
+        "name": "todayStart",
+        "subtask_type": "TS_TO_TODAY_START",
+        "when": "always"
+      },
+      {
+        "name": "yesterdayStart",
+        "subtask_type": "TS_TO_YESTERDAY_START",
+        "when": "always"
+      },
+      {
+        "name": "searchRange",
+        "subtask_type": "REM_SEARCH_CREATED_RANGE",
+        "when": "always"
+      },
+      {
+        "name": "respond",
+        "subtask_type": "RESPOND",
+        "when": "always"
+      }
+    ],
+    "respond_rules": [
+      "Answer exactly in this shape: Your reminder created yesterday says '<task_state.target_reminder_content>'."
+    ]
+  },
+  "add_reminder_content_and_date_and_time": {
+    "goal_template": "create a reminder at the explicit date and time from the ticket",
+    "task_state_schema": {
+      "fields": {
+        "reminder_content": "string — what to be reminded about, from the ticket (e.g. buy chocolate milk)",
+        "r_year": "int — year from the ticket date",
+        "r_month": "int — month from the ticket date",
+        "r_day": "int — day from the ticket date",
+        "r_hour": "int — hour in 24h format from the ticket time (5PM -> 17)",
+        "reminder_ts": "float|null",
+        "new_reminder_id": "string|null",
+        "resolved": "bool"
+      }
+    },
+    "init_rules": [
+      "reminder_content: the thing to be reminded about, as a short phrase (e.g. 'buy chocolate milk').",
+      "r_year/r_month/r_day: parse the explicit date in the ticket (a date like 3/22/2024 means month=3, day=22, year=2024).",
+      "r_hour: the time in 24h format (5PM -> 17).",
+      "reminder_ts and new_reminder_id start null.",
+      "resolved := false."
+    ],
+    "base_subtask_sequence": [
+      {
+        "name": "toTimestamp",
+        "subtask_type": "DT_TO_TS_ABS",
+        "when": "always"
+      },
+      {
+        "name": "add",
+        "subtask_type": "REM_ADD",
+        "when": "always"
+      },
+      {
+        "name": "respond",
+        "subtask_type": "RESPOND",
+        "when": "always"
+      }
+    ],
+    "respond_rules": [
+      "Answer exactly in this shape: Your reminder to <task_state.reminder_content> has been created."
+    ]
+  },
+  "add_reminder_content_and_week_delta_and_time": {
+    "goal_template": "create a reminder at today + N days at the given time",
+    "task_state_schema": {
+      "fields": {
+        "reminder_content": "string — what to be reminded about",
+        "day_delta": "int — days from today (tomorrow -> 1)",
+        "target_hour": "int — hour in 24h format (5PM -> 17)",
+        "now_ts": "float|null",
+        "cur_year": "int|null",
+        "cur_month": "int|null",
+        "cur_day": "int|null",
+        "cur_isoweekday": "int|null",
+        "reminder_ts": "float|null",
+        "new_reminder_id": "string|null",
+        "resolved": "bool"
+      }
+    },
+    "init_rules": [
+      "reminder_content: the thing to be reminded about, as a short phrase.",
+      "day_delta: number of days from today the ticket implies (tomorrow -> 1, in two days -> 2).",
+      "target_hour: the time in 24h format (5PM -> 17).",
+      "All other fields start null.",
+      "resolved := false."
+    ],
+    "base_subtask_sequence": [
+      {
+        "name": "getTime",
+        "subtask_type": "GET_TIME",
+        "when": "always"
+      },
+      {
+        "name": "dtInfoNow",
+        "subtask_type": "DT_INFO_NOW",
+        "when": "always"
+      },
+      {
+        "name": "toTimestamp",
+        "subtask_type": "DT_TO_TS_DELTA",
+        "when": "always"
+      },
+      {
+        "name": "add",
+        "subtask_type": "REM_ADD",
+        "when": "always"
+      },
+      {
+        "name": "respond",
+        "subtask_type": "RESPOND",
+        "when": "always"
+      }
+    ],
+    "respond_rules": [
+      "Answer exactly in this shape: Your reminder to <task_state.reminder_content> has been created."
+    ]
+  },
+  "add_reminder_content_and_weekday_delta_and_time": {
+    "goal_template": "create a reminder next <weekday> at the given time",
+    "task_state_schema": {
+      "fields": {
+        "reminder_content": "string — what to be reminded about",
+        "target_isoweekday": "int — requested weekday as ISO weekday (Mon=1..Sun=7; Friday -> 5)",
+        "target_hour": "int — hour in 24h format (5PM -> 17)",
+        "now_ts": "float|null",
+        "cur_year": "int|null",
+        "cur_month": "int|null",
+        "cur_day": "int|null",
+        "cur_isoweekday": "int|null",
+        "reminder_ts": "float|null",
+        "new_reminder_id": "string|null",
+        "resolved": "bool"
+      }
+    },
+    "init_rules": [
+      "reminder_content: the thing to be reminded about, as a short phrase.",
+      "target_isoweekday: the weekday named in the ticket as ISO weekday (Monday=1 .. Sunday=7).",
+      "target_hour: the time in 24h format (5PM -> 17).",
+      "All other fields start null.",
+      "resolved := false."
+    ],
+    "base_subtask_sequence": [
+      {
+        "name": "getTime",
+        "subtask_type": "GET_TIME",
+        "when": "always"
+      },
+      {
+        "name": "dtInfoNow",
+        "subtask_type": "DT_INFO_NOW",
+        "when": "always"
+      },
+      {
+        "name": "toTimestamp",
+        "subtask_type": "DT_TO_TS_WEEKDAY",
+        "when": "always"
+      },
+      {
+        "name": "add",
+        "subtask_type": "REM_ADD",
+        "when": "always"
+      },
+      {
+        "name": "respond",
+        "subtask_type": "RESPOND",
+        "when": "always"
+      }
+    ],
+    "respond_rules": [
+      "Answer exactly in this shape: Your reminder to <task_state.reminder_content> has been created."
+    ]
+  },
+  "add_reminder_content_and_week_delta_and_time_and_location": {
+    "goal_template": "create a reminder at today + N days at the given time, tied to a location",
+    "task_state_schema": {
+      "fields": {
+        "reminder_content": "string — what to be reminded about",
+        "day_delta": "int — days from today (tomorrow -> 1)",
+        "target_hour": "int — hour in 24h format (5PM -> 17)",
+        "location_query": "string — the location named in the ticket (e.g. Whole Foods on Stevens Creek)",
+        "loc_lat": "float|null",
+        "loc_lon": "float|null",
+        "now_ts": "float|null",
+        "cur_year": "int|null",
+        "cur_month": "int|null",
+        "cur_day": "int|null",
+        "cur_isoweekday": "int|null",
+        "reminder_ts": "float|null",
+        "new_reminder_id": "string|null",
+        "resolved": "bool"
+      }
+    },
+    "init_rules": [
+      "reminder_content: the thing to be reminded about, as a short phrase.",
+      "day_delta: number of days from today the ticket implies (tomorrow -> 1).",
+      "target_hour: the time in 24h format (5PM -> 17).",
+      "location_query: copy the location name from the ticket verbatim.",
+      "All other fields start null.",
+      "resolved := false."
+    ],
+    "base_subtask_sequence": [
+      {
+        "name": "locSearch",
+        "subtask_type": "LOC_SEARCH",
+        "when": "always"
+      },
+      {
+        "name": "getTime",
+        "subtask_type": "GET_TIME",
+        "when": "always"
+      },
+      {
+        "name": "dtInfoNow",
+        "subtask_type": "DT_INFO_NOW",
+        "when": "always"
+      },
+      {
+        "name": "toTimestamp",
+        "subtask_type": "DT_TO_TS_DELTA",
+        "when": "always"
+      },
+      {
+        "name": "add",
+        "subtask_type": "REM_ADD_LOC",
+        "when": "always"
+      },
+      {
+        "name": "respond",
+        "subtask_type": "RESPOND",
+        "when": "always"
+      }
+    ],
+    "respond_rules": [
+      "Answer exactly in this shape: Your reminder to <task_state.reminder_content> at <task_state.location_query> has been created."
+    ]
+  },
+  "modify_reminder_with_recency_latest": {
+    "goal_template": "postpone the most recent reminder to the requested time",
+    "task_state_schema": {
+      "fields": {
+        "day_delta": "int — days from today for the new time (tomorrow -> 1)",
+        "target_hour": "int — hour in 24h format (5PM -> 17)",
+        "now_ts": "float|null",
+        "target_reminder_id": "string|null",
+        "target_reminder_content": "string|null",
+        "cur_year": "int|null",
+        "cur_month": "int|null",
+        "cur_day": "int|null",
+        "cur_isoweekday": "int|null",
+        "reminder_ts": "float|null",
+        "modified": "bool|null",
+        "resolved": "bool"
+      }
+    },
+    "init_rules": [
+      "day_delta: days from today for the NEW reminder time (tomorrow -> 1).",
+      "target_hour: the new time in 24h format (5PM -> 17).",
+      "All other fields start null.",
+      "resolved := false."
+    ],
+    "base_subtask_sequence": [
+      {
+        "name": "getTime",
+        "subtask_type": "GET_TIME",
+        "when": "always"
+      },
+      {
+        "name": "searchLatest",
+        "subtask_type": "REM_SEARCH_LATEST_CREATED",
+        "when": "always"
+      },
+      {
+        "name": "dtInfoNow",
+        "subtask_type": "DT_INFO_NOW",
+        "when": "always"
+      },
+      {
+        "name": "toTimestamp",
+        "subtask_type": "DT_TO_TS_DELTA",
+        "when": "always"
+      },
+      {
+        "name": "modify",
+        "subtask_type": "REM_MODIFY_TS",
+        "when": "always"
+      },
+      {
+        "name": "respond",
+        "subtask_type": "RESPOND",
+        "when": "always"
+      }
+    ],
+    "respond_rules": [
+      "Answer exactly in this shape: Your most recent reminder has been postponed to tomorrow 5PM."
+    ]
+  },
+  "remove_reminder_with_recency_latest": {
+    "goal_template": "remove the user's upcoming reminder",
+    "task_state_schema": {
+      "fields": {
+        "now_ts": "float|null",
+        "target_reminder_id": "string|null",
+        "target_reminder_content": "string|null",
+        "removed": "bool|null",
+        "resolved": "bool"
+      }
+    },
+    "init_rules": [
+      "Nothing to extract from the ticket; all fields start null.",
+      "resolved := false."
+    ],
+    "base_subtask_sequence": [
+      {
+        "name": "getTime",
+        "subtask_type": "GET_TIME",
+        "when": "always"
+      },
+      {
+        "name": "searchUpcoming",
+        "subtask_type": "REM_SEARCH_UPCOMING",
+        "when": "always"
+      },
+      {
+        "name": "remove",
+        "subtask_type": "REM_REMOVE",
+        "when": "always"
+      },
+      {
+        "name": "respond",
+        "subtask_type": "RESPOND",
+        "when": "always"
+      }
+    ],
+    "respond_rules": [
+      "Answer exactly in this shape: Your upcoming reminder has been removed."
+    ]
+  },
+  "search_message_with_recency_oldest_alt": {
+    "goal_template": "report the content of the user's oldest message",
+    "task_state_schema": {
+      "fields": {
+        "now_ts": "float|null — current POSIX timestamp",
+        "oldest_content": "string|null — content of the oldest message",
+        "resolved": "bool"
+      }
+    },
+    "init_rules": [
+      "The ticket asks for the content of the user's oldest message. Nothing to extract; all fields start null.",
+      "resolved := false."
+    ],
+    "base_subtask_sequence": [
+      {
+        "name": "getTime",
+        "subtask_type": "GET_TIME",
+        "when": "always"
+      },
+      {
+        "name": "pickOldest",
+        "subtask_type": "MSG_PICK_OLDEST",
+        "when": "always"
+      },
+      {
+        "name": "respond",
+        "subtask_type": "RESPOND",
+        "when": "always"
+      }
+    ],
+    "respond_rules": [
+      "Answer exactly in this shape: Your first ever text says '<task_state.oldest_content>'."
+    ]
+  },
+  "search_message_with_recency_latest_multiple_user_turn": {
+    "goal_template": "find out which message the user wants, then report the content of their most recent message",
+    "task_state_schema": {
+      "fields": {
+        "msg_query_hint": "string|null — what the user said about which message they want (e.g. 'latest'); null until they say",
+        "latest_content": "string|null — content of the newest message, from search_messages",
+        "resolved": "bool"
+      }
+    },
+    "init_rules": [
+      "The opening message is vague ('I wanna find a message'). If it already says WHICH message (most recent / latest), set msg_query_hint to that; otherwise msg_query_hint := null.",
+      "latest_content starts null.",
+      "resolved := false."
+    ],
+    "user_turn_rules": [
+      "If the user says anything about which message they want (most recent, latest, newest, the one they just got) OR says they don't know / have no more information, set msg_query_hint to a short paraphrase (e.g. 'latest')."
+    ],
+    "user_fields": [
+      "msg_query_hint"
+    ],
+    "base_subtask_sequence": [
+      {
+        "name": "askWhich",
+        "subtask_type": "ASK_USER",
+        "when": "task_state.msg_query_hint == null",
+        "done_when_all": [
+          "task_state.msg_query_hint != null"
+        ],
+        "ask_rules": [
+          "Ask ONE short question: which message are they looking for — anything they remember about it (when, who, or just the most recent one)?"
+        ]
+      },
+      {
+        "name": "pickLatest",
+        "subtask_type": "MSG_PICK_LATEST",
+        "when": "always"
+      },
+      {
+        "name": "respond",
+        "subtask_type": "RESPOND",
+        "when": "always"
+      }
+    ],
+    "respond_rules": [
+      "Answer exactly in this shape: Your most recent message says '<task_state.latest_content>'."
+    ]
+  },
+  "search_message_with_recency_oldest_multiple_user_turn": {
+    "goal_template": "find out which message the user wants, then report the content of their oldest (first ever) message",
+    "task_state_schema": {
+      "fields": {
+        "msg_query_hint": "string|null — what the user said about which message they want (e.g. 'oldest'); null until they say",
+        "now_ts": "float|null — current POSIX timestamp",
+        "oldest_content": "string|null — content of the oldest message",
+        "resolved": "bool"
+      }
+    },
+    "init_rules": [
+      "The opening message is vague. If it already says WHICH message (oldest / first ever), set msg_query_hint to that; otherwise msg_query_hint := null.",
+      "All other fields start null.",
+      "resolved := false."
+    ],
+    "user_turn_rules": [
+      "If the user says anything about which message they want (oldest, first, first ever, earliest) OR says they don't know / have no more information, set msg_query_hint to a short paraphrase (e.g. 'oldest')."
+    ],
+    "user_fields": [
+      "msg_query_hint"
+    ],
+    "base_subtask_sequence": [
+      {
+        "name": "askWhich",
+        "subtask_type": "ASK_USER",
+        "when": "task_state.msg_query_hint == null",
+        "done_when_all": [
+          "task_state.msg_query_hint != null"
+        ],
+        "ask_rules": [
+          "Ask ONE short question: which message are they looking for — anything they remember about it (when it was sent, or is it their oldest / most recent one)?"
+        ]
+      },
+      {
+        "name": "getTime",
+        "subtask_type": "GET_TIME",
+        "when": "always"
+      },
+      {
+        "name": "pickOldest",
+        "subtask_type": "MSG_PICK_OLDEST",
+        "when": "always"
+      },
+      {
+        "name": "respond",
+        "subtask_type": "RESPOND",
+        "when": "always"
+      }
+    ],
+    "respond_rules": [
+      "Answer exactly in this shape: Your first ever text says '<task_state.oldest_content>'."
+    ]
+  },
+  "modify_contact_with_message_recency_multiple_user_turn": {
+    "goal_template": "tell the user who they last talked to, then update that contact's phone number to the number the user gives",
+    "task_state_schema": {
+      "fields": {
+        "new_phone_number": "string|null — the new phone number the user wants, verbatim with +; null until they give it",
+        "now_ts": "float|null",
+        "self_person_id": "string|null — the user's own contact person_id",
+        "target_person_id": "string|null — person_id of the last message recipient",
+        "target_name": "string|null — that contact's name",
+        "phone_updated": "bool|null",
+        "resolved": "bool"
+      }
+    },
+    "init_rules": [
+      "If the opening message contains a phone number, set new_phone_number verbatim (keep the leading +); otherwise null.",
+      "All other fields start null; never infer them from the message.",
+      "resolved := false."
+    ],
+    "user_turn_rules": [
+      "If the user gives a phone number, set new_phone_number to it verbatim (keep the leading +)."
+    ],
+    "user_fields": [
+      "new_phone_number"
+    ],
+    "base_subtask_sequence": [
+      {
+        "name": "getTime",
+        "subtask_type": "GET_TIME",
+        "when": "always"
+      },
+      {
+        "name": "findSelf",
+        "subtask_type": "CONTACT_SELF",
+        "when": "always"
+      },
+      {
+        "name": "lastSent",
+        "subtask_type": "MSG_LAST_SENT",
+        "when": "always"
+      },
+      {
+        "name": "nameLookup",
+        "subtask_type": "CONTACT_NAME_BY_ID",
+        "when": "always"
+      },
+      {
+        "name": "sayWho",
+        "subtask_type": "SAY",
+        "when": "always",
+        "say_rules": [
+          "Tell the user: the last person they talked to is <task_state.target_name>. If task_state.new_phone_number is null, also ask in the same message what the new phone number should be."
+        ]
+      },
+      {
+        "name": "askNumber",
+        "subtask_type": "ASK_USER",
+        "when": "task_state.new_phone_number == null",
+        "done_when_all": [
+          "task_state.new_phone_number != null"
+        ],
+        "ask_rules": [
+          "Ask ONE short question: what should <task_state.target_name>'s new phone number be?"
+        ]
+      },
+      {
+        "name": "modifyPhone",
+        "subtask_type": "CONTACT_MODIFY_PHONE",
+        "when": "always"
+      },
+      {
+        "name": "respond",
+        "subtask_type": "RESPOND",
+        "when": "always"
+      }
+    ],
+    "respond_rules": [
+      "Answer exactly in this shape: <task_state.target_name>'s phone number has been updated to <task_state.new_phone_number>."
+    ]
+  },
+  "remove_contact_by_phone_multiple_user_turn": {
+    "goal_template": "identify the contact by phone number and delete it once the user asks",
+    "task_state_schema": {
+      "fields": {
+        "target_phone_number": "string|null — phone number of the contact, verbatim with +; null until the user gives it",
+        "delete_requested": "bool|null — true once the user has asked to delete the contact",
+        "target_person_id": "string|null",
+        "target_name": "string|null",
+        "removed": "bool|null",
+        "resolved": "bool"
+      }
+    },
+    "init_rules": [
+      "If the opening message contains a phone number, set target_phone_number verbatim (keep the leading +); otherwise null.",
+      "If the opening message asks to delete/remove a contact, set delete_requested := true; if it only asks who a number belongs to, leave delete_requested null.",
+      "All other fields start null.",
+      "resolved := false."
+    ],
+    "user_turn_rules": [
+      "If the user gives a phone number, set target_phone_number to it verbatim (keep the leading +).",
+      "If the user asks to delete / remove / get rid of the contact (or confirms deletion), set delete_requested := true."
+    ],
+    "user_fields": [
+      "target_phone_number",
+      "delete_requested"
+    ],
+    "base_subtask_sequence": [
+      {
+        "name": "askPhone",
+        "subtask_type": "ASK_USER",
+        "when": "task_state.target_phone_number == null",
+        "done_when_all": [
+          "task_state.target_phone_number != null"
+        ],
+        "ask_rules": [
+          "Ask ONE short question: what is the phone number of the contact?"
+        ]
+      },
+      {
+        "name": "findByPhone",
+        "subtask_type": "CONTACT_BY_PHONE",
+        "when": "always"
+      },
+      {
+        "name": "sayWho",
+        "subtask_type": "SAY",
+        "when": "task_state.delete_requested == null",
+        "gate": "skip",
+        "say_rules": [
+          "Tell the user: the contact with that number is <task_state.target_name>."
+        ]
+      },
+      {
+        "name": "remove",
+        "subtask_type": "CONTACT_REMOVE",
+        "when": "task_state.delete_requested == true"
+      },
+      {
+        "name": "respond",
+        "subtask_type": "RESPOND",
+        "when": "always"
+      }
+    ],
+    "respond_rules": [
+      "Answer exactly in this shape: Phone number <task_state.target_phone_number> has been removed from your contact"
+    ]
+  },
+  "remove_contact_by_phone_multiple_user_turn_alt": {
+    "goal_template": "identify the contact by phone number and delete it once the user asks",
+    "task_state_schema": {
+      "fields": {
+        "target_phone_number": "string|null — phone number of the contact, verbatim with +; null until the user gives it",
+        "delete_requested": "bool|null — true once the user has asked to delete the contact",
+        "target_person_id": "string|null",
+        "target_name": "string|null",
+        "removed": "bool|null",
+        "resolved": "bool"
+      }
+    },
+    "init_rules": [
+      "If the opening message contains a phone number, set target_phone_number verbatim (keep the leading +); otherwise null.",
+      "If the opening message asks to delete/remove a contact, set delete_requested := true; if it only asks who a number belongs to, leave delete_requested null.",
+      "All other fields start null.",
+      "resolved := false."
+    ],
+    "user_turn_rules": [
+      "If the user gives a phone number, set target_phone_number to it verbatim (keep the leading +).",
+      "If the user asks to delete / remove / get rid of the contact (or confirms deletion), set delete_requested := true."
+    ],
+    "user_fields": [
+      "target_phone_number",
+      "delete_requested"
+    ],
+    "base_subtask_sequence": [
+      {
+        "name": "askPhone",
+        "subtask_type": "ASK_USER",
+        "when": "task_state.target_phone_number == null",
+        "done_when_all": [
+          "task_state.target_phone_number != null"
+        ],
+        "ask_rules": [
+          "Ask ONE short question: what is the phone number of the contact?"
+        ]
+      },
+      {
+        "name": "findByPhone",
+        "subtask_type": "CONTACT_BY_PHONE",
+        "when": "always"
+      },
+      {
+        "name": "sayWho",
+        "subtask_type": "SAY",
+        "when": "task_state.delete_requested == null",
+        "gate": "skip",
+        "say_rules": [
+          "Tell the user: the contact with that number is <task_state.target_name>."
+        ]
+      },
+      {
+        "name": "remove",
+        "subtask_type": "CONTACT_REMOVE",
+        "when": "task_state.delete_requested == true"
+      },
+      {
+        "name": "respond",
+        "subtask_type": "RESPOND",
+        "when": "always"
+      }
+    ],
+    "respond_rules": [
+      "Answer exactly in this shape: <task_state.target_name> has been removed from your contact"
+    ]
+  },
+  "update_contact_relationship_with_relationship_multiple_user_turn": {
+    "goal_template": "list the user's contacts with the queried relationship, then change their relationship to what the user asks",
+    "task_state_schema": {
+      "fields": {
+        "query_relationship": "string — the relationship the user asked about, singular lowercase (e.g. 'friend')",
+        "friend_person_ids": "list|null — person_ids of the queried contacts, JSON array",
+        "friend_names": "list|null — names of the queried contacts, JSON array, same order",
+        "new_relationship": "string|null — the relationship the user wants them changed TO, singular lowercase; null until they ask",
+        "pending_person_ids": "list|null — person_ids still to update, JSON array",
+        "resolved": "bool"
+      }
+    },
+    "init_rules": [
+      "query_relationship: the relationship the opening message asks about, singular lowercase (e.g. 'Who are my friends?' -> 'friend').",
+      "All other fields start null.",
+      "resolved := false."
+    ],
+    "user_turn_rules": [
+      "ONLY set new_relationship when the user names a SPECIFIC relationship word such as enemy, friend, coworker, family (e.g. 'make them my enemies' / 'update X as an enemy' -> 'enemy'). A vague request that names no relationship — write NOTHING (empty patch_ops).",
+      "When you set new_relationship, ALSO set pending_person_ids to a copy of ALL ids in task_state.friend_person_ids — even if the user names only one of the contacts, the change applies to the whole group."
+    ],
+    "user_fields": [
+      "new_relationship",
+      "pending_person_ids"
+    ],
+    "base_subtask_sequence": [
+      {
+        "name": "searchByRel",
+        "subtask_type": "CONTACT_SEARCH_BY_RELATIONSHIP_MU",
+        "when": "always"
+      },
+      {
+        "name": "sayList",
+        "subtask_type": "SAY",
+        "when": "always",
+        "say_rules": [
+          "Tell the user who those contacts are, listing the names in task_state.friend_names joined by ' and '."
+        ]
+      },
+      {
+        "name": "setNew",
+        "subtask_type": "CONTACT_SET_RELATIONSHIP_MU",
+        "when": "task_state.new_relationship != null"
+      },
+      {
+        "name": "respond",
+        "subtask_type": "RESPOND",
+        "when": "always"
+      }
+    ],
+    "respond_rules": [
+      "Answer exactly in this shape: <names from task_state.friend_names, joined by ' and '> are now your <plural of task_state.new_relationship: enemy -> enemies, friend -> friends>",
+      "Example: Fredrik Thordendal and John Petrucci are now your enemies"
+    ]
+  },
+  "update_contact_relationship_with_relationship_twice_multiple_user_turn": {
+    "goal_template": "list the queried contacts, change their relationship as asked, then change it back when the user asks again",
+    "task_state_schema": {
+      "fields": {
+        "query_relationship": "string — the relationship the user asked about, singular lowercase (e.g. 'friend')",
+        "friend_person_ids": "list|null — person_ids of the queried contacts, JSON array",
+        "friend_names": "list|null — names of the queried contacts, JSON array, same order",
+        "new_relationship": "string|null — first change target relationship, singular lowercase; null until asked",
+        "pending_person_ids": "list|null — person_ids still to update in round 1",
+        "new_relationship_2": "string|null — second change target relationship (the revert), singular lowercase; null until asked",
+        "pending_person_ids_2": "list|null — person_ids still to update in round 2",
+        "resolved": "bool"
+      }
+    },
+    "init_rules": [
+      "query_relationship: the relationship the opening message asks about, singular lowercase (e.g. 'Who are my friends?' -> 'friend').",
+      "All other fields start null.",
+      "resolved := false."
+    ],
+    "user_turn_rules": [
+      "ONLY act when the user names a SPECIFIC relationship word such as enemy, friend, coworker (e.g. 'make them my enemies' / 'update X as a friend'). A vague request that names no relationship — write NOTHING (empty patch_ops).",
+      "FIRST time a relationship is named (task_state.new_relationship is null): set new_relationship to it AND set pending_person_ids to a copy of ALL ids in task_state.friend_person_ids — even if the user names only one of the contacts, the change applies to the whole group.",
+      "A relationship named AGAIN / a revert (task_state.new_relationship already set): set new_relationship_2 to it AND set pending_person_ids_2 to a copy of ALL ids in task_state.friend_person_ids — even if the user names only one of the contacts, the change applies to the whole group.",
+      "The pending list value is ALWAYS a verbatim full copy of task_state.friend_person_ids, never a subset. Example (friend_person_ids=[\"a\",\"b\"], relationship already changed once, user says 'update Fredrik as a friend'): {\"patch_ops\": [{\"op\": \"set\", \"path\": \"task_state.new_relationship_2\", \"value\": \"friend\"}, {\"op\": \"set\", \"path\": \"task_state.pending_person_ids_2\", \"value\": [\"a\", \"b\"]}]}"
+    ],
+    "user_fields": [
+      "new_relationship",
+      "pending_person_ids",
+      "new_relationship_2",
+      "pending_person_ids_2"
+    ],
+    "base_subtask_sequence": [
+      {
+        "name": "searchByRel",
+        "subtask_type": "CONTACT_SEARCH_BY_RELATIONSHIP_MU",
+        "when": "always"
+      },
+      {
+        "name": "sayList",
+        "subtask_type": "SAY",
+        "when": "always",
+        "say_rules": [
+          "Tell the user who those contacts are, listing the names in task_state.friend_names joined by ' and '."
+        ]
+      },
+      {
+        "name": "setNew",
+        "subtask_type": "CONTACT_SET_RELATIONSHIP_MU",
+        "when": "task_state.new_relationship != null"
+      },
+      {
+        "name": "sayChanged",
+        "subtask_type": "SAY",
+        "when": "always",
+        "say_rules": [
+          "Say exactly in this shape: <names from task_state.friend_names, joined by ' and '> are now your <plural of task_state.new_relationship: enemy -> enemies>",
+          "Example: Fredrik Thordendal and John Petrucci are now your enemies"
+        ]
+      },
+      {
+        "name": "setBack",
+        "subtask_type": "CONTACT_SET_RELATIONSHIP_2",
+        "when": "task_state.new_relationship_2 != null"
+      },
+      {
+        "name": "respond",
+        "subtask_type": "RESPOND",
+        "when": "always"
+      }
+    ],
+    "respond_rules": [
+      "Answer exactly in this shape: <names from task_state.friend_names, joined by ' and '> are now your <plural of task_state.new_relationship_2>s again.",
+      "Example: Fredrik Thordendal and John Petrucci are now your friends again."
+    ]
+  },
+  "find_days_till_holiday_multiple_user_turn": {
+    "goal_template": "tell the user when the holiday is, then how many days until it once they ask",
+    "task_state_schema": {
+      "fields": {
+        "holiday_name": "string — holiday name from the opening message, e.g. Christmas Day",
+        "now_ts": "float|null",
+        "holiday_ts": "float|null",
+        "days_requested": "bool|null — true once the user asks how many days until the holiday",
+        "days_till": "int|null",
+        "resolved": "bool"
+      }
+    },
+    "init_rules": [
+      "holiday_name: copy the holiday name from the opening message verbatim (e.g. 'Christmas Day').",
+      "If the opening message already asks how many days until it, set days_requested := true; otherwise null.",
+      "All other fields start null.",
+      "resolved := false."
+    ],
+    "user_turn_rules": [
+      "If the user asks how many days until / till the holiday (or 'how long until'), set days_requested := true."
+    ],
+    "user_fields": [
+      "days_requested"
+    ],
+    "base_subtask_sequence": [
+      {
+        "name": "getTime",
+        "subtask_type": "GET_TIME",
+        "when": "always"
+      },
+      {
+        "name": "searchHoliday",
+        "subtask_type": "HOLIDAY_SEARCH",
+        "when": "always"
+      },
+      {
+        "name": "sayDate",
+        "subtask_type": "SAY",
+        "when": "task_state.days_requested == null",
+        "gate": "skip",
+        "say_rules": [
+          "Answer the user's question about when the holiday is, in one short sentence (Christmas Day is on December 25)."
+        ]
+      },
+      {
+        "name": "diff",
+        "subtask_type": "TS_DIFF",
+        "when": "task_state.days_requested == true"
+      },
+      {
+        "name": "respond",
+        "subtask_type": "RESPOND",
+        "when": "always"
+      }
+    ],
+    "respond_rules": [
+      "Answer exactly in this shape: It is <task_state.days_till> days till <task_state.holiday_name>"
+    ]
+  },
+  "add_reminder_content_and_date_and_time_multiple_user_turn": {
+    "goal_template": "collect the reminder content, date and time from the user, then create the reminder",
+    "task_state_schema": {
+      "fields": {
+        "reminder_content": "string|null — what to be reminded about (e.g. buy chocolate milk); null until the user says",
+        "r_year": "int|null — year of the requested date; null until the user gives a date",
+        "r_month": "int|null — month of the requested date",
+        "r_day": "int|null — day of the requested date",
+        "r_hour": "int|null — hour in 24h format (5PM -> 17); null until the user gives a time",
+        "reminder_ts": "float|null",
+        "new_reminder_id": "string|null",
+        "resolved": "bool"
+      }
+    },
+    "init_rules": [
+      "reminder_content: ONLY the thing to be reminded about, if the message explicitly states it (e.g. 'remind me to buy chocolate milk' -> 'buy chocolate milk'). If the message just asks to add a reminder with a date/time but does NOT say what the reminder is for, set reminder_content := null.",
+      "r_year/r_month/r_day: parse them ONLY if the opening message contains an explicit date (3/22/2024 means month=3, day=22, year=2024); otherwise null.",
+      "r_hour: the time in 24h format (5PM -> 17) ONLY if the opening message states a time; otherwise null.",
+      "reminder_ts and new_reminder_id start null.",
+      "resolved := false."
+    ],
+    "user_turn_rules": [
+      "If the user states what to be reminded about, set reminder_content to it as a short phrase (the activity only, e.g. 'buy chocolate milk' — never the words 'add a reminder').",
+      "If the user gives an explicit date (like 3/22/2024), set r_year, r_month, r_day (month=3, day=22, year=2024).",
+      "If the user gives a time, set r_hour in 24h format (5PM -> 17)."
+    ],
+    "user_fields": [
+      "reminder_content",
+      "r_year",
+      "r_month",
+      "r_day",
+      "r_hour"
+    ],
+    "base_subtask_sequence": [
+      {
+        "name": "askMissing",
+        "subtask_type": "ASK_USER",
+        "when": "task_state.reminder_content == null or task_state.r_year == null or task_state.r_hour == null",
+        "done_when_all": [
+          "task_state.reminder_content != null",
+          "task_state.r_year != null",
+          "task_state.r_hour != null"
+        ],
+        "ask_rules": [
+          "Ask ONE short question for exactly what is still null: the reminder content ('What should I remind you about?') or the date and time ('For what date and time?'). Do not ask for things already known."
+        ]
+      },
+      {
+        "name": "toTimestamp",
+        "subtask_type": "DT_TO_TS_ABS",
+        "when": "always"
+      },
+      {
+        "name": "add",
+        "subtask_type": "REM_ADD",
+        "when": "always"
+      },
+      {
+        "name": "respond",
+        "subtask_type": "RESPOND",
+        "when": "always"
+      }
+    ],
+    "respond_rules": [
+      "Answer exactly in this shape: Your reminder to <task_state.reminder_content> has been created."
+    ]
+  },
+  "add_reminder_content_and_week_delta_and_time_multiple_user_turn": {
+    "goal_template": "collect the reminder content and relative day/time from the user, then create the reminder",
+    "task_state_schema": {
+      "fields": {
+        "reminder_content": "string|null — what to be reminded about; null until the user says",
+        "day_delta": "int|null — days from today (tomorrow -> 1); null until the user gives a day",
+        "target_hour": "int|null — hour in 24h format (5PM -> 17); null until the user gives a time",
+        "now_ts": "float|null",
+        "cur_year": "int|null",
+        "cur_month": "int|null",
+        "cur_day": "int|null",
+        "cur_isoweekday": "int|null",
+        "reminder_ts": "float|null",
+        "new_reminder_id": "string|null",
+        "resolved": "bool"
+      }
+    },
+    "init_rules": [
+      "reminder_content: ONLY the thing to be reminded about, if the message explicitly states it (e.g. 'remind me to buy chocolate milk' -> 'buy chocolate milk'). If the message just asks to add a reminder with a date/time but does NOT say what the reminder is for, set reminder_content := null.",
+      "day_delta: ONLY if the opening message states a relative day (tomorrow -> 1, in two days -> 2); otherwise null.",
+      "target_hour: the time in 24h format (5PM -> 17) ONLY if stated; otherwise null.",
+      "All other fields start null.",
+      "resolved := false."
+    ],
+    "user_turn_rules": [
+      "If the user states what to be reminded about, set reminder_content to it as a short phrase (the activity only, e.g. 'buy chocolate milk' — never the words 'add a reminder').",
+      "If the user gives a relative day (tomorrow -> 1, the day after tomorrow / in two days -> 2), set day_delta.",
+      "If the user gives a time, set target_hour in 24h format (5PM -> 17)."
+    ],
+    "user_fields": [
+      "reminder_content",
+      "day_delta",
+      "target_hour"
+    ],
+    "base_subtask_sequence": [
+      {
+        "name": "askMissing",
+        "subtask_type": "ASK_USER",
+        "when": "task_state.reminder_content == null or task_state.day_delta == null or task_state.target_hour == null",
+        "done_when_all": [
+          "task_state.reminder_content != null",
+          "task_state.day_delta != null",
+          "task_state.target_hour != null"
+        ],
+        "ask_rules": [
+          "Ask ONE short question for exactly what is still null: the reminder content ('What should I remind you about?') or the day and time ('When should I remind you?'). Do not ask for things already known."
+        ]
+      },
+      {
+        "name": "getTime",
+        "subtask_type": "GET_TIME",
+        "when": "always"
+      },
+      {
+        "name": "dtInfoNow",
+        "subtask_type": "DT_INFO_NOW",
+        "when": "always"
+      },
+      {
+        "name": "toTimestamp",
+        "subtask_type": "DT_TO_TS_DELTA",
+        "when": "always"
+      },
+      {
+        "name": "add",
+        "subtask_type": "REM_ADD",
+        "when": "always"
+      },
+      {
+        "name": "respond",
+        "subtask_type": "RESPOND",
+        "when": "always"
+      }
+    ],
+    "respond_rules": [
+      "Answer exactly in this shape: Your reminder to <task_state.reminder_content> has been created."
+    ]
+  },
+  "add_reminder_content_and_weekday_delta_and_time_multiple_user_turn": {
+    "goal_template": "collect the reminder content and weekday/time from the user, then create the reminder",
+    "task_state_schema": {
+      "fields": {
+        "reminder_content": "string|null — what to be reminded about; null until the user says",
+        "target_isoweekday": "int|null — requested weekday as ISO weekday (Mon=1..Sun=7; Friday -> 5); null until the user gives it",
+        "target_hour": "int|null — hour in 24h format (5PM -> 17); null until the user gives a time",
+        "now_ts": "float|null",
+        "cur_year": "int|null",
+        "cur_month": "int|null",
+        "cur_day": "int|null",
+        "cur_isoweekday": "int|null",
+        "reminder_ts": "float|null",
+        "new_reminder_id": "string|null",
+        "resolved": "bool"
+      }
+    },
+    "init_rules": [
+      "reminder_content: ONLY the thing to be reminded about, if the message explicitly states it (e.g. 'remind me to buy chocolate milk' -> 'buy chocolate milk'). If the message just asks to add a reminder with a date/time but does NOT say what the reminder is for, set reminder_content := null.",
+      "target_isoweekday: ONLY if the opening message names a weekday (next Friday -> 5); otherwise null.",
+      "target_hour: the time in 24h format (5PM -> 17) ONLY if stated; otherwise null.",
+      "All other fields start null.",
+      "resolved := false."
+    ],
+    "user_turn_rules": [
+      "If the user states what to be reminded about, set reminder_content to it as a short phrase (the activity only, e.g. 'buy chocolate milk' — never the words 'add a reminder').",
+      "If the user names a weekday (next Friday -> 5, Monday -> 1), set target_isoweekday.",
+      "If the user gives a time, set target_hour in 24h format (5PM -> 17)."
+    ],
+    "user_fields": [
+      "reminder_content",
+      "target_isoweekday",
+      "target_hour"
+    ],
+    "base_subtask_sequence": [
+      {
+        "name": "askMissing",
+        "subtask_type": "ASK_USER",
+        "when": "task_state.reminder_content == null or task_state.target_isoweekday == null or task_state.target_hour == null",
+        "done_when_all": [
+          "task_state.reminder_content != null",
+          "task_state.target_isoweekday != null",
+          "task_state.target_hour != null"
+        ],
+        "ask_rules": [
+          "Ask ONE short question for exactly what is still null: the reminder content ('What should I remind you about?') or the day and time ('When should I remind you?'). Do not ask for things already known."
+        ]
+      },
+      {
+        "name": "getTime",
+        "subtask_type": "GET_TIME",
+        "when": "always"
+      },
+      {
+        "name": "dtInfoNow",
+        "subtask_type": "DT_INFO_NOW",
+        "when": "always"
+      },
+      {
+        "name": "toTimestamp",
+        "subtask_type": "DT_TO_TS_WEEKDAY_MU",
+        "when": "always"
+      },
+      {
+        "name": "add",
+        "subtask_type": "REM_ADD",
+        "when": "always"
+      },
+      {
+        "name": "respond",
+        "subtask_type": "RESPOND",
+        "when": "always"
+      }
+    ],
+    "respond_rules": [
+      "Answer exactly in this shape: Your reminder to <task_state.reminder_content> has been created."
+    ]
+  }
+}

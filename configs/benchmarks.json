@@ -1,0 +1,18 @@
+{
+  "alfworld": {
+    "commit": "aaba6870f86c5be6a08a491f32a50b906227bc3e",
+    "url": "https://github.com/alfworld/alfworld.git"
+  },
+  "sopbench": {
+    "commit": "b30bb29c343835325463a4e1653d113170110018",
+    "url": "https://github.com/Leezekun/SOPBench.git"
+  },
+  "tau2": {
+    "commit": "1746a25db265724f6fed2260934bb67f1514fad7",
+    "url": "https://github.com/sierra-research/tau2-bench.git"
+  },
+  "toolsandbox": {
+    "commit": "165848b9a78cead7ca7fe7c89c688b58e6501219",
+    "url": "https://github.com/apple-aiml-research/ToolSandbox.git"
+  }
+}

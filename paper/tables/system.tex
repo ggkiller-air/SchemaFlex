@@ -1,0 +1,21 @@
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+\multirow{2}{*}{Method} & \multicolumn{4}{c}{$\tau^2$-bench} & \multirow{2}{*}{SOPBench} & \multirow{2}{*}{ToolSandbox}\\
+\cmidrule(lr){2-5}
+& Telecom & Airline & Retail & Overall & & \\
+\midrule
+Assigned tasks & 2,285 & 50 & 114 & 2,449 & 261 & 54\\
+\midrule
+GPT-5.4 (direct tool use) & \measurement{gpt-tel}&\measurement{gpt-air}&\measurement{gpt-ret}&\measurement{gpt-all}&\measurement{gpt-sop}&\measurement{gpt-tool}\\
+ReAct (Qwen3-8B) & \measurement{react-tel}&\measurement{react-air}&\measurement{react-ret}&\measurement{react-all}&\measurement{react-sop}&\measurement{react-tool}\\
+HiAgent (Qwen3-8B) & \measurement{hi-tel}&\measurement{hi-air}&\measurement{hi-ret}&\measurement{hi-all}&\measurement{hi-sop}&\measurement{hi-tool}\\
+LightWM (Qwen3-8B) & \measurement{light-tel}&\measurement{light-air}&\measurement{light-ret}&\measurement{light-all}&\measurement{light-sop}&\measurement{light-tool}\\
+SchemaFlex (Qwen3-8B) & \measurement{ours-tel}&\measurement{ours-air}&\measurement{ours-ret}&\measurement{ours-all}&\measurement{ours-sop}&\measurement{ours-tool}\\
+SchemaFlex + GPT-5.4 verifier & \measurement{verified-tel}&\measurement{verified-air}&\measurement{verified-ret}&\measurement{verified-all}&\measurement{verified-sop}&\measurement{verified-tool}\\
+\bottomrule
+\end{tabular*}
+\caption{End-to-end success rate (\%) on the recorded $\tau^2$ dialogue pool (2,449 tasks), SOPBench (261 tasks), and ToolSandbox (54 scenarios). Overall pools all $\tau^2$ tasks. All small-model agents use Qwen3-8B; GPT-5.4 uses direct tool calling. Only the final row enables agent-side verification. Underlines mark pending measurements.}\label{tab:system}
+\end{table*}

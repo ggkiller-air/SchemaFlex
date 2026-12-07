@@ -1,0 +1,64 @@
+\section{An executable repair, from observation to closure}\label{app:contract}
+The archived trace in Table~\ref{tab:trace} illustrates a network-mode repair and the checks on task closure.
+
+\subsection{Family-level state}
+The original Telecom interface has 36 fields. These cover identity and line information, device and network configuration, account-side conditions, observations used to verify a repair, and closure. Missing diagnostic information starts as null. An opening complaint about slow service supplies a goal, but it cannot supply a measured speed.
+
+\begin{resulttable}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrl@{}}\toprule
+Family & Subtasks & Goal evidence\\\midrule
+No service & 17 & Service connected\\
+Mobile data & 30 & Speed excellent\\
+MMS & 33 & Can send MMS\\\bottomrule
+\end{tabular*}\captionof{table}{Subtask counts and goal evidence for the three families in the original expert Telecom schema. Counts include shared primitive subtasks; goal evidence is the state required for closure.}\end{resulttable}
+
+\begin{resulttable}
+\begin{tabular}{@{}r p{.83\linewidth}@{}}\toprule
+Step & Observation and control decision\\\midrule
+1 & Identify the customer and retrieve candidate lines.\\
+2 & Match the line before querying its account.\\
+3 & Confirm active SIM, airplane mode off, and connected service. Skip service-level repair.\\
+4 & A very poor speed test leaves the data goal open.\\
+5 & Data saver is off. Complete that diagnostic.\\
+6 & A 2G-only setting makes a mode change eligible.\\
+7 & The user selects 4G/5G preferred. Clear the old speed and request a new test.\\
+8 & The speed is excellent. The verifier retains it and rejects the updater's proposed closure.\\
+9 & With fresh evidence after a dispatched repair, the controller closes the case.\\\bottomrule
+\end{tabular}
+\captionof{table}{Archived nine-step Telecom dialogue for a network-mode repair. The trace illustrates guard-based diagnosis, speed-evidence reset after repair, retesting, and verifier-assisted closure. Observations are paraphrased; this trace is illustrative, not an ablation.}\label{tab:trace}
+\end{resulttable}
+
+\subsection{A subtask's write contract}
+The network-mode repair declares the mode and speed fields writable. Its entry condition checks the current service and measurement state and the incompatible mode. Entering it clears the old speed. Once the mode changes, the retest guard restricts the next device action to a speed test. Its completion test requires the preferred mode and a fresh non-null speed. Task-level success separately requires an excellent reading. An unsuccessful retest can therefore complete the measurement without resolving the customer's problem.
+
+\paragraph{Interpreting a patch.} A candidate update names an operation, a field path, and a typed value. The runtime checks each operation against the active subtask's allowed paths and any closed set of permitted values. A rejected write leaves that field unchanged. The same restricted predicate language evaluates guards and completion conditions. It supports equality, inequality, truth tests, conjunction and disjunction.
+
+\paragraph{Two checks on closure.} At step 8, the verifier rejected a premature terminal update. The subtask's write contract also excludes the closure field. This is a useful example of the verifier's role, but the trace does not show that disabling the verifier would make this episode fail. The matched verifier comparison in Section~\ref{sec:rq1} is intended to measure that intervention across episodes.
+
+\begin{algorithm}[t]
+\small
+\caption{Telecom dialogue execution under a fixed schema. Shaded lines select a guard-eligible subtask using the dependency index; state resets and retest conditions constrain subsequent actions. Execution ends at schema success or the horizon.}
+\label{alg:telecom}
+\begin{algorithmic}[1]
+\Require Ticket $q$, schema $\Sigma_F$, selector $P$, horizon $K$, verifier budget $B$
+\State Initialize declared fields from $q$, leaving unknown values unset and closure false. Set $\sigma\gets\bot$, $o_0\gets\emptyset$.
+\State $\mathcal{I} \gets \mathrm{DependencyIndex}(\Sigma_F)$ \Comment{prod/cons index; offline, once per family}
+\For{$t=1$ to $K$}
+    \State $s_t \gets \textsc{Perceive}(o_{t-1}, s_{t-1}, \sigma;\Sigma_F, B)$ \Comment{$\pi_{\mathrm{upd}}$, $\pi_{\mathrm{verify}}$, $\Pi_{P,\mathcal{E}}$}
+    \State \textbf{if} $\sigma \neq \bot$ \textbf{and} $d(\sigma, s_t)$ \textbf{then} $\sigma \gets \bot$ \Comment{subtask done}
+    \State \textbf{if} $\mathrm{Success}(s_t)$ \textbf{then} \Return $\mathrm{Stop}$
+    \If{$\sigma = \bot$} \Comment{select when no subtask is active}
+        \State \schedline{\mathcal{C}_t \gets \{\sigma_i\text{ pending}:g(\sigma_i,s_t)\}} \Comment{guard-eligible set}
+        \If{$\mathcal{C}_t=\emptyset$}
+            \State Ask for an elicitable precondition or offer a handoff. Observe the reply and continue.
+        \EndIf
+        \State \schedline{N_t \gets \mathrm{NeededSet}(s_t; \mathcal{I})} \Comment{dependency closure}
+        \State \schedline{\sigma \gets \mathrm{Select}_{P}(\mathcal{C}_t,N_t,s_t)}
+        \State Clear fields named by the entry reset for $\sigma$.
+    \EndIf
+    \State Restrict actions by the active specification and its action and retest conditions.
+    \State Execute a permitted tool call or issue a user instruction. Observe $o_t$.
+\EndFor
+\State \Return failure
+\end{algorithmic}
+\end{algorithm}

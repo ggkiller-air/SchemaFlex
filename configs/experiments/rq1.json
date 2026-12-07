@@ -1,0 +1,5 @@
+[
+  {"benchmark":"tau2","methods":["react","hiagent","schemaflex"]},
+  {"benchmark":"sopbench","methods":["react","hiagent","schemaflex"]},
+  {"benchmark":"toolsandbox","methods":["react","hiagent","schemaflex"]}
+]

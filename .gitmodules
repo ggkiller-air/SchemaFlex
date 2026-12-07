@@ -1,0 +1,12 @@
+[submodule "tau2"]
+	path = benchmarks/tau2
+	url = https://github.com/sierra-research/tau2-bench.git
+[submodule "toolsandbox"]
+	path = benchmarks/toolsandbox
+	url = https://github.com/apple-aiml-research/ToolSandbox.git
+[submodule "sopbench"]
+	path = benchmarks/sopbench
+	url = https://github.com/Leezekun/SOPBench.git
+[submodule "alfworld"]
+	path = benchmarks/alfworld
+	url = https://github.com/alfworld/alfworld.git
