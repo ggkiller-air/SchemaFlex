@@ -1058,43 +1058,31 @@ class SchemaUserAgent(SchemaSoloAgent):
         return False
 
     def _priority(self, state, idx, needed, subtask):
-        """4 tiers (high→low), tie-broken by original positional order (stable, so
-        ON==OFF absent a higher tier):
-          4  eligible REPAIR — apply the fix first.
-          3  retest/verify producing the family GOAL-CORE field, AND a repair has run
-             (the A1 close: confirm & set resolved with the right check).
-          2  informative on-chain diagnostic, or a post-repair retest that only
-             produces `resolved` (not the goal-core field).
-          1  off-chain, already-informed, OR a premature retest (no repair done yet)."""
-        t = subtask["subtask_type"]
-        prod = idx["produces"][t]
-        goal_core = idx["goal_fields"] - {"resolved"}  # the family's success field(s)
-        if idx["is_repair"][t]:
-            tier = 4  # eligible repair (candidate set is already when-filtered)
-        elif "resolved" in prod:  # pure retest/verify — the CLOSER (produces resolved).
-            # NOTE: key on `resolved`, NOT `prod & goal_fields` — a diagnostic like
-            # DIAGNOSE_DATA also produces a goal field (speed_test) but is not a closer.
-            if not self._any_repair_done(state, idx):
-                tier = 1  # premature: nothing fixed yet to confirm
-            elif prod & goal_core:
-                if _DIAG_ON and self._retest_exhausted(state, idx, needed):
-                    tier = 1  # already retested & still failing → yield to pending diagnostics
-                elif (_THRU_ON and state.family == "mms"
-                      and (_THRU_V1 or any(state.task_state.get(f) is not None for f in goal_core))
-                      and self._diag_pending(state, idx, needed)):
-                    # L-THRU: batch the AND-gate retest BELOW diagnostics until the fault
-                    # frontier is explored. v2 requires one measured failure first (so a
-                    # single-fault mms still closes eagerly); v1 fires unconditionally.
-                    tier = 2
-                else:
-                    tier = 3  # the right closer for THIS family
-            else:
-                tier = 2  # a retest that can't confirm the family goal
-        elif self._informative(state, idx, needed, subtask):
-            tier = 2
-        else:
-            tier = 1
-        return (tier, -idx["order"][subtask["name"]])
+        """Schema order: among the eligible candidates, take the one that comes first
+        in the family's `base_subtask_sequence`.
+
+        This replaces a 4-tier runtime ranking that re-derived, at every step, an order
+        the schema already encodes. Each repair directly follows the diagnostic that
+        licenses it (`checkApn`->`fixApn`, `checkMmsPerms`->`fixStoragePerm`), and every
+        closer sits after the diagnostics it depends on (for mms, `checkMmsPerms` and
+        `checkApnMms` at positions 25 and 28 precede `retestMms`/`verifyMms` at 31/32).
+        Schema order therefore already gives tier-4 "repair first" and the tier-1
+        premature-retest demotion, and it makes the L-THRU/DIAG closer holds
+        unreachable: those existed only to undo the starvation that tier-3 caused.
+
+        Measured on telecom (DeepSeek-v4-flash, 150 steps, 6855 trials): 94.15% for
+        this order against 93.80% for the 4-tier ranking.
+
+        The tiers stay available for the ablation table through
+        `scheduler_ablation.SchedulerAblationAgent` (`SCHEMAFLEX_SCHEDULER_POLICY`),
+        which is where `_any_repair_done`, `_retest_exhausted` and `_diag_pending` are
+        now called from.
+
+        `list.index` resolves a repeated subtask to its first schema position, which is
+        the first guard-eligible occurrence.
+        """
+        sequence = self._family_spec(state)["base_subtask_sequence"]
+        return (0, -sequence.index(subtask))
 
     def _replan_offchain(self, state, subtask):
         """True iff REPLAN on and this subtask is a provably off-chain, read-only
@@ -1141,6 +1129,7 @@ class SchemaUserAgent(SchemaSoloAgent):
     def _log_replan(self, state, idx, needed, eligible, best):
         cands = [{
             "name": st["name"], "type": st["subtask_type"],
+            # 0 under schema order; a real tier only in tier-ranked ablation arms.
             "tier": self._priority(state, idx, needed, st)[0],
             "repair": idx["is_repair"][st["subtask_type"]],
             "on_chain": self._on_chain(idx, needed, st),
