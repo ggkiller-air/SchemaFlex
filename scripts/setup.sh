@@ -12,7 +12,7 @@ for b in "$@"; do
     toolsandbox) py=3.9 ;;
     alfworld) py=3.10 ;;
     alfworld-data)
-      PYTHONPATH="$PWD/benchmarks/alfworld" .venvs/alfworld/bin/python benchmarks/alfworld/scripts/alfworld-download
+      PYTHONPATH="$PWD/benchmark/alfworld" .venvs/alfworld/bin/python benchmark/alfworld/scripts/alfworld-download
       continue ;;
     lightwm)
       rev=dc1c78d4e579a5e73ac6925d1c67796df876bbd6
@@ -25,11 +25,11 @@ for b in "$@"; do
     *) echo "Unknown environment $b" >&2;exit 2 ;;
   esac
   if [[ $b != inference ]]; then
-    if [[ ! -e "benchmarks/$b/.git" ]];then
-      git submodule update --init --depth 1 -- "benchmarks/$b"
+    if [[ ! -e "benchmark/$b/.git" ]];then
+      git submodule update --init --depth 1 -- "benchmark/$b"
     fi
-    expected=$(git rev-parse "HEAD:benchmarks/$b" 2>/dev/null || git rev-parse ":benchmarks/$b")
-    [[ $(git -C "benchmarks/$b" rev-parse HEAD) == "$expected" ]] || { echo "Check submodule revision for $b" >&2; exit 1; }
+    expected=$(git rev-parse --verify ":benchmark/$b")
+    [[ $(git -C "benchmark/$b" rev-parse HEAD) == "$expected" ]] || { echo "Check submodule revision for $b" >&2; exit 1; }
   fi
   v="$PWD/.venvs/$b"
   if [[ ! -x $v/bin/python ]];then uv venv --python "$py" "$v";fi

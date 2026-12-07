@@ -8,7 +8,7 @@ below.
 ## tau2-bench
 
 The tau2 integration targets `sierra-research/tau2-bench` at commit `1746a25db265724f6fed2260934bb67f1514fad7`. Files in
-`src/schemaflex/`, `adapters/tau2/`, and `scripts/` may import or adapt its public
+`code/schemaflex/`, `code/adapters/tau2/`, and `scripts/` may import or adapt its public
 interfaces. Obtain the benchmark and its data from the upstream project. The
 upstream project is licensed under the MIT License, reproduced below.
 
@@ -38,7 +38,7 @@ SOFTWARE.
 
 ## ToolSandbox
 
-`adapters/toolsandbox/` provides integration code for Apple ToolSandbox at commit
+`code/adapters/toolsandbox/` provides integration code for Apple ToolSandbox at commit
 `165848b9a78cead7ca7fe7c89c688b58e6501219`; the upstream framework and its
 scenario data are not included here. Apple ToolSandbox is distributed under
 Apple's license and includes additional third-party notices. Retrieve it from
@@ -47,7 +47,7 @@ This archive grants no license to the upstream framework or its data.
 
 ## SOPBench
 
-`adapters/sopbench/` and `patches/` contain integration code and a historical patch for SOPBench at commit
+`code/adapters/sopbench/` and `code/adapters/sopbench/patches/` contain integration code and a historical patch for SOPBench at commit
 `b30bb29`. The upstream framework and task data are not included.
 
 The GitHub **code repository** has no declared license: its repository metadata

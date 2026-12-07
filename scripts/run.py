@@ -39,22 +39,22 @@ def tasks(a):
     b = a.benchmark
     if b == "toolsandbox":
         if a.suite == "paper":
-            paper = read("tasksets/paper54_scenarios.json")
+            paper = read("configs/tasksets/paper54_scenarios.json")
             groups = {"all": paper["single_user"] + paper["multi_user_turn"]}
         else:
-            groups = {"all": read("tasksets/toolsandbox-full.json")}
+            groups = {"all": read("configs/tasksets/toolsandbox-full.json")}
     elif b == "alfworld":
         groups = {
             "valid_unseen": read(
-                "tasksets/alfworld-"
+                "configs/tasksets/alfworld-"
                 + ("paper50" if a.suite == "paper" else "valid-unseen")
                 + ".json"
             )
         }
     elif a.suite == "strat90":
-        groups = {"telecom": read("tasksets/telecom-strat90.json")}
+        groups = {"telecom": read("configs/tasksets/telecom-strat90.json")}
     else:
-        groups = read("tasksets/" + b + "-full.json")
+        groups = read("configs/tasksets/" + b + "-full.json")
         if b == "sopbench" and a.suite == "paper":
             groups = {k: groups[k] for k in ("hotel", "library")}
     if a.domain != "all":
@@ -78,7 +78,7 @@ def git(*args):
 
 def verify(b):
     pin = read("configs/benchmarks.json")[b]
-    repo = ROOT / "benchmarks" / b
+    repo = ROOT / "benchmark" / b
     if git("-C", str(repo), "rev-parse", "HEAD") != pin["commit"] or git(
         "-C", str(repo), "status", "--porcelain", "--untracked-files=normal"
     ):
@@ -102,10 +102,10 @@ def prepare(a, d):
             os.environ["SCHEMAFLEX_SCHEDULER_POLICY"] = (
                 "base" if a.scheduler == "schema_order" else a.scheduler
             )
-        os.environ["SCHEMAFLEX_SPEC_DIR"] = str(ROOT / "schemas" / folder)
+        os.environ["SCHEMAFLEX_SPEC_DIR"] = str(ROOT / "code/schemas" / folder)
     if a.benchmark == "toolsandbox":
         folder = "toolsandbox_compiled" if a.schema == "compiled" else "toolsandbox"
-        os.environ["SCHEMAFLEX_TS_SPEC_DIR"] = str(ROOT / "schemas" / folder)
+        os.environ["SCHEMAFLEX_TS_SPEC_DIR"] = str(ROOT / "code/schemas" / folder)
 
 
 class Remote:
@@ -334,7 +334,7 @@ def main():
     meta["source_hash"] = digest(
         {
             str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
-            for folder in ["scripts", "src", "schemas", "adapters", "configs"]
+            for folder in ["scripts", "code", "configs"]
             for p in (ROOT / folder).rglob("*")
             if p.is_file() and p.suffix in (".py", ".json", ".sh")
         }

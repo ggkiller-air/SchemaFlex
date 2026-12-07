@@ -14,7 +14,7 @@ class Fixture:
 
 f = Fixture()
 errors = collections.Counter()
-for d in json.load(open("tasksets/sopbench-full.json")):
+for d in json.load(open("configs/tasksets/sopbench-full.json")):
     tasks, setup, c = load(d)
     n = 0
     for k, t in tasks.items():

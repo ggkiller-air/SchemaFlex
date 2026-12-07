@@ -3,12 +3,12 @@
 from collections import Counter
 from tool_sandbox.common.execution_context import set_current_context
 from bridge import collection, ROOT
-from roles.schema_single_agent import MySLMAgent
+from schemaflex.toolsandbox.schema_single_agent import MySLMAgent
 import json
 
 pool = collection()
 assert set(pool) == set(
-    json.loads((ROOT / "tasksets/toolsandbox-full.json").read_text())
+    json.loads((ROOT / "configs/tasksets/toolsandbox-full.json").read_text())
 )
 agent = MySLMAgent(model_name="test", base_url="http://127.0.0.1:1/v1")
 counter = Counter()

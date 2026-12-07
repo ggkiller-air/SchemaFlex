@@ -12,7 +12,8 @@ __pycache__/
 models/
 !configs/models/
 runs/
-paper/build/
+/paper/
+/manuscript/
 *.gguf
 *.safetensors
 *.pt

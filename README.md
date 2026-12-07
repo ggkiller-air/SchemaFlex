@@ -1,8 +1,22 @@
 # SchemaFlex
 
-在一台新服务器上运行 SchemaFlex、对照方法和四套评测。代码与论文放在本仓库，官方 benchmark 按提交号下载到 `benchmarks/`。主入口不会给上游打补丁。每次运行保存任务清单、种子、方法配置、代码版本、单题轨迹和官方评分。
+**[我们的方法在 code/schemaflex/](code/schemaflex/)** · [官方评测在 benchmark/](benchmark/) · [新服务器部署](QUICKSTART.md)
 
-**先看 [新服务器部署](QUICKSTART.md)、[评测协议](docs/protocols.md) 和 [验证记录](docs/validation.md)。**
+读实现建议从 [τ² 对话主循环](code/schemaflex/tau2/schema_user_agent.py) 的 `SchemaUserAgent.generate_next_message()` 开始。它根据当前工作记忆选择子任务，调用工具或向用户提问，再根据反馈更新状态。各环境的实现入口见[代码导读](code/schemaflex/README.md)。
+
+| 想看什么 | 打开这里 |
+|---|---|
+| SchemaFlex 在不同评测里的实现 | [τ²](code/schemaflex/tau2/) · [SOPBench](code/schemaflex/sopbench/schemaflex_agent.py) · [ToolSandbox](code/schemaflex/toolsandbox/) |
+| 任务定义、依赖条件、允许写入的字段 | [code/schemas/](code/schemas/) · [自动生成器](code/schemagen/) |
+| ReAct、HiAgent 等对照方法 | [code/baselines/](code/baselines/) |
+| 如何加载任务、连接模型和调用上游评分器 | [code/adapters/](code/adapters/) |
+| 实验设置和任务清单 | [configs/experiments/](configs/experiments/) · [configs/tasksets/](configs/tasksets/) · [模型版本](configs/models/registry.json) |
+| 安装、运行和测试 | [environments/](environments/) · [scripts/](scripts/) · [tests/](tests/) |
+| 评测范围与已验证项目 | [评测协议](docs/protocols.md) · [验证记录](docs/validation.md) |
+
+## 任务范围
+
+官方项目通过 Git 子模块固定提交，启动脚本不会给上游打补丁。`paper` 是历史实验的任务选择参数。仓库只维护实验工程。
 
 | Benchmark | 默认 full | paper | 入口 |
 |---|---:|---:|---|
@@ -32,14 +46,4 @@ bash scripts/run.sh --benchmark sopbench --domain library --limit 1 --out runs/f
 bash scripts/aggregate.sh runs/first
 ```
 
-| 目录 | 用途 |
-|---|---|
-| [src/schemaflex](src/schemaflex) | 原始运行时和单独保存的 corrected 版本 |
-| [src/schemagen](src/schemagen) · [schemas](schemas) | 离线编译器、领域资料及专家和编译 schema |
-| [adapters](adapters) · [src/baselines](src/baselines) | 运行适配、基线与评分接线 |
-| [configs](configs) · [tasksets](tasksets) | 上游提交、模型 revision、实验矩阵、只含标识符的任务清单 |
-| [environments](environments) · [scripts](scripts) | 独立依赖锁、下载、服务、运行、汇总 |
-| [tests](tests) · [results](results) | 可重跑的检查和小规模验证记录 |
-| [paper](paper) | 2026-12-07 用户提供的 ACL 稿件。在根目录运行 `bash paper/build.sh --fresh` |
-
-保留旧仓库以核对来源。当前项目没有自动同步旧仓库的后续更改。不要提交 .env、权重、原始运行日志、评审材料或同学的私有数据。第三方条款见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+请勿提交密钥、模型权重或原始运行日志。第三方条款见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。

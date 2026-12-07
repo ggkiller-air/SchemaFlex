@@ -104,34 +104,34 @@ class Driver(unittest.TestCase):
                 backend.shutdown()
 
     def test_frozen_ids(self):
-        for domain, ids in run.read("tasksets/tau2-full.json").items():
+        for domain, ids in run.read("configs/tasksets/tau2-full.json").items():
             self.assertEqual(
                 ids,
                 [
                     r["id"]
                     for r in run.read(
-                        f"benchmarks/tau2/data/tau2/domains/{domain}/tasks.json"
+                        f"benchmark/tau2/data/tau2/domains/{domain}/tasks.json"
                     )
                 ],
             )
-        for domain, ids in run.read("tasksets/sopbench-full.json").items():
+        for domain, ids in run.read("configs/tasksets/sopbench-full.json").items():
             self.assertEqual(
                 ids,
                 [
                     f"{k}/{i}"
                     for k, group in run.read(
-                        f"benchmarks/sopbench/data/{domain}_tasks.json"
+                        f"benchmark/sopbench/data/{domain}_tasks.json"
                     ).items()
                     for i in range(len(group))
                 ],
             )
         self.assertTrue(
-            set(run.read("tasksets/telecom-strat90.json"))
-            <= set(run.read("tasksets/tau2-full.json")["telecom"])
+            set(run.read("configs/tasksets/telecom-strat90.json"))
+            <= set(run.read("configs/tasksets/tau2-full.json")["telecom"])
         )
         self.assertTrue(
-            set(run.read("tasksets/alfworld-paper50.json"))
-            <= set(run.read("tasksets/alfworld-valid-unseen.json"))
+            set(run.read("configs/tasksets/alfworld-paper50.json"))
+            <= set(run.read("configs/tasksets/alfworld-valid-unseen.json"))
         )
 
 

@@ -1,5 +1,7 @@
 # 新服务器部署与运行
 
+[阅读 SchemaFlex 实现](code/schemaflex/) · [查看官方评测](benchmark/)
+
 ## 1. 拉取代码
 
 先用自己的 GitHub 凭据登录。默认只下载主仓库，安装脚本会为所选 benchmark 拉取固定提交。也可直接用 `git clone --recurse-submodules`。增量更新时运行 `git submodule update --init --recursive`，不要在子模块内切换开发分支。

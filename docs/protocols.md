@@ -1,6 +1,6 @@
 # 评测协议
 
-主仓库只保存上游 Git 引用。提交号记录在 [配置](../configs/benchmarks.json)，运行时检查子模块版本与工作区。代理、提示、工具解析和结果转换放在 [adapters](../adapters)。历史 SOPBench 补丁仅供核对，启动流程不会应用它。更新上游时应同步提交 Git 引用、配置、任务清单和测试记录。
+主仓库只保存上游 Git 引用。提交号记录在 [配置](../configs/benchmarks.json)，运行时检查子模块版本与工作区。代理、提示、工具解析和结果转换放在 [code/adapters](../code/adapters)。历史 SOPBench 补丁仅供核对，启动流程不会应用它。更新上游时应同步提交 Git 引用、配置、任务清单和测试记录。
 
 ## SOPBench
 
