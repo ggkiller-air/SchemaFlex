@@ -112,7 +112,12 @@ class Handler(BaseHTTPRequestHandler):
                 data = json.dumps(body).encode()
             req = Request(self.server.backend + self.path, data=data, headers=headers)
             with build_opener(ProxyHandler({})).open(req, timeout=600) as r:
-                self.reply(200, json.dumps(convert(json.load(r), available)).encode())
+                if self.command == "GET":
+                    self.reply(r.status, r.read())
+                else:
+                    self.reply(
+                        r.status, json.dumps(convert(json.load(r), available)).encode()
+                    )
         except HTTPError as e:
             self.reply(e.code, e.read())
         except Exception as e:

@@ -37,6 +37,13 @@ bash scripts/serve.sh --model qwen3-8b --gpus 0 --tools text
 - `--tools text` 使用统一 JSON 工具转换，`--tools native` 在 Qwen3 或 Llama Instruct 上使用 vLLM 原生解析，`--tools none` 只启动普通聊天服务。Gemma 使用 text。对比实验应固定协议并核对实际输出。自建服务在 8000 端口，text 模式的内部 vLLM 还使用 18000 端口。
 - τ² 的部分 Telecom 和 Retail 任务要求上游自然语言裁判 `gpt-4.1-2025-04-14`。需设置 OPENAI_API_KEY，必要时配置 OPENAI_API_BASE。它与模拟用户、客服和可选 verifier 分开。ToolSandbox 全量需设置 RAPID_API_KEY 并开通相应服务。外部 API 可能计费。
 
+服务就绪后，在运行脚本的机器检查健康状态和模型 ID。若使用远端服务或修改了端口，替换下面的地址并按服务要求设置认证。
+
+```bash
+curl -fsS http://127.0.0.1:8000/health
+curl -fsS http://127.0.0.1:8000/v1/models
+```
+
 ## 3. 单题后再全量
 
 ```bash

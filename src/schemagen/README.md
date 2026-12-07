@@ -1,3 +1,5 @@
+> Historical research notes from the original Telecom experiments. Scores below were reported by the original authors and have not been reproduced in this checkout. For the current benchmark setup, use the [deployment instructions](../../QUICKSTART.md) and [validation record](../../docs/validation.md). The runners use the checked-in schemas. Regenerating them is optional.
+
 # SchemaGen
 
 (Semi-)automatic **schema generation** for the SchemaFlex telecom agent. Produces a runnable

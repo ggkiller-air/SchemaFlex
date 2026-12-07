@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# Import only the optional data path. Tests use temporary loopback endpoints.
+if [[ -f .env ]]; then
+  ALFWORLD_DATA="$(source .env; printf '%s' "${ALFWORLD_DATA:-}")"
+  if [[ -n "$ALFWORLD_DATA" ]]; then export ALFWORLD_DATA; else unset ALFWORLD_DATA; fi
+fi
 export PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=0 SF_ROOT="$PWD" SF_SEED=300 SF_SUITE=full POLARS_MAX_THREADS=2
 export SOPBENCH_ROOT="$PWD/benchmarks/sopbench" SCHEMAFLEX_TS_SPEC_DIR="$PWD/schemas/toolsandbox"
 python3 tests/test_driver.py
