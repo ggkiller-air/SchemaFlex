@@ -34,15 +34,17 @@ class Driver(unittest.TestCase):
         rows = run.read("configs/experiments/ours.json")
         self.assertEqual({row["benchmark"] for row in rows}, {"tau2", "sopbench", "toolsandbox"})
         for row in rows:
-            self.assertEqual(row["suite"], "full")
+            self.assertEqual(row["suite"], "no-rapidapi" if row["benchmark"] == "toolsandbox" else "full")
             self.assertEqual(row["methods"], ["schemaflex"])
             with patch.dict(run.os.environ, {}, clear=True), patch.object(sys, "argv", ["run", "--benchmark", row["benchmark"]]):
                 args = run.args()
+                self.assertEqual(args.suite, row["suite"])
                 self.assertEqual(args.user_model, "deepseek-v4-flash")
                 self.assertEqual(args.user_timeout, 120)
                 self.assertEqual(args.schema, "compiled")
                 if args.benchmark == "tau2":
                     self.assertEqual(args.scheduler, "base")
+                    self.assertEqual(args.judge_model, "openai/responses/gpt-6.2-sol")
                     for domain in ("airline", "retail", "telecom"):
                         run.prepare(args, domain)
                         folder = Path(run.os.environ["SCHEMAFLEX_SPEC_DIR"])

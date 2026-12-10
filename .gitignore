@@ -19,3 +19,7 @@ runs/
 *.pt
 *.pem
 *.key
+
+/.vscode/
+*.tmp
+*.tmp.*

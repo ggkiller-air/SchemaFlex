@@ -20,7 +20,7 @@ Python keeps only the generic control layer: it walks the family's
 predicate DSL (no task logic in Python). The final ``RESPOND`` subtask produces
 the natural-language answer to the user.
 
-Schema artifact = ``code/schemas/toolsandbox/{task_spec.json, subtask_spec.json}``
+Schema artifact = ``code/schemas/toolsandbox_compiled/{task_spec.json, subtask_spec.json}``
 (override the dir with ``SCHEMAFLEX_TS_SPEC_DIR``). Families are keyed by
 scenario name; the eval entry point sets ``agent.scenario_name`` before play.
 

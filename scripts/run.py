@@ -42,7 +42,7 @@ def tasks(a):
             paper = read("configs/tasksets/paper54_scenarios.json")
             groups = {"all": paper["single_user"] + paper["multi_user_turn"]}
         else:
-            groups = {"all": read("configs/tasksets/toolsandbox-full.json")}
+            groups = {"all": read(f"configs/tasksets/toolsandbox-{a.suite}.json")}
     elif b == "alfworld":
         groups = {
             "valid_unseen": read(
@@ -145,7 +145,7 @@ class Remote:
 def args():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--benchmark", required=True, choices=METHODS)
-    p.add_argument("--suite", choices=["full", "paper", "strat90"], default="full")
+    p.add_argument("--suite", choices=["full", "paper", "strat90", "no-rapidapi"])
     p.add_argument("--method", default=None)
     p.add_argument("--domain", default="all")
     p.add_argument("--task-id")
@@ -191,6 +191,11 @@ def args():
     a = p.parse_args()
     a.schema_root = a.schema_root.resolve()
     b = a.benchmark
+    a.suite = a.suite or ("no-rapidapi" if b == "toolsandbox" else "full")
+    if a.suite == "no-rapidapi" and b != "toolsandbox":
+        p.error("no-rapidapi is a ToolSandbox suite")
+    if b == "tau2":
+        a.judge_model = os.getenv("TAU2_JUDGE_MODEL", "openai/responses/gpt-6.2-sol")
     a.method = a.method or METHODS[b][0]
     if (a.scheduler or (b == "tau2" and a.method == "lightwm-ablation")) and not (
         b == "tau2"
@@ -300,6 +305,8 @@ def main():
             a.user_url,
         )
     ]
+    if b == "tau2":
+        meta["judge_endpoint_hash"] = digest(os.getenv("TAU2_JUDGE_BASE_URL") or os.getenv("OPENAI_API_BASE"))
     if a.method == "schemaflex":
         folders = ({d + "_compiled" for d, _ in all_ids}
                    if b == "tau2" else {b + "_compiled"})

@@ -2,12 +2,15 @@
 
 import json
 import os
+from collections import Counter
 from functools import lru_cache
 from tau2.registry import registry
 from tau2.runner.helpers import get_tasks
 from tau2.runner.build import build_orchestrator
 from tau2.data_model.simulation import SimulationRun, TextRunConfig
 from tau2.data_model.tasks import RewardType
+from tau2.config import DEFAULT_LLM_NL_ASSERTIONS, DEFAULT_LLM_NL_ASSERTIONS_ARGS
+from tau2.evaluator import evaluator_nl_assertions
 from tau2.evaluator.evaluator import EvaluationType, evaluate_simulation
 from tau2.user.user_simulator import DummyUser
 from schemaflex.tau2.schema_user_agent import create_schema_user_agent
@@ -70,6 +73,36 @@ def check(domain, ids, scheduler=None):
     return len(ids)
 
 
+def score_dialogue(sim, task, domain, solo, judge_model):
+    criteria = task.evaluation_criteria
+    needs_judge = (
+        sim.termination_reason.value in ("agent_stop", "user_stop")
+        and criteria is not None
+        and criteria.nl_assertions
+        and RewardType.NL_ASSERTION in criteria.reward_basis
+    )
+    if needs_judge:
+        args = dict(DEFAULT_LLM_NL_ASSERTIONS_ARGS)
+        if judge_model != DEFAULT_LLM_NL_ASSERTIONS or os.getenv("TAU2_JUDGE_BASE_URL"):
+            args.update(
+                api_base=os.environ["TAU2_JUDGE_BASE_URL"],
+                api_key=os.environ["TAU2_JUDGE_API_KEY"],
+                num_retries=0,
+            )
+        elif not os.getenv("OPENAI_API_KEY"):
+            raise RuntimeError("Dialogue saved. Configure OPENAI_API_KEY to run the upstream judge.")
+        # Each runner process uses one judge model for its whole manifest.
+        evaluator_nl_assertions.DEFAULT_LLM_NL_ASSERTIONS = judge_model
+        evaluator_nl_assertions.DEFAULT_LLM_NL_ASSERTIONS_ARGS = args
+    reward = evaluate_simulation(sim, task, EvaluationType.ALL, solo, domain)
+    if needs_judge:
+        graded = Counter(check.nl_assertion for check in (reward.nl_assertions or []))
+        if graded != Counter(criteria.nl_assertions):
+            raise ValueError("Judge response did not grade each expected assertion. Dialogue saved.")
+        reward.info = {**(reward.info or {}), "nl_judge_model": judge_model}
+    return reward
+
+
 def run(a, domain, key, out, remote):
     for var, filename in [
         ("STATE_LOG", "states.jsonl"),
@@ -125,11 +158,7 @@ def run(a, domain, key, out, remote):
         pending.write_text(sim.model_dump_json())
         pending.replace(checkpoint)
 
-    criteria = task.evaluation_criteria
-    if (criteria and criteria.nl_assertions and RewardType.NL_ASSERTION in (criteria.reward_basis or [])
-            and not os.getenv("OPENAI_API_KEY") and sim.termination_reason.value in ("agent_stop", "user_stop")):
-        raise RuntimeError("Dialogue saved. Configure the official NL judge and retry scoring.")
-    sim.reward_info = evaluate_simulation(sim, task, EvaluationType.ALL, a.solo, domain)
+    sim.reward_info = score_dialogue(sim, task, domain, a.solo, a.judge_model)
     data = json.loads(sim.model_dump_json())
     if sim.reward_info is None:
         raise RuntimeError("No tau2 reward")

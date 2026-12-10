@@ -2,7 +2,7 @@
 
 from collections import Counter
 from tool_sandbox.common.execution_context import set_current_context
-from bridge import collection, ROOT
+from bridge import collection, RAPID, ROOT
 from schemaflex.toolsandbox.schema_single_agent import MySLMAgent
 import json
 
@@ -10,6 +10,12 @@ pool = collection()
 assert set(pool) == set(
     json.loads((ROOT / "configs/tasksets/toolsandbox-full.json").read_text())
 )
+local_ids = json.loads((ROOT / "configs/tasksets/toolsandbox-no-rapidapi.json").read_text())
+assert len(local_ids) == 515
+assert set(local_ids) == {
+    name for name, scenario in pool.items()
+    if RAPID.isdisjoint(scenario.starting_context.get_available_tools(scrambling_allowed=False))
+}
 agent = MySLMAgent(model_name="test", base_url="http://127.0.0.1:1/v1")
 counter = Counter()
 for name, scenario in pool.items():

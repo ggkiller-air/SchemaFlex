@@ -20,7 +20,7 @@ evaluates ``done_when_all`` in Python too). It also applies the schema's
 declarative ``on_enter_reset`` (invalidate stale fields on subtask entry) and
 ``retest_guard`` (once a fix has landed, restrict the executor to the retest).
 
-Schema files default to ``code/schemas/telecom_solo/``. The runner selects
+Schema files default to ``code/schemas/telecom_compiled/``. The runner selects
 the appropriate domain with ``SCHEMAFLEX_SPEC_DIR``. The tau2 bridge registers
 the factory and its compatible dummy user for Solo runs.
 """
