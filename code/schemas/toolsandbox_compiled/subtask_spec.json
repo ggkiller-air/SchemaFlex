@@ -893,11 +893,27 @@
     "sys_output_format": "{\"patch_ops\": [{\"op\": \"set\", \"path\": \"task_state.contact_modified\", \"value\": \"...\"}]}"
   },
   "VISIBLE_ACTION": {
-    "goal_template": "Perform the next justified action for the user request.",
-    "base_actions": [],
+    "goal_template": "Choose the next relevant action using the current request, public signatures, and accumulated evidence. Bind $visible_tools to an actually offered suitable tool and construct its arguments from established facts. If required input is missing and cannot be obtained through an appropriate available tool, record the missing fact and prepare a clarifying question instead of inventing it. Use results to determine whether another action is needed.",
+    "base_actions": [
+      {
+        "tool": "$visible_tools",
+        "args": {},
+        "when": "always"
+      }
+    ],
     "executor_sys_rules": [
-      "Use evidence from prior calls. Do not guess missing required values.",
-      "Return an empty object if clarification is required."
+      "Choose the next relevant action using the current request, public signatures, and accumulated evidence. Bind $visible_tools to an actually offered suitable tool and construct its arguments from established facts. If required input is missing and cannot be obtained through an appropriate available tool, record the missing fact and prepare a clarifying question instead of inventing it. Use results to determine whether another action is needed.",
+      "Choose an offered tool using its public description."
+    ],
+    "parse_rules": [
+      "For each observed tool result, append the result and its provenance to evidence.",
+      "Add to known_facts only facts directly supported by the request or an observed tool result; retain their provenance.",
+      "If a result explicitly supplies a fact needed for the request, remove that fact from missing_facts.",
+      "If a result indicates failure, ambiguity, or an unmet prerequisite, record that observation and set complete to false.",
+      "If progress requires a fact not established by the request, signatures, or results, add it to missing_facts; do not guess.",
+      "After each result, identify the next relevant supported action from the offered signatures and known_facts, or prepare a specific clarifying question when necessary.",
+      "Set complete to true only when observed tool results explicitly support that the requested outcome has been achieved; otherwise leave it false.",
+      "Set response to a customer-facing answer grounded in known_facts, or to the minimum necessary clarifying question when a required fact is missing."
     ],
     "patch_ops_policy": {
       "allowed": [
@@ -907,16 +923,29 @@
         },
         {
           "op": "set",
+          "path": "task_state.known_facts"
+        },
+        {
+          "op": "set",
+          "path": "task_state.missing_facts"
+        },
+        {
+          "op": "set",
+          "path": "task_state.pending_action"
+        },
+        {
+          "op": "set",
           "path": "task_state.complete"
+        },
+        {
+          "op": "set",
+          "path": "task_state.response"
         }
       ]
     },
-    "parse_rules": [
-      "Accumulate relevant output in evidence. Set complete to true only once solved."
-    ],
-    "sys_output_format": "{\"patch_ops\":[{\"op\":\"set\",\"path\":\"task_state.evidence\",\"value\":\"...\"}]}",
     "done_when_all": [
       "task_state.complete == true"
-    ]
+    ],
+    "sys_output_format": "{\"patch_ops\": [{\"op\": \"set\", \"path\": \"task_state.evidence\", \"value\": \"...\"}]}"
   }
 }

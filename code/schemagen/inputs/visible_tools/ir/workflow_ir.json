@@ -1,0 +1,34 @@
+{
+  "families": {
+    "visible_tools": {
+      "goal": "Fulfill the current request using only the request, public tool signatures, and observed tool results. Select and bind a suitable offered tool to the symbolic slot for each action; do not assume tool names, scenario details, or answers.",
+      "state_fields": {
+        "request": "The customer's current request.",
+        "tool_signatures": "Publicly offered tool signatures available for selecting actions and constructing arguments.",
+        "evidence": "Observed tool results and the facts they support.",
+        "known_facts": "Facts established by the request or observed tool results, with provenance.",
+        "missing_facts": "Facts needed to proceed that are not established by available evidence.",
+        "pending_action": "The next useful action, or a request for missing information.",
+        "complete": "Whether observed evidence supports that the requested task is complete.",
+        "response": "The customer-facing answer or clarifying question."
+      },
+      "init": [
+        "Set request to the current customer request.",
+        "Set tool_signatures to the public signatures currently offered; do not infer unavailable tools.",
+        "Initialize evidence, known_facts, and missing_facts as empty.",
+        "Set complete to false.",
+        "Identify the requested outcome and the facts or actions needed to achieve it from the request and available signatures.",
+        "Set pending_action to a relevant visible tool action if one is supported by the signatures and available facts; otherwise identify the minimum missing fact to ask the customer.",
+        "Do not treat an intended action, an attempted action, or an unobserved assumption as evidence of completion."
+      ],
+      "sequence": [
+        {
+          "name": "visible_action",
+          "type": "VISIBLE_ACTION",
+          "when": "always"
+        }
+      ],
+      "respond": "Use accumulated evidence to answer the request accurately and concisely. If a required fact is missing and cannot be established through an appropriate available tool, ask the customer a specific, minimal clarifying question and do not claim completion. If further relevant tool actions are needed, continue the workflow rather than presenting the task as complete. State uncertainty or limitations plainly. Claim completion only when observed tool results support the requested outcome."
+    }
+  }
+}

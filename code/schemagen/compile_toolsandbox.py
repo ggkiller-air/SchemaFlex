@@ -201,7 +201,8 @@ def compile_subtasks(tools_ir: dict) -> dict:
         parse = node.get("parse", [])
         if isinstance(parse, str):
             parse = [parse]
-        rules = [f"Call {node['tool']} for this step."]
+        rules = (["Choose an offered tool using its public description."] if node["tool"] == "$visible_tools"
+                 else [f"Call {node['tool']} for this step."])
         if node.get("goal"):
             rules.insert(0, str(node["goal"]))
         if node.get("hazard"):
@@ -328,28 +329,17 @@ def main() -> None:
         log("K", f"injecting {len(repairs)} repairs from {os.path.relpath(repairs_path, HERE)}")
         text_ops = apply_ir_repairs(workflow_ir, tools_ir, repairs)
 
+    # Compile the open-vocabulary family with the same field, predicate and
+    # write-set checks. Only the symbolic tool slot is bound at execution time.
+    visible_dir = os.path.join(HERE, "inputs", "visible_tools", "ir")
+    with open(os.path.join(visible_dir, "tools_ir.json")) as f:
+        tools_ir.update(json.load(f))
+    with open(os.path.join(visible_dir, "workflow_ir.json")) as f:
+        workflow_ir["families"].update(json.load(f)["families"])
+    tasks["visible_tools"] = {"tools": ["$visible_tools"], "request": "Use the currently visible tools"}
     subtask_spec = compile_subtasks(tools_ir)
     apply_text_repairs(subtask_spec, text_ops)
     task_spec = compile_tasks(workflow_ir, subtask_spec, tasks)
-
-    subtask_spec["VISIBLE_ACTION"] = {
-                "goal_template": "Perform the next justified action for the user request.",
-                "base_actions": [],
-                "executor_sys_rules": ["Use evidence from prior calls. Do not guess missing required values.",
-                                       "Return an empty object if clarification is required."],
-                "patch_ops_policy": {"allowed": [
-                    {"op": "set", "path": "task_state.evidence"},
-                    {"op": "set", "path": "task_state.complete"}]},
-                "parse_rules": ["Accumulate relevant output in evidence. Set complete to true only once solved."],
-                "sys_output_format": '{"patch_ops":[{"op":"set","path":"task_state.evidence","value":"..."}]}',
-                "done_when_all": ["task_state.complete == true"],
-            }
-    task_spec["visible_tools"] = {"task_state_schema": {"fields": {
-                        "request": "user goal", "evidence": "prior tool results or null", "complete": "bool"}},
-                    "init_rules": ["Copy the request, set evidence to null and complete to false."],
-                    "base_subtask_sequence": [{"name": "visible_action", "subtask_type": "VISIBLE_ACTION",
-                                               "when": "always"}, {"name":"answer","subtask_type":"RESPOND"}],
-                    "respond_rules": ["Use only observed evidence. Ask for missing information when necessary."]}
 
     out_dir = _abs(args.out) if args.out else os.path.join(ws, "compile_ts")
     os.makedirs(out_dir, exist_ok=True)

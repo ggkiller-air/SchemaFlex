@@ -37,7 +37,7 @@ bash scripts/serve.sh --model qwen3-8b --gpus 0 --tools text
 - 多卡用 `--gpus 0,1`，已有 Hugging Face 格式的权重可用 `--path /path/to/checkpoint`。上下文默认 16,384，可用 `--max-model-len` 和 `--memory` 调整。服务只监听回环地址。
 - [模型清单](configs/models/registry.json) 固定了 Qwen3 三个尺寸、Gemma 3 4B IT、Llama 3.1 8B 基础版和 Instruct 版。Gemma 和 Llama 需有对应访问权限并设置 HF_TOKEN。基础版仅供续写验证，客服使用 Instruct 版。切换时同步修改 .env 和启动参数。
 - `--tools text` 使用统一 JSON 工具转换，`--tools native` 在 Qwen3 或 Llama Instruct 上使用 vLLM 原生解析，`--tools none` 只启动普通聊天服务。Gemma 使用 text。对比实验应固定协议并核对实际输出。自建服务在 8000 端口，text 模式的内部 vLLM 还使用 18000 端口。
-- τ² 的部分 Telecom 和 Retail 任务要求上游自然语言裁判 `gpt-4.1-2025-04-14`。需设置 OPENAI_API_KEY，必要时配置 OPENAI_API_BASE。评分在对话结束后执行；裁判暂不可用时，配置好服务后可用 --retry-errors 对保存的对话重新评分。ToolSandbox 全量需设置 RAPID_API_KEY 并开通相应服务。外部 API 可能计费。
+- τ² 的 40 道 Retail 题在对话正常结束后使用上游自然语言裁判 `gpt-4.1-2025-04-14`。在 `.env` 设置 `OPENAI_API_KEY`，使用兼容服务时配置 `OPENAI_API_BASE`。可在服务就绪后用 `--retry-errors` 对保存的对话补评分。ToolSandbox 执行天气、位置等在线查询时读取 `RAPID_API_KEY`，需要对应 API 的订阅。
 
 服务就绪后，在运行脚本的机器检查健康状态和模型 ID。若使用远端服务或修改了端口，替换下面的地址并按服务要求设置认证。
 

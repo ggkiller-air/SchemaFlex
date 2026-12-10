@@ -12,11 +12,11 @@
 
 固定上游版本的 129 个基础场景各含原版和 7 个变体，共 1,032 个场景。主指标使用上游完整评价，严格相似度等于 1 计成功。历史 54 题还记录单独的 custom_similarity，不能混入主指标。正式分析应同时按基础场景和变体分组，避免把相关变体当作独立样本。
 
-已有生成任务族按名称复用。工具名打乱或缺少专用任务族时，运行时将生成的通用步骤绑定到本轮可见工具。该适配器使用场景和角色自身的轮数限制，不能用统一的 --max-steps 推断实际轮数。523 个场景的可选工具涉及 RapidAPI，部分只作为干扰项。全量前检查账号、订阅、用量和连通性。
+已有生成任务族按名称复用。工具名打乱或缺少专用任务族时，运行时将生成的通用步骤绑定到本轮可见工具。该适配器使用场景和角色自身的轮数限制，不能用统一的 --max-steps 推断实际轮数。523 个场景的可选工具涉及 RapidAPI，部分只作为干扰项。实际执行在线工具时才访问 RapidAPI，例如天气、地理位置、股票或汇率查询。缺少相应服务时该场景记录为基础设施错误，可用 `--retry-errors` 补跑。
 
 ## τ² 和 ALFWorld
 
-τ² 的 full 范围为 Telecom、Airline、Retail 的对话任务。部分 Telecom 和 Retail 题需要独立的自然语言裁判。Telecom 可另选 Solo 或 strat90。ALFWorld 使用有效的 TextWorld valid_unseen 游戏，共 145 个，论文清单固定 50 个。ALFWorld 的 lightwm 和 compiled 需要私有的 LightWM 源码，其他 benchmark 的 lightwm-ablation 是本地消融实现，两者应分开标注。
+τ² 的 full 范围为 Telecom、Airline、Retail 的对话任务。固定版本的 2,285 道 Telecom 和 50 道 Airline 题全部由程序评分。114 道 Retail 题中有 40 道把 `NL_ASSERTION` 计入奖励，正常结束后上游调用 `gpt-4.1-2025-04-14` 检查对话。例如 Retail 第 2 题要求客服告知用户有 10 种 T 恤可选。Telecom 可另选 Solo 或 strat90。ALFWorld 使用有效的 TextWorld valid_unseen 游戏，共 145 个，论文清单固定 50 个。ALFWorld 的 lightwm 和 compiled 需要私有的 LightWM 源码，其他 benchmark 的 lightwm-ablation 是本地消融实现，两者应分开标注。
 
 ## 比较与复现
 

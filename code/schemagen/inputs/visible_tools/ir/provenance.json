@@ -1,0 +1,8 @@
+{
+  "domain": "visible_tools_data",
+  "model": "gpt-6.2-astra",
+  "sources": [],
+  "prompt_sha256": "8d93e347fff81cb8e07ca7fc4cc3756412859bc72d9516022131487791c12874",
+  "golden_attached": false,
+  "golden_files": []
+}

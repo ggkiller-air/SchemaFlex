@@ -47,12 +47,13 @@ ap.add_argument("--golden", default=os.environ.get("GEN_GOLDEN", ""),
                      "prompt. Default off — attaching golden breaks the docs-only discipline, so "
                      "the workspace is stamped (ir/provenance.json) and results must be reported "
                      "as golden-assisted.")
+ap.add_argument("--responses", action="store_true", help="use SCHEMAGEN_BASE_URL and SCHEMAGEN_API_KEY")
 ap.add_argument("--sources", nargs="+", choices=["workflow", "policy", "user_tools", "tools"],
                 default=["workflow", "policy", "user_tools", "tools"],
                 help="domain sources appended to the fixed IR contract")
 args = ap.parse_args()
 
-KEY = os.environ.get("EXT_API_KEY")
+KEY = os.environ.get("SCHEMAGEN_API_KEY" if args.responses else "EXT_API_KEY")
 if not KEY:
     sys.exit("missing EXT_API_KEY — put it in SchemaGen/.env or export it.")
 MODEL = args.model
@@ -154,22 +155,31 @@ def call():
     return json.dumps({"choices": [{"message": {"content": "".join(parts)}}], "usage": usage})
 
 print(f"domain: {DOMAIN}\nprompt chars: {len(prompt)}  (sending to {MODEL}, high effort)...", flush=True)
-content = None
-for attempt in range(1, 5):                       # gateway 524 / origin timeouts are transient
-    raw = call()
-    try:
-        resp = json.loads(raw)
-        content = resp["choices"][0]["message"]["content"]
-        if not content:
-            raise ValueError(f"empty content; head={raw.strip()[:120]!r}")
-        print("usage:", resp.get("usage"))
-        break
-    except Exception as e:
-        print(f"  attempt {attempt}/4 bad response ({e}); head={raw.strip()[:120]!r}", flush=True)
-        if attempt < 4:
-            time.sleep(20)
-if content is None:
-    sys.exit("all 4 attempts failed (likely 524 origin timeout) — re-run the command.")
+if args.responses:
+    from openai import OpenAI
+
+    client = OpenAI(base_url=os.environ["SCHEMAGEN_BASE_URL"], api_key=KEY, timeout=600)
+    with client.responses.stream(model=MODEL, input=prompt, store=False) as stream:
+        response = stream.get_final_response()
+    content = response.output_text
+    MODEL = response.model
+else:
+    content = None
+    for attempt in range(1, 5):                       # gateway 524 / origin timeouts are transient
+        raw = call()
+        try:
+            resp = json.loads(raw)
+            content = resp["choices"][0]["message"]["content"]
+            if not content:
+                raise ValueError(f"empty content; head={raw.strip()[:120]!r}")
+            print("usage:", resp.get("usage"))
+            break
+        except Exception as e:
+            print(f"  attempt {attempt}/4 bad response ({e}); head={raw.strip()[:120]!r}", flush=True)
+            if attempt < 4:
+                time.sleep(20)
+    if content is None:
+        sys.exit("all 4 attempts failed (likely 524 origin timeout) — re-run the command.")
 
 os.makedirs(OUT, exist_ok=True)
 # Provenance stamp: downstream eval/reporting must distinguish docs-only IR from

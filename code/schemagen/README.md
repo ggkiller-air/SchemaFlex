@@ -10,7 +10,7 @@ PYTHONPATH=benchmark/sopbench .venvs/sopbench/bin/python code/schemagen/compile_
 python code/schemagen/compile_toolsandbox.py --input inputs/toolsandbox --out ../schemas/toolsandbox_compiled
 ```
 
-Telecom 和 ToolSandbox 的 IR 来自历史 SchemaGen 工作区 GPT 和 GPT_TS 的 ir 目录。当前默认构建使用这两份冻结的 IR，不加载历史评测轨迹的修正。Airline 和 Retail 使用固定上游版本的 policy.md、公开工具签名、docstring 和 data_model.py；每份 IR 旁有生成模型、输入来源和提示摘要。SOPBench 使用七个领域的公开依赖表、正反措辞与参数默认值。ToolSandbox 专用族之外的步骤使用同一编译器生成，执行时绑定可见工具名。
+Telecom 和 ToolSandbox 的 IR 来自历史 SchemaGen 工作区 GPT 和 GPT_TS 的 ir 目录。当前默认构建使用这两份冻结的 IR，不加载历史评测轨迹的修正。Airline 和 Retail 使用固定上游版本的 policy.md、公开工具签名、docstring 和 data_model.py；每份 IR 旁有生成模型、输入来源和提示摘要。SOPBench 使用七个领域的公开依赖表、正反措辞与参数默认值。ToolSandbox 通用族由 visible_tools_data/prompt.md 生成 IR，再经过与专用族相同的编译检查，执行时绑定可见工具名。可用 gen_ir.py --responses --model gpt-6.2-astra --data visible_tools_data --output inputs/visible_tools 重新生成。
 
 重新研究 Airline 或 Retail 的信息来源时，将新 IR 与编译产物写到独立目录。下面的例子保留工具和政策并拿掉数据类型。生成程序读取 Responses 服务的 SCHEMAGEN_BASE_URL 和 SCHEMAGEN_API_KEY。若要运行三套全集，可先复制默认 bundle，再替换其中的实验域。
 
