@@ -56,7 +56,7 @@ def check(domain, ids):
     print(
         "Tasks offering RapidAPI tools:",
         sum(
-            bool(RAPID.intersection(pool[k].starting_context.tool_allow_list or []))
+            bool(RAPID.intersection(pool[k].starting_context.get_available_tools(scrambling_allowed=False)))
             for k in ids
         ),
     )
