@@ -1,0 +1,232 @@
+{
+  "retail": {
+    "identity_field": "identity",
+    "identity_prompt": "Please provide the email address on your account. If you cannot remember it, provide your first and last name and ZIP code instead. We must locate your user ID this way even if you already know it.",
+    "identity_label": "email, or first and last name plus ZIP code",
+    "init_rules": [
+      "Set resolved=false. Initialize every other field unknown unless supplied by the customer.",
+      "Keep user_id, auth_result, user_observation, order_observation, product_observation, item_observation, confirmation, and receipt unknown; never infer them from customer claims.",
+      "Collect identity before starting the workflow. Identity lookup must use email, or first name plus last name plus ZIP if email is unavailable or email lookup does not find the user. Never use a supplied user ID as authentication.",
+      "Authenticate before any account, order, or profile access. Serve only the authenticated user; deny requests concerning another user.",
+      "A started step sticks until its done predicate holds. Each step performs exactly one tool call or asks one customer question. Tool steps observe only the tool result; question steps observe only the customer's reply.",
+      "Every tool argument must come from an opening customer fact or a fresh earlier observation. Use fresh observations for revalidation where an applicable read tool exists.",
+      "For any database write, first obtain fresh applicable order/user details, explain the concrete change and relevant restrictions, then collect explicit yes before calling the write tool.",
+      "On a successful write, store its fresh returned order or user result in receipt, verify the returned data reflects the requested change, and communicate the receipt. Success and refusal are terminal.",
+      "For pending item changes and delivered exchanges, collect every item before the single permitted write; verify same product type, different option, availability, and payment method. A gift card must have enough balance for any amount due. Remind the customer to confirm the list is complete.",
+      "For returns, use only the original payment method or an existing gift card. For payment changes, the new method must differ from the current method; a gift card must cover the total. Cancellation is only for pending orders and only the two allowed reasons.",
+      "Use product ID only with get_product_details and variant item ID only with get_item_details. Do not invent product, order, payment, address, availability, or policy facts.",
+      "For information-only requests, read authenticated account data or explicitly supplied product/order IDs as appropriate. If a requested task is outside the listed scope or cannot be handled with available tools, use the human-transfer policy; transfer only on explicit request or inability to solve."
+    ],
+    "opening_fields": [
+      "identity"
+    ],
+    "goal_template": "Resolve the customer's retail request",
+    "task_state_schema": {
+      "fields": {
+        "identity": {
+          "type": "string",
+          "meaning": "Identity lookup input supplied before the workflow: email or name and ZIP code."
+        },
+        "intent": {
+          "type": "string",
+          "meaning": "Requested task: profile, order, product, cancel, modify_address, modify_order, return, exchange, unsupported, or other_user."
+        },
+        "lookup_method": {
+          "type": "string",
+          "meaning": "Identity lookup method: email or name_zip."
+        },
+        "first_name": {
+          "type": "string",
+          "meaning": "Customer's first name for name-and-ZIP identity lookup."
+        },
+        "last_name": {
+          "type": "string",
+          "meaning": "Customer's last name for name-and-ZIP identity lookup."
+        },
+        "zip": {
+          "type": "string",
+          "meaning": "ZIP code for identity lookup or a complete address."
+        },
+        "email": {
+          "type": "string",
+          "meaning": "Customer email used for identity lookup."
+        },
+        "user_id": {
+          "type": "string",
+          "meaning": "User ID returned by identity lookup."
+        },
+        "auth_result": {
+          "type": "string",
+          "meaning": "Identity lookup result, including found ID or failure."
+        },
+        "user_observation": {
+          "type": "string",
+          "meaning": "Fresh user details or tool error."
+        },
+        "order_id": {
+          "type": "string",
+          "meaning": "Customer's order ID, including leading #."
+        },
+        "order_observation": {
+          "type": "string",
+          "meaning": "Fresh order details or tool error."
+        },
+        "product_id": {
+          "type": "string",
+          "meaning": "Product type ID, not variant item ID."
+        },
+        "product_observation": {
+          "type": "string",
+          "meaning": "Fresh product details or tool error."
+        },
+        "item_id": {
+          "type": "string",
+          "meaning": "Variant item ID."
+        },
+        "item_observation": {
+          "type": "string",
+          "meaning": "Fresh variant details or tool error."
+        },
+        "address1": {
+          "type": "string",
+          "meaning": "Primary street address."
+        },
+        "address2": {
+          "type": "string",
+          "meaning": "Secondary address line; collect explicitly, including empty if none."
+        },
+        "city": {
+          "type": "string",
+          "meaning": "City."
+        },
+        "state": {
+          "type": "string",
+          "meaning": "State or province."
+        },
+        "country": {
+          "type": "string",
+          "meaning": "Country."
+        },
+        "reason": {
+          "type": "string",
+          "meaning": "Cancellation reason, only no longer needed or ordered by mistake."
+        },
+        "payment_method_id": {
+          "type": "string",
+          "meaning": "Existing payment method ID, sourced from fresh user or order details as policy permits."
+        },
+        "item_ids": {
+          "type": "array",
+          "meaning": "All existing order item IDs to return, exchange, or modify."
+        },
+        "new_item_ids": {
+          "type": "array",
+          "meaning": "Corresponding available variant IDs of the same product type for every changed item."
+        },
+        "confirmation": {
+          "type": "string",
+          "meaning": "Explicit yes or no after the complete concrete change description."
+        },
+        "receipt": {
+          "type": "string",
+          "meaning": "Fresh tool result returned by a successful database write."
+        },
+        "resolved": "bool"
+      }
+    },
+    "success_when_all": [
+      "task_state.resolved == true"
+    ],
+    "agent_prompts": {
+      "instruct_system": "Ask the customer for the information or confirmation specified by this step. Use the known details.",
+      "executor_system": "Call the designated tool using the observed state and the instructions for this step."
+    },
+    "base_subtask_sequence": [
+      {
+        "name": "classify",
+        "subtask_type": "classify",
+        "when": "always"
+      },
+      {
+        "name": "lookup_email",
+        "subtask_type": "lookup_email",
+        "when": "task_state.lookup_method == \"email\" and task_state.user_id == null"
+      },
+      {
+        "name": "lookup_name_zip",
+        "subtask_type": "lookup_name_zip",
+        "when": "task_state.lookup_method == \"name_zip\" and task_state.user_id == null"
+      },
+      {
+        "name": "refuse_unverified",
+        "subtask_type": "refuse_unverified",
+        "when": "task_state.user_id == null and task_state.auth_result != null"
+      },
+      {
+        "name": "read_user",
+        "subtask_type": "read_user",
+        "when": "task_state.user_id != null and task_state.intent == \"profile\" or task_state.user_id != null and task_state.intent == \"modify_address\""
+      },
+      {
+        "name": "read_order",
+        "subtask_type": "read_order",
+        "when": "task_state.user_id != null and task_state.order_id != null and task_state.intent == \"order\" or task_state.user_id != null and task_state.order_id != null and task_state.intent == \"cancel\" or task_state.user_id != null and task_state.order_id != null and task_state.intent == \"modify_order\" or task_state.user_id != null and task_state.order_id != null and task_state.intent == \"return\" or task_state.user_id != null and task_state.order_id != null and task_state.intent == \"exchange\""
+      },
+      {
+        "name": "read_product",
+        "subtask_type": "read_product",
+        "when": "task_state.user_id != null and task_state.product_id != null and task_state.intent == \"product\""
+      },
+      {
+        "name": "read_item",
+        "subtask_type": "read_item",
+        "when": "task_state.user_id != null and task_state.item_id != null and task_state.intent == \"product\""
+      },
+      {
+        "name": "ask_cancel_reason",
+        "subtask_type": "ask_cancel_reason",
+        "when": "task_state.intent == \"cancel\" and task_state.order_observation != null and task_state.reason == null"
+      },
+      {
+        "name": "ask_confirmation",
+        "subtask_type": "ask_confirmation",
+        "when": "task_state.intent == \"cancel\" and task_state.order_observation != null and task_state.reason != null or task_state.intent == \"modify_address\" and task_state.user_observation != null or task_state.intent == \"modify_order\" and task_state.order_observation != null or task_state.intent == \"return\" and task_state.order_observation != null or task_state.intent == \"exchange\" and task_state.order_observation != null"
+      },
+      {
+        "name": "cancel_order",
+        "subtask_type": "cancel_order",
+        "when": "task_state.intent == \"cancel\" and task_state.confirmation == \"yes\" and task_state.reason != null and task_state.order_observation != null"
+      },
+      {
+        "name": "update_address",
+        "subtask_type": "update_address",
+        "when": "task_state.intent == \"modify_address\" and task_state.confirmation == \"yes\" and task_state.user_observation != null"
+      },
+      {
+        "name": "modify_order",
+        "subtask_type": "modify_order",
+        "when": "task_state.intent == \"modify_order\" and task_state.confirmation == \"yes\" and task_state.order_observation != null"
+      },
+      {
+        "name": "return_order",
+        "subtask_type": "return_order",
+        "when": "task_state.intent == \"return\" and task_state.confirmation == \"yes\" and task_state.order_observation != null"
+      },
+      {
+        "name": "exchange_order",
+        "subtask_type": "exchange_order",
+        "when": "task_state.intent == \"exchange\" and task_state.confirmation == \"yes\" and task_state.order_observation != null"
+      },
+      {
+        "name": "finish_success",
+        "subtask_type": "finish_success",
+        "when": "task_state.receipt != null or task_state.intent == \"profile\" and task_state.user_observation != null or task_state.intent == \"order\" and task_state.order_observation != null or task_state.intent == \"product\" and task_state.product_observation != null or task_state.intent == \"product\" and task_state.item_observation != null"
+      },
+      {
+        "name": "finish_refusal",
+        "subtask_type": "finish_refusal",
+        "when": "task_state.intent == \"other_user\" or task_state.intent == \"unsupported\" or task_state.confirmation == \"no\" or task_state.order_observation != null and task_state.intent == \"cancel\" and task_state.reason == null"
+      }
+    ]
+  }
+}

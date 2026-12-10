@@ -1,0 +1,9 @@
+{
+  "model": "gpt-6.2-astra",
+  "sources": [
+    "policy",
+    "tools",
+    "types"
+  ],
+  "prompt_sha256": "a00a3aeeb7e2da65920b6673e61b20f11d2495a68aca8515c666ae9c3d18383c"
+}

@@ -6,8 +6,8 @@ from env.task import task_initializer
 from baselines.sopbench.hiagent_agent import HiAgentMemory, CONTROLLER_PROMPT, SUMMARIZER_PROMPT, _render
 
 
-def run_baseline(domain, task, setup, a, remote):
-    system, _, info, _ = task_initializer(
+def run_baseline(domain, task, setup, a, remote, customer):
+    system, user_info, info, _ = task_initializer(
         domain, task, *setup, None, "prompt", False, "structured"
     )
     allowed = {x.get("function", x)["name"] for x in info["tools"]}
@@ -17,10 +17,11 @@ def run_baseline(domain, task, setup, a, remote):
         + json.dumps(info["tools"])
         + (
             '\nReason about the next action and return a JSON object {"name":"tool name","arguments":{}}. '
+            'To ask the customer for missing details return {"question":"your question"}. '
             'To finish return {"answer":"final response"}.'
         )
     )
-    trace = [{"sender": "user", "content": task["user_prompt"]}]
+    trace = [{"sender": "user", "content": customer.open(user_info)}]
     memory = HiAgentMemory()
     events = []
     for step in range(a.max_steps):
@@ -72,6 +73,11 @@ def run_baseline(domain, task, setup, a, remote):
                 raise ValueError
         except (ValueError, TypeError):
             trace.append({"sender": domain + " assistant", "content": text})
+            continue
+        if "question" in obj:
+            question = str(obj["question"])
+            trace.append(dict(sender=domain + " assistant", content=question))
+            trace.append(dict(sender="user", content=customer.reply(question)))
             continue
         if "answer" in obj:
             trace.append(

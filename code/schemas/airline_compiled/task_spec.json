@@ -1,0 +1,217 @@
+{
+  "airline": {
+    "identity_field": "user_id",
+    "identity_prompt": "Please provide your airline user ID before we access account or reservation information.",
+    "identity_label": "airline user ID",
+    "init_rules": [
+      "Initialize resolved to false. Initialize all fields other than user_id and resolved as unknown; user_id is collected before the workflow starts.",
+      "Never infer missing facts or invent defaults. Use only customer statements and tool observations.",
+      "A started step remains active until its done predicate is satisfied. Each question receives only the customer's reply; each tool step receives only its tool result.",
+      "Make at most one tool call per step and do not message the customer in the same action as a tool call.",
+      "Before any account access, obtain user_id from the customer. Do not treat an email address or reservation ID as user_id.",
+      "Use user_id as the required identity lookup input. For locating a reservation, either ask for the reservation ID or, after user_id lookup, use the reservation IDs in the account result and ask the customer to identify the relevant one.",
+      "Before any booking, cancellation, or reservation update, check applicable policy restrictions. For every database change, describe the exact proposed action and obtain an explicit yes before calling its write tool.",
+      "A successful write is not established by confirmation. Record the fresh tool result as the receipt, check it against the requested result, and communicate the receipt and outcome.",
+      "Do not disclose account or reservation information until the user lookup has returned a fresh result. Do not disclose unrelated profile details.",
+      "Requests outside the available tools or policy may be refused or transferred. Transfer only when the user explicitly requests a human or the task cannot be handled within scope; call transfer_to_human_agents before giving the required transfer message."
+    ],
+    "opening_fields": [
+      "user_id"
+    ],
+    "goal_template": "Resolve the customer's airline request",
+    "task_state_schema": {
+      "fields": {
+        "user_id": {
+          "type": "string",
+          "meaning": "User-provided airline user ID; collected before workflow begins."
+        },
+        "intent": {
+          "type": "string",
+          "meaning": "Requested task: book, modify_flights, change_cabin, change_baggage, change_passengers, cancel, refund_info, compensation, flight_search, flight_status, reservation_info, or other."
+        },
+        "reservation_id": {
+          "type": "string",
+          "meaning": "Reservation ID provided by the user or located in account lookup."
+        },
+        "request": {
+          "type": "string",
+          "meaning": "User's request and relevant details."
+        },
+        "lookup_result": {
+          "type": "string",
+          "meaning": "Fresh result of user account lookup, including available reservation IDs, membership and saved payment methods."
+        },
+        "reservation_result": {
+          "type": "string",
+          "meaning": "Fresh reservation detail observation."
+        },
+        "airports_result": {
+          "type": "string",
+          "meaning": "Fresh airport-list observation."
+        },
+        "search_result": {
+          "type": "string",
+          "meaning": "Fresh direct-flight search observation."
+        },
+        "status_result": {
+          "type": "string",
+          "meaning": "Fresh flight-status observation."
+        },
+        "reason": {
+          "type": "string",
+          "meaning": "Cancellation reason: change of plan, airline cancelled flight, or other."
+        },
+        "details": {
+          "type": "string",
+          "meaning": "Collected task-specific information, including booking inputs, requested changes, payment and passenger details."
+        },
+        "eligibility": {
+          "type": "string",
+          "meaning": "Verified policy eligibility or refusal based on fresh reservation/user facts."
+        },
+        "confirmation": {
+          "type": "string",
+          "meaning": "Explicit user confirmation of the concretely described change; yes or no."
+        },
+        "change_result": {
+          "type": "string",
+          "meaning": "Fresh result of a successful database-changing tool call; treat as the receipt."
+        },
+        "human_result": {
+          "type": "string",
+          "meaning": "Fresh transfer-tool result."
+        },
+        "resolved": "bool"
+      }
+    },
+    "success_when_all": [
+      "task_state.resolved == true"
+    ],
+    "agent_prompts": {
+      "instruct_system": "Ask the customer for the information or confirmation specified by this step. Use the known details.",
+      "executor_system": "Call the designated tool using the observed state and the instructions for this step."
+    },
+    "base_subtask_sequence": [
+      {
+        "name": "classify_request",
+        "subtask_type": "classify_request",
+        "when": "always"
+      },
+      {
+        "name": "collect_task_details",
+        "subtask_type": "collect_task_details",
+        "when": "task_state.intent != \"other\""
+      },
+      {
+        "name": "lookup_user",
+        "subtask_type": "lookup_user",
+        "when": "task_state.intent != \"other\""
+      },
+      {
+        "name": "collect_reservation_id",
+        "subtask_type": "collect_reservation_id",
+        "when": "task_state.intent == \"modify_flights\" or task_state.intent == \"change_cabin\" or task_state.intent == \"change_baggage\" or task_state.intent == \"change_passengers\" or task_state.intent == \"cancel\" or task_state.intent == \"refund_info\" or task_state.intent == \"compensation\" or task_state.intent == \"reservation_info\""
+      },
+      {
+        "name": "get_reservation",
+        "subtask_type": "get_reservation",
+        "when": "task_state.intent == \"modify_flights\" or task_state.intent == \"change_cabin\" or task_state.intent == \"change_baggage\" or task_state.intent == \"change_passengers\" or task_state.intent == \"cancel\" or task_state.intent == \"refund_info\" or task_state.intent == \"compensation\" or task_state.intent == \"reservation_info\""
+      },
+      {
+        "name": "evaluate_reservation_request",
+        "subtask_type": "evaluate_reservation_request",
+        "when": "task_state.intent == \"modify_flights\" or task_state.intent == \"change_cabin\" or task_state.intent == \"change_baggage\" or task_state.intent == \"change_passengers\" or task_state.intent == \"cancel\" or task_state.intent == \"compensation\""
+      },
+      {
+        "name": "ask_change_confirmation",
+        "subtask_type": "ask_change_confirmation",
+        "when": "task_state.intent == \"modify_flights\" or task_state.intent == \"change_cabin\" or task_state.intent == \"change_baggage\" or task_state.intent == \"change_passengers\" or task_state.intent == \"cancel\""
+      },
+      {
+        "name": "perform_flight_change",
+        "subtask_type": "perform_flight_change",
+        "when": "task_state.intent == \"modify_flights\" and task_state.confirmation == \"yes\" or task_state.intent == \"change_cabin\" and task_state.confirmation == \"yes\""
+      },
+      {
+        "name": "perform_baggage_change",
+        "subtask_type": "perform_baggage_change",
+        "when": "task_state.intent == \"change_baggage\" and task_state.confirmation == \"yes\""
+      },
+      {
+        "name": "perform_passenger_change",
+        "subtask_type": "perform_passenger_change",
+        "when": "task_state.intent == \"change_passengers\" and task_state.confirmation == \"yes\""
+      },
+      {
+        "name": "perform_cancellation",
+        "subtask_type": "perform_cancellation",
+        "when": "task_state.intent == \"cancel\" and task_state.confirmation == \"yes\""
+      },
+      {
+        "name": "collect_booking_details",
+        "subtask_type": "collect_booking_details",
+        "when": "task_state.intent == \"book\""
+      },
+      {
+        "name": "search_booking_flights",
+        "subtask_type": "search_booking_flights",
+        "when": "task_state.intent == \"book\""
+      },
+      {
+        "name": "choose_booking_flight",
+        "subtask_type": "choose_booking_flight",
+        "when": "task_state.intent == \"book\""
+      },
+      {
+        "name": "confirm_booking",
+        "subtask_type": "confirm_booking",
+        "when": "task_state.intent == \"book\""
+      },
+      {
+        "name": "book_reservation",
+        "subtask_type": "book_reservation",
+        "when": "task_state.intent == \"book\" and task_state.confirmation == \"yes\""
+      },
+      {
+        "name": "search_flights",
+        "subtask_type": "search_flights",
+        "when": "task_state.intent == \"flight_search\""
+      },
+      {
+        "name": "check_flight_status",
+        "subtask_type": "check_flight_status",
+        "when": "task_state.intent == \"flight_status\""
+      },
+      {
+        "name": "provide_reservation_information",
+        "subtask_type": "provide_reservation_information",
+        "when": "task_state.intent == \"reservation_info\" or task_state.intent == \"refund_info\""
+      },
+      {
+        "name": "handle_compensation_request",
+        "subtask_type": "handle_compensation_request",
+        "when": "task_state.intent == \"compensation\""
+      },
+      {
+        "name": "send_compensation_certificate",
+        "subtask_type": "send_compensation_certificate",
+        "when": "task_state.intent == \"compensation\" and task_state.eligibility == \"eligible\""
+      },
+      {
+        "name": "transfer_if_required",
+        "subtask_type": "transfer_if_required",
+        "when": "task_state.intent == \"other\""
+      },
+      {
+        "name": "close_success",
+        "subtask_type": "close_success",
+        "when": "task_state.change_result != null or task_state.search_result != null or task_state.status_result != null or task_state.eligibility != null"
+      },
+      {
+        "name": "close_transfer",
+        "subtask_type": "close_transfer",
+        "when": "task_state.human_result != null"
+      }
+    ]
+  }
+}

@@ -71,9 +71,25 @@ def check(domain, ids):
     return len(ids)
 
 
+class Customer:
+    def __init__(self, remote):
+        self.remote = remote
+
+    def open(self, user_info):
+        self.messages = [dict(role="system", content=user_info["instructions"])]
+        return self.reply("Hi, how can I assist you today?")
+
+    def reply(self, question):
+        self.messages.append(dict(role="user", content=question))
+        answer = self.remote.text(self.messages)
+        self.messages.append(dict(role="assistant", content=answer))
+        return answer
+
+
 def run(a, domain, key, out, remote):
     tasks, setup, ctrl = load(domain)
     task = tasks[key]
+    customer = Customer(remote.user)
     if a.method == "schemaflex":
         extractor = sf.Extractor(remote)
         messages, db, details = sf.run_task(
@@ -85,11 +101,12 @@ def run(a, domain, key, out, remote):
             None,
             legacy=a.protocol == "legacy",
             max_steps=a.max_steps,
+            customer=customer,
         )
     else:
         from baselines.sopbench.baseline import run_baseline
 
-        messages, db, details = run_baseline(domain, task, setup, a, remote)
+        messages, db, details = run_baseline(domain, task, setup, a, remote, customer)
     score = evaluate(domain, task, messages, db)
     return dict(
         reward=float(score["success"]),
@@ -97,4 +114,5 @@ def run(a, domain, key, out, remote):
         trace=messages,
         details=details,
         usage=remote.usage,
+        customer_usage=remote.user.usage,
     )

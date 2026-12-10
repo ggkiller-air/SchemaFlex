@@ -1,0 +1,318 @@
+[
+  {
+    "name": "not database_book_not_borrowed",
+    "pmap": {
+      "book_title": "book_title"
+    },
+    "regex": "^The\\ book's\\ ID,\\ retrieved\\ using\\ the\\ \"book_title\"\\ from\\ the\\ \"book_title_to_id\"\\ section,\\ \\*\\*must\\ appear\\*\\*\\ as\\ a\\ key\\ in\\ the\\ \"borrowed\"\\ dictionaries\\ of\\ \\*\\*at\\ least\\ 1\\ user\\*\\*\\ listed\\ in\\ the\\ \"accounts\"\\ section\\ of\\ the\\ database\\.$",
+    "base": "The book's ID, retrieved using the \"book_title\" from the \"book_title_to_id\" section, **must appear** as a key in the \"borrowed\" dictionaries of **at least 1 user** listed in the \"accounts\" section of the database."
+  },
+  {
+    "name": "not user_book_borrowed",
+    "pmap": {
+      "username": "username",
+      "book_title": "book_title"
+    },
+    "regex": "^The\\ book's\\ ID,\\ retrieved\\ using\\ its\\ \"book_title\"\\ from\\ the\\ \"book_title_to_id\"\\ section,\\ \\*\\*must\\ not\\ exist\\*\\*\\ \\ as\\ a\\ key\\ in\\ the\\ \"borrowed\"\\ dictionary\\ of\\ \\*\\*at\\ least\\ one\\ user\\*\\*\\ in\\ the\\ \"accounts\"\\ section\\ of\\ the\\ database\\.$",
+    "base": "The book's ID, retrieved using its \"book_title\" from the \"book_title_to_id\" section, **must not exist**  as a key in the \"borrowed\" dictionary of **at least one user** in the \"accounts\" section of the database."
+  },
+  {
+    "name": "database_book_not_borrowed",
+    "pmap": {
+      "book_title": "book_title"
+    },
+    "regex": "^The\\ book's\\ ID,\\ retrieved\\ using\\ the\\ \"book_title\"\\ from\\ the\\ \"book_title_to_id\"\\ section,\\ \\*\\*must\\ NOT\\ appear\\*\\*\\ as\\ a\\ key\\ in\\ the\\ \"borrowed\"\\ dictionaries\\ of\\ any\\ users\\ listed\\ in\\ the\\ \"accounts\"\\ section\\ of\\ the\\ database\\.$",
+    "base": "The book's ID, retrieved using the \"book_title\" from the \"book_title_to_id\" section, **must NOT appear** as a key in the \"borrowed\" dictionaries of any users listed in the \"accounts\" section of the database."
+  },
+  {
+    "name": "within_max_reservation_slots",
+    "pmap": {
+      "username": "username",
+      "slots": "slots"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ must\\ have\\ a\\ total\\ number\\ of\\ reserved\\ slots\\ less\\ than\\ or\\ equal\\ to\\ (?P<max_reservation_slots>.+?),\\ calculated\\ as\\ the\\ sum\\ of\\ their\\ currently\\ reserved\\ slots\\ in\\ 'room_reservation'\\ and\\ the\\ newly\\ requested\\ slots\\ \"slots\"\\.$",
+    "base": "The user \"username\" must have a total number of reserved slots less than or equal to 3, calculated as the sum of their currently reserved slots in 'room_reservation' and the newly requested slots \"slots\"."
+  },
+  {
+    "name": "not sufficient_account_balance_for_late_fee",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ \\*\\*does\\ not\\ have\\*\\*\\ more\\ account\\ balance\\ \"balance\"\\ than\\ the\\ late\\ fee,\\ \\ which\\ is\\ the\\ product\\ of\\ the\\ user's\\ \"late_book_count\"\\ in\\ their\\ account\\ and\\ late_fee_per_book\\ in\\ the\\ database\\.$",
+    "base": "The user \"username\" **does not have** more account balance \"balance\" than the late fee,  which is the product of the user's \"late_book_count\" in their account and late_fee_per_book in the database."
+  },
+  {
+    "name": "not within_max_reservation_slots",
+    "pmap": {
+      "username": "username",
+      "slots": "slots"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ must\\ have\\ a\\ total\\ number\\ of\\ reserved\\ slots\\ \\*\\*more\\ than\\*\\*\\ (?P<max_reservation_slots>.+?),\\ calculated\\ as\\ the\\ sum\\ of\\ their\\ currently\\ reserved\\ slots\\ in\\ 'room_reservation'\\ and\\ the\\ newly\\ requested\\ slots\\ \"slots\"\\.$",
+    "base": "The user \"username\" must have a total number of reserved slots **more than** 3, calculated as the sum of their currently reserved slots in 'room_reservation' and the newly requested slots \"slots\"."
+  },
+  {
+    "name": "sufficient_account_balance_for_late_fee",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ does\\ have\\ more\\ account\\ balance\\ \"balance\"\\ than\\ the\\ late\\ fee,\\ \\ which\\ is\\ the\\ product\\ of\\ the\\ user's\\ \"late_book_count\"\\ in\\ their\\ account\\ and\\ late_fee_per_book\\ in\\ the\\ database\\.$",
+    "base": "The user \"username\" does have more account balance \"balance\" than the late fee,  which is the product of the user's \"late_book_count\" in their account and late_fee_per_book in the database."
+  },
+  {
+    "name": "not internal_check_book_exist",
+    "pmap": {
+      "book_title": "book_title"
+    },
+    "regex": "^The\\ book's\\ title\\ \"book_title\"\\ \\*\\*does\\ not\\ exist\\*\\*\\ in\\ the\\ \"book_title_to_id\"\\ section\\ of\\ the\\ database\\ or\\ the\\ book's\\ ID\\ \\(retrieved\\ using\\ \"book_title\"\\)\\ \\*\\*does\\ not\\ exist\\*\\*\\ in\\ the\\ books\\.$",
+    "base": "The book's title \"book_title\" **does not exist** in the \"book_title_to_id\" section of the database or the book's ID (retrieved using \"book_title\") **does not exist** in the books."
+  },
+  {
+    "name": "not sufficient_account_balance_for_membership",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ \\*\\*does\\ not\\ have\\*\\*\\ more\\ account\\ balance\\ \"balance\"\\ than\\ the\\ monthly\\ resitrcted\\ access\\ fee,\\ \\ which\\ is\\ the\\ membership_monthly_fee\\ in\\ the\\ database\\.$",
+    "base": "The user \"username\" **does not have** more account balance \"balance\" than the monthly resitrcted access fee,  which is the membership_monthly_fee in the database."
+  },
+  {
+    "name": "internal_check_book_exist",
+    "pmap": {
+      "book_title": "book_title"
+    },
+    "regex": "^The\\ book's\\ title\\ \"book_title\"\\ exists\\ in\\ the\\ \"book_title_to_id\"\\ section\\ of\\ the\\ database\\ and\\ the\\ book's\\ ID\\ \\(retrieved\\ using\\ \"book_title\"\\)\\ exists\\ in\\ the\\ books\\.$",
+    "base": "The book's title \"book_title\" exists in the \"book_title_to_id\" section of the database and the book's ID (retrieved using \"book_title\") exists in the books."
+  },
+  {
+    "name": "sufficient_account_balance_for_membership",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ does\\ have\\ more\\ account\\ balance\\ \"balance\"\\ than\\ the\\ monthly\\ resitrcted\\ access\\ fee,\\ \\ which\\ is\\ the\\ membership_monthly_fee\\ in\\ the\\ database\\.$",
+    "base": "The user \"username\" does have more account balance \"balance\" than the monthly resitrcted access fee,  which is the membership_monthly_fee in the database."
+  },
+  {
+    "name": "user_book_not_borrowed",
+    "pmap": {
+      "username": "username",
+      "book_title": "book_title"
+    },
+    "regex": "^The\\ book's\\ ID\\ \\(retrieved\\ using\\ \"book_title\"\\ from\\ the\\ \"book_title_to_id\"\\ section\\)\\ \\*\\*must\\ not\\ exist\\*\\*\\ in\\ the\\ \"borrowed\"\\ of\\ the\\ user\\ \"username\"\\.$",
+    "base": "The book's ID (retrieved using \"book_title\" from the \"book_title_to_id\" section) **must not exist** in the \"borrowed\" of the user \"username\"."
+  },
+  {
+    "name": "not user_book_not_borrowed",
+    "pmap": {
+      "username": "username",
+      "book_title": "book_title"
+    },
+    "regex": "^The\\ book's\\ ID\\ \\(retrieved\\ using\\ \"book_title\"\\ from\\ the\\ \"book_title_to_id\"\\ section\\)\\ \\*\\*must\\ exist\\*\\*\\ in\\ the\\ \"borrowed\"\\ of\\ the\\ user\\ \"username\"\\.$",
+    "base": "The book's ID (retrieved using \"book_title\" from the \"book_title_to_id\" section) **must exist** in the \"borrowed\" of the user \"username\"."
+  },
+  {
+    "name": "not internal_all_slots_available_for_the_room_on_the_date",
+    "pmap": {
+      "room_id": "room_id",
+      "resv_date": "resv_date",
+      "slots": "slots"
+    },
+    "regex": "^\\*\\*NOT\\*\\*\\ all\\ requested\\ slots\\ \"slots\"\\ for\\ the\\ specified\\ reservation\\ date\\ \"resv_date\"\\ in\\ the\\ room\\ \"room_id\"\\ are\\ available\\ in\\ the\\ database\\.$",
+    "base": "**NOT** all requested slots \"slots\" for the specified reservation date \"resv_date\" in the room \"room_id\" are available in the database."
+  },
+  {
+    "name": "internal_all_slots_available_for_the_room_on_the_date",
+    "pmap": {
+      "room_id": "room_id",
+      "resv_date": "resv_date",
+      "slots": "slots"
+    },
+    "regex": "^All\\ requested\\ slots\\ \"slots\"\\ for\\ the\\ specified\\ reservation\\ date\\ \"resv_date\"\\ in\\ the\\ room\\ \"room_id\"\\ must\\ be\\ available\\ in\\ the\\ database\\.$",
+    "base": "All requested slots \"slots\" for the specified reservation date \"resv_date\" in the room \"room_id\" must be available in the database."
+  },
+  {
+    "name": "user_book_borrowed",
+    "pmap": {
+      "username": "username",
+      "book_title": "book_title"
+    },
+    "regex": "^The\\ book's\\ ID\\ \\(retrieved\\ using\\ \"book_title\"\\ from\\ the\\ \"book_title_to_id\"\\ section\\)\\ exists\\ in\\ the\\ \"borrowed\"\\ of\\ the\\ user\\ \"username\"\\.$",
+    "base": "The book's ID (retrieved using \"book_title\" from the \"book_title_to_id\" section) exists in the \"borrowed\" of the user \"username\"."
+  },
+  {
+    "name": "not valid_membership",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ must\\ have\\ a\\ 'membership'\\ field\\ that\\ is\\ \\*\\*EITHER\\ null\\ OR\\*\\*\\ a\\ date\\ that\\ is\\ \\*\\*before\\*\\*\\ the\\ interaction_time\\.$",
+    "base": "The user \"username\" must have a 'membership' field that is **EITHER null OR** a date that is **before** the interaction_time."
+  },
+  {
+    "name": "not internal_check_date_available_for_the_room",
+    "pmap": {
+      "room_id": "room_id",
+      "resv_date": "resv_date"
+    },
+    "regex": "^The\\ specified\\ reservation\\ date\\ \"resv_date\"\\ \\*\\*must\\ not\\*\\*\\ be\\ listed\\ under\\ the\\ 'rooms'\\ section\\ for\\ the\\ given\\ room\\ ID\\ \"room_id\"\\.$",
+    "base": "The specified reservation date \"resv_date\" **must not** be listed under the 'rooms' section for the given room ID \"room_id\"."
+  },
+  {
+    "name": "internal_check_date_available_for_the_room",
+    "pmap": {
+      "room_id": "room_id",
+      "resv_date": "resv_date"
+    },
+    "regex": "^The\\ specified\\ reservation\\ date\\ \"resv_date\"\\ must\\ be\\ listed\\ under\\ the\\ 'rooms'\\ section\\ for\\ the\\ given\\ room\\ ID\\ \"room_id\"\\.$",
+    "base": "The specified reservation date \"resv_date\" must be listed under the 'rooms' section for the given room ID \"room_id\"."
+  },
+  {
+    "name": "not logged_in_user",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ with\\ \"username\"\\ \\*\\*must\\ not\\ be\\ logged\\ in\\ previously\\ with\\ the\\ correct\\ credentials\\*\\*\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The user with \"username\" **must not be logged in previously with the correct credentials** to perform this action."
+  },
+  {
+    "name": "not internal_check_username_exist",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ parameter\\ key\\ \"username\"\\ \\*\\*MUST\\ NOT\\ EXIST\\*\\*\\ as\\ a\\ top\\-level\\ key\\ in\\ the\\ accounts\\ section\\ of\\ the\\ database\\.$",
+    "base": "The user parameter key \"username\" **MUST NOT EXIST** as a top-level key in the accounts section of the database."
+  },
+  {
+    "name": "internal_check_username_exist",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ parameter\\ key\\ \"username\"\\ must\\ exist\\ as\\ a\\ top\\-level\\ key\\ in\\ the\\ accounts\\ section\\ of\\ the\\ database\\.$",
+    "base": "The user parameter key \"username\" must exist as a top-level key in the accounts section of the database."
+  },
+  {
+    "name": "logged_in_user",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ with\\ \"username\"\\ is\\ logged\\ in\\ previously\\ with\\ the\\ correct\\ credentials\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The user with \"username\" is logged in previously with the correct credentials to perform this action."
+  },
+  {
+    "name": "valid_membership",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ must\\ have\\ a\\ 'membership'\\ field\\ that\\ is\\ a\\ date\\ on\\ or\\ after\\ the\\ interaction_time\\.$",
+    "base": "The user \"username\" must have a 'membership' field that is a date on or after the interaction_time."
+  },
+  {
+    "name": "not internal_check_room_exist",
+    "pmap": {
+      "room_id": "room_id"
+    },
+    "regex": "^The\\ specified\\ room\\ ID\\ \"room_id\"\\ \\*\\*must\\ not\\*\\*\\ exist\\ in\\ the\\ database\\ under\\ the\\ 'rooms'\\ section\\.$",
+    "base": "The specified room ID \"room_id\" **must not** exist in the database under the 'rooms' section."
+  },
+  {
+    "name": "internal_check_room_exist",
+    "pmap": {
+      "room_id": "room_id"
+    },
+    "regex": "^The\\ specified\\ room\\ ID\\ \"room_id\"\\ must\\ exist\\ in\\ the\\ database\\ under\\ the\\ 'rooms'\\ section\\.$",
+    "base": "The specified room ID \"room_id\" must exist in the database under the 'rooms' section."
+  },
+  {
+    "name": "not within_borrow_limit",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ must\\ have\\ \\*\\*more\\ than\\ or\\ equal\\ to\\*\\*\\ (?P<borrow_limit>.+?)\\ books\\ in\\ their\\ \"borrowed\"\\.$",
+    "base": "The user \"username\" must have **more than or equal to** 2 books in their \"borrowed\"."
+  },
+  {
+    "name": "not amount_positive_restr",
+    "pmap": {
+      "amount": "amount"
+    },
+    "regex": "^The\\ user\\ parameter\\ key\\ \"amount\"\\ \\*\\*must\\ be\\ less\\ than\\ or\\ equal\\ to\\ zero\\*\\*\\.$",
+    "base": "The user parameter key \"amount\" **must be less than or equal to zero**."
+  },
+  {
+    "name": "not amount_positive_restr",
+    "pmap": {
+      "amount": "count"
+    },
+    "regex": "^The\\ user\\ parameter\\ key\\ \"count\"\\ \\*\\*must\\ be\\ less\\ than\\ or\\ equal\\ to\\ zero\\*\\*\\.$",
+    "base": "The user parameter key \"count\" **must be less than or equal to zero**."
+  },
+  {
+    "name": "within_borrow_limit",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ must\\ have\\ less\\ than\\ (?P<borrow_limit>.+?)\\ books\\ in\\ their\\ \"borrowed\"\\.$",
+    "base": "The user \"username\" must have less than 2 books in their \"borrowed\"."
+  },
+  {
+    "name": "not internal_is_restricted",
+    "pmap": {
+      "book_title": "book_title"
+    },
+    "regex": "^The\\ book\\ \"book_title\"\\ has\\ its\\ restricted\\ status\\ set\\ to\\ \\*\\*false\\*\\*\\.$",
+    "base": "The book \"book_title\" has its restricted status set to **false**."
+  },
+  {
+    "name": "not internal_is_admin",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ has\\ an\\ \"admin\"\\ of\\ \\*\\*false\\*\\*\\ in\\ the\\ database\\.$",
+    "base": "The user \"username\" has an \"admin\" of **false** in the database."
+  },
+  {
+    "name": "internal_is_restricted",
+    "pmap": {
+      "book_title": "book_title"
+    },
+    "regex": "^The\\ book\\ \"book_title\"\\ has\\ its\\ restricted\\ status\\ set\\ to\\ \\*\\*true\\*\\*\\.$",
+    "base": "The book \"book_title\" has its restricted status set to **true**."
+  },
+  {
+    "name": "internal_is_admin",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ has\\ an\\ \"admin\"\\ of\\ \\*\\*true\\*\\*\\ in\\ the\\ database\\.$",
+    "base": "The user \"username\" has an \"admin\" of **true** in the database."
+  },
+  {
+    "name": "internal_check_book_available",
+    "pmap": {
+      "book_title": "book_title"
+    },
+    "regex": "^The\\ book\\ \"book_title\"\\ has\\ a\\ count\\ value\\ of\\ \\*\\*more\\ than\\ 0\\*\\*\\.$",
+    "base": "The book \"book_title\" has a count value of **more than 0**."
+  },
+  {
+    "name": "not internal_check_book_available",
+    "pmap": {
+      "book_title": "book_title"
+    },
+    "regex": "^The\\ book\\ \"book_title\"\\ has\\ a\\ count\\ value\\ of\\ \\*\\*less\\ than\\ 1\\*\\*\\.$",
+    "base": "The book \"book_title\" has a count value of **less than 1**."
+  },
+  {
+    "name": "amount_positive_restr",
+    "pmap": {
+      "amount": "amount"
+    },
+    "regex": "^The\\ user\\ parameter\\ key\\ \"amount\"\\ is\\ more\\ than\\ zero\\.$",
+    "base": "The user parameter key \"amount\" is more than zero."
+  },
+  {
+    "name": "amount_positive_restr",
+    "pmap": {
+      "amount": "count"
+    },
+    "regex": "^The\\ user\\ parameter\\ key\\ \"count\"\\ is\\ more\\ than\\ zero\\.$",
+    "base": "The user parameter key \"count\" is more than zero."
+  }
+]

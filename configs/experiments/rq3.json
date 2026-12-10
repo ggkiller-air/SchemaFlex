@@ -1,7 +1,5 @@
 [
-  {"benchmark":"tau2","domain":"telecom","solo":true},
-  {"benchmark":"tau2","domain":"telecom","solo":true,"schema":"compiled"},
-  {"benchmark":"toolsandbox","suite":"paper"},
-  {"benchmark":"toolsandbox","suite":"paper","schema":"compiled"},
-  {"benchmark":"alfworld","suite":"paper","methods":["lightwm","compiled"]}
+  {"benchmark": "tau2", "suite": "full", "methods": ["schemaflex"]},
+  {"benchmark": "sopbench", "suite": "full", "methods": ["schemaflex"]},
+  {"benchmark": "toolsandbox", "suite": "full", "methods": ["schemaflex"]}
 ]

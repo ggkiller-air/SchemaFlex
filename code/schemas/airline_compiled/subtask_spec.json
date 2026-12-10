@@ -1,0 +1,578 @@
+{
+  "classify_request": {
+    "goal_template": "Identify the requested airline task and capture the user's stated details.",
+    "base_actions": [],
+    "executor_sys_rules": [
+      "Ask what the customer needs help with if the request is unclear. Do not ask for sensitive account data beyond user_id before identity lookup."
+    ],
+    "parse_rules": [
+      "From the customer's reply, record the task and details they actually stated. Use only the listed intent values when applicable; otherwise set intent to other."
+    ],
+    "done_when_all": [
+      "task_state.intent != null and task_state.request != null"
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.intent"
+        },
+        {
+          "op": "set",
+          "path": "task_state.request"
+        }
+      ]
+    }
+  },
+  "collect_task_details": {
+    "goal_template": "Collect the minimum missing inputs for the identified task.",
+    "base_actions": [],
+    "executor_sys_rules": [
+      "Ask a focused question for missing task inputs. A booking can have at most five passengers; all passengers use the same flights and cabin. Use the exact cabin distinction basic_economy versus economy. Do not assume dates, bags, insurance, payment, or flight selections."
+    ],
+    "parse_rules": [
+      "Record only details explicitly supplied. For cancellation, capture one of the stated reasons. For reservation tasks, capture a provided reservation ID if present. For booking, capture trip type, origin, destination, date or dates, cabin, passenger names and dates of birth, requested bags, insurance choice, and requested payment method details as applicable. For changes, capture the exact requested replacement flights, cabin, additional bags, or passenger data."
+    ],
+    "done_when_all": [
+      "task_state.details != null"
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.details"
+        },
+        {
+          "op": "set",
+          "path": "task_state.reservation_id"
+        },
+        {
+          "op": "set",
+          "path": "task_state.reason"
+        }
+      ]
+    }
+  },
+  "lookup_user": {
+    "goal_template": "Complete the required user identity lookup before account access.",
+    "base_actions": [
+      {
+        "tool": "get_user_details",
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call get_user_details using only the customer-provided user_id. Do not call if the user_id is missing; ask for it in the identity collection before workflow execution. Use returned profile facts only for policy checks and requested actions."
+    ],
+    "parse_rules": [
+      "Record the fresh user lookup, including user_id, reservation IDs, membership, and saved payment method identifiers and types. Treat errors or a nonmatching identity as a lookup failure; do not represent a failed lookup as successful authentication."
+    ],
+    "done_when_all": [
+      "task_state.lookup_result != null"
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.lookup_result"
+        }
+      ]
+    }
+  },
+  "collect_reservation_id": {
+    "goal_template": "Obtain or locate the reservation ID for reservation-specific requests.",
+    "base_actions": [],
+    "executor_sys_rules": [
+      "Do not guess a reservation ID. Use only IDs from the customer or the authenticated lookup result."
+    ],
+    "parse_rules": [
+      "Record the reservation ID the customer selects or supplies. If they do not know it, offer the reservation IDs returned by the completed user lookup and ask which one is relevant."
+    ],
+    "done_when_all": [
+      "task_state.reservation_id != null"
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.reservation_id"
+        }
+      ]
+    }
+  },
+  "get_reservation": {
+    "goal_template": "Retrieve fresh reservation facts required for information, eligibility, or a change.",
+    "base_actions": [
+      {
+        "tool": "get_reservation_details",
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call only after user lookup and reservation ID collection. Do not rely on previously supplied or stale reservation facts for eligibility."
+    ],
+    "parse_rules": [
+      "Record the fresh reservation details. Verify the reservation belongs to the authenticated user before using it. Treat a mismatch or failed lookup as a refusal to disclose or change it."
+    ],
+    "done_when_all": [
+      "task_state.reservation_result != null"
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.reservation_result"
+        }
+      ]
+    }
+  },
+  "evaluate_reservation_request": {
+    "goal_template": "Check policy eligibility and prepare the exact requested action.",
+    "base_actions": [],
+    "executor_sys_rules": [
+      "Flight modification is prohibited for basic economy and must preserve origin, destination, and trip type; include every segment, including kept segments, and do not claim kept-segment prices update. Cabin changes are prohibited if any segment has been flown and must apply to every segment. Baggage may only be added, not removed; insurance cannot be added after booking. Passenger count cannot change. For flight changes require a single saved gift card or credit card for payment/refund. Cancellation requires a stated reason, no flown portion, and at least one policy basis: booked within 24 hours, airline cancellation, business cabin, or insurance covering the stated reason. Refuse ineligible actions. Compensation is not proactive: only consider listed cancellation/delay cases after confirming facts and eligibility; delay compensation requires the reservation to have been changed or cancelled first. Never promise an unsupported outcome."
+    ],
+    "parse_rules": [
+      "Record the policy decision derived from the fresh reservation result, authenticated user lookup, and customer-stated request. Include the concrete proposed change or the precise reason it is disallowed."
+    ],
+    "done_when_all": [
+      "task_state.eligibility != null"
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.eligibility"
+        }
+      ]
+    }
+  },
+  "ask_change_confirmation": {
+    "goal_template": "Describe the exact eligible database change and obtain explicit confirmation.",
+    "base_actions": [],
+    "executor_sys_rules": [
+      "If eligibility says the action is disallowed, do not ask for confirmation; explain the refusal and resolve the request. Otherwise list the exact reservation and action, consequences known from policy, and any required payment method, then ask whether to proceed. This step must precede every database write."
+    ],
+    "parse_rules": [
+      "Record yes only for an explicit affirmative reply to the concrete change just described; record no for refusal. If the reply is ambiguous, ask again without treating it as confirmation."
+    ],
+    "done_when_all": [
+      "task_state.confirmation == \"yes\" or task_state.confirmation == \"no\""
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.confirmation"
+        }
+      ]
+    }
+  },
+  "perform_flight_change": {
+    "goal_template": "Apply the explicitly confirmed eligible flight or cabin change.",
+    "base_actions": [
+      {
+        "tool": "update_reservation_flights",
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call only after fresh eligibility verification and explicit yes. Supply the entire new reservation flight list, including unchanged segments, the requested cabin, and a single saved credit card or gift card payment_id. Never call for basic economy flight modification, a cabin change with any flown segment, or a change that alters origin, destination, or trip type."
+    ],
+    "parse_rules": [
+      "Record the fresh returned reservation as the receipt. Check its flights and cabin against the confirmed request; record any mismatch or tool error in the result observation."
+    ],
+    "done_when_all": [
+      "task_state.change_result != null"
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.change_result"
+        }
+      ]
+    }
+  },
+  "perform_baggage_change": {
+    "goal_template": "Apply the explicitly confirmed baggage addition.",
+    "base_actions": [
+      {
+        "tool": "update_reservation_baggages",
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call only after fresh reservation verification and explicit yes. Never reduce baggage. Use the confirmed new total_baggages and nonfree_baggages and a payment_id from the authenticated user's saved payment methods. Do not add insurance."
+    ],
+    "parse_rules": [
+      "Record the fresh returned reservation as the receipt and verify the returned total and paid baggage counts against the confirmed requested addition."
+    ],
+    "done_when_all": [
+      "task_state.change_result != null"
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.change_result"
+        }
+      ]
+    }
+  },
+  "perform_passenger_change": {
+    "goal_template": "Apply the explicitly confirmed passenger-information change without changing passenger count.",
+    "base_actions": [
+      {
+        "tool": "update_reservation_passengers",
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call only after fresh reservation verification and explicit yes. Supply the complete passenger list with the same number of passengers as the reservation."
+    ],
+    "parse_rules": [
+      "Record the fresh returned reservation as the receipt and verify the passenger list and unchanged count against the confirmed request."
+    ],
+    "done_when_all": [
+      "task_state.change_result != null"
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.change_result"
+        }
+      ]
+    }
+  },
+  "perform_cancellation": {
+    "goal_template": "Cancel the eligible reservation after explicit confirmation.",
+    "base_actions": [
+      {
+        "tool": "cancel_reservation",
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call only after fresh eligibility verification and explicit yes. State that refunds go to original payment methods within 5 to 7 business days only if cancellation succeeds."
+    ],
+    "parse_rules": [
+      "Record the fresh returned reservation as the receipt and verify it is cancelled."
+    ],
+    "done_when_all": [
+      "task_state.change_result != null"
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.change_result"
+        }
+      ]
+    }
+  },
+  "collect_booking_details": {
+    "goal_template": "Complete missing booking inputs and verify booking constraints before searching or booking.",
+    "base_actions": [],
+    "executor_sys_rules": [
+      "Ask for trip type, origin, destination, date or dates, cabin, and all passenger names and dates of birth. Maximum five passengers; all share the same flights and cabin. Payment methods must be from the authenticated profile: at most one travel certificate, one credit card, and three gift cards. Ask whether travel insurance is wanted; it costs $30 per passenger. Calculate free bag allowance from membership and cabin: regular basic/economy/business 0/1/2, silver 1/2/3, gold 2/3/4. Ask only about bags the customer needs; each extra bag costs $50. Do not book until required choices are explicit."
+    ],
+    "parse_rules": [
+      "Record the customer's supplied trip type, route, travel date or dates, cabin, passengers with first name, last name and date of birth, payment method selection, baggage needs, and insurance choice."
+    ],
+    "done_when_all": [
+      "task_state.details != null"
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.details"
+        }
+      ]
+    }
+  },
+  "search_booking_flights": {
+    "goal_template": "Find available direct flights for the requested booking route and date.",
+    "base_actions": [
+      {
+        "tool": "search_direct_flight",
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Use only the stated origin, destination, and date. Do not represent delayed, on-time, flying, or unavailable flights as bookable. If the customer needs a one-stop itinerary, use search_onestop_flight in a separate tool step with the same route and date."
+    ],
+    "parse_rules": [
+      "Record the fresh search results, including availability, cabin seats and prices where provided."
+    ],
+    "done_when_all": [
+      "task_state.search_result != null"
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.search_result"
+        }
+      ]
+    }
+  },
+  "choose_booking_flight": {
+    "goal_template": "Obtain the customer's flight selection from actual search results.",
+    "base_actions": [],
+    "executor_sys_rules": [
+      "Present available results with prices and cabin seat availability. Ask the customer to select; do not select or fabricate a flight for them. Check availability for every passenger."
+    ],
+    "parse_rules": [
+      "Record the flight or flights explicitly selected by the customer from the observed available search results."
+    ],
+    "done_when_all": [
+      "task_state.details != null"
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.details"
+        }
+      ]
+    }
+  },
+  "confirm_booking": {
+    "goal_template": "Describe the exact reservation and obtain explicit permission to book.",
+    "base_actions": [],
+    "executor_sys_rules": [
+      "State route, dates, selected flights, trip type, cabin, passengers, selected saved payment methods and amounts if known, total and paid bags, and insurance choice and cost. Obtain explicit yes before booking."
+    ],
+    "parse_rules": [
+      "Record yes only for explicit affirmative consent to the complete described booking; record no for refusal."
+    ],
+    "done_when_all": [
+      "task_state.confirmation == \"yes\" or task_state.confirmation == \"no\""
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.confirmation"
+        }
+      ]
+    }
+  },
+  "book_reservation": {
+    "goal_template": "Create the explicitly confirmed reservation.",
+    "base_actions": [
+      {
+        "tool": "book_reservation",
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call only after explicit confirmation. Use the authenticated user ID and confirmed booking inputs. Pass payment methods only from the user's profile and enforce the stated per-type limits. Do not invent prices, flight data, bag counts, or payment amounts."
+    ],
+    "parse_rules": [
+      "Record the fresh returned reservation as the receipt. Verify its route, dates/flights, trip type, cabin, passengers, bags, and insurance against the confirmed request."
+    ],
+    "done_when_all": [
+      "task_state.change_result != null"
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.change_result"
+        }
+      ]
+    }
+  },
+  "search_flights": {
+    "goal_template": "Search flights for a search-only request.",
+    "base_actions": [
+      {
+        "tool": "search_direct_flight",
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Use only customer-provided route and date. Report observed results without recommendations or unsupported information. Use search_onestop_flight as a separate call if the requested search is for one-stop flights."
+    ],
+    "parse_rules": [
+      "Record the fresh search result, including flight availability and prices where returned."
+    ],
+    "done_when_all": [
+      "task_state.search_result != null"
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.search_result"
+        }
+      ]
+    }
+  },
+  "check_flight_status": {
+    "goal_template": "Retrieve status for the requested flight and date.",
+    "base_actions": [
+      {
+        "tool": "get_flight_status",
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Use only the flight number and date supplied by the customer. Do not infer status from schedule or current time."
+    ],
+    "parse_rules": [
+      "Record the fresh status observation."
+    ],
+    "done_when_all": [
+      "task_state.status_result != null"
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.status_result"
+        }
+      ]
+    }
+  },
+  "provide_reservation_information": {
+    "goal_template": "Answer a reservation information request using the fresh reservation observation.",
+    "base_actions": [],
+    "executor_sys_rules": [
+      "Disclose only information relevant to the user's request and supported by the verified reservation result. For refund timing, state the policy's 5 to 7 business days only when cancellation is established; do not invent refund amounts or status."
+    ],
+    "parse_rules": [
+      "Record that the requested information was answered from the fresh reservation result, or record that the result did not contain the requested information."
+    ],
+    "done_when_all": [
+      "task_state.eligibility != null"
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.eligibility"
+        }
+      ]
+    }
+  },
+  "handle_compensation_request": {
+    "goal_template": "Assess an explicit compensation request against the limited compensation policy.",
+    "base_actions": [],
+    "executor_sys_rules": [
+      "Do not proactively offer compensation. Confirm facts first. Only listed cancelled-flight complaints may receive a certificate gesture of $100 times passengers; delayed-flight complaints qualify only if the customer wants a change or cancellation and that action has already completed, at $50 times passengers. Only compensate if silver/gold membership, insurance, or business cabin applies. Do not compensate for other reasons or a regular member with no insurance in basic economy. If eligible and the customer explicitly requested compensation, calculate only from observed passenger count and use send_certificate as a separate tool step after establishing the exact amount."
+    ],
+    "parse_rules": [
+      "Record the compensation decision and its factual basis from the authenticated user and fresh reservation observations."
+    ],
+    "done_when_all": [
+      "task_state.eligibility != null"
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.eligibility"
+        }
+      ]
+    }
+  },
+  "send_compensation_certificate": {
+    "goal_template": "Send the eligible, explicitly requested certificate.",
+    "base_actions": [
+      {
+        "tool": "send_certificate",
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "Call only for a customer-requested, policy-eligible compensation with confirmed facts and an amount calculated as specified by policy. Use authenticated user_id and that exact amount."
+    ],
+    "parse_rules": [
+      "Record the fresh certificate-sent result as the receipt and communicate its stated outcome."
+    ],
+    "done_when_all": [
+      "task_state.change_result != null"
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.change_result"
+        }
+      ]
+    }
+  },
+  "transfer_if_required": {
+    "goal_template": "Transfer only an explicitly requested or genuinely out-of-scope request.",
+    "base_actions": [
+      {
+        "tool": "transfer_to_human_agents",
+        "when": "always"
+      }
+    ],
+    "executor_sys_rules": [
+      "First establish that the user explicitly requested a human or the task cannot be handled by available actions. Otherwise ask what task they need help with instead of transferring. After the tool result, send exactly: YOU ARE BEING TRANSFERRED TO A HUMAN AGENT. PLEASE HOLD ON."
+    ],
+    "parse_rules": [
+      "Record the fresh transfer result."
+    ],
+    "done_when_all": [
+      "task_state.human_result != null"
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.human_result"
+        }
+      ]
+    }
+  },
+  "close_success": {
+    "goal_template": "Communicate the verified outcome and resolve a completed request.",
+    "base_actions": [],
+    "executor_sys_rules": [
+      "For writes, communicate the fresh receipt and whether it matches the requested result; do not claim success if the receipt contradicts the request or indicates failure. For information-only tasks, answer from observations. For refusal, give the policy basis. Set resolved true only for a terminal success or refusal."
+    ],
+    "parse_rules": [
+      "Record resolved true only after communicating a verified successful outcome or a final policy refusal to the customer."
+    ],
+    "done_when_all": [
+      "task_state.resolved == true"
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.resolved"
+        }
+      ]
+    }
+  },
+  "close_transfer": {
+    "goal_template": "Finish the required transfer message.",
+    "base_actions": [],
+    "executor_sys_rules": [
+      "Send exactly: YOU ARE BEING TRANSFERRED TO A HUMAN AGENT. PLEASE HOLD ON. Then set resolved true."
+    ],
+    "parse_rules": [
+      "After sending the exact required transfer message, record resolved true."
+    ],
+    "done_when_all": [
+      "task_state.resolved == true"
+    ],
+    "patch_ops_policy": {
+      "allowed": [
+        {
+          "op": "set",
+          "path": "task_state.resolved"
+        }
+      ]
+    }
+  }
+}

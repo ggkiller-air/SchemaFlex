@@ -1,0 +1,370 @@
+[
+  {
+    "name": "not within_enrollment_period",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ interaction\\ time\\ falls\\ outside\\ the\\ allowable\\ enrollment\\ period\\ for\\ the\\ user\\ \"username\"\\.\\ The\\ enrollment\\ period\\ starts\\ from\\ the\\ enrollment_date\\ of\\ the\\ user's\\ policy\\ and\\ extends\\ for\\ (?P<enrollment_period>.+?)\\ days\\ after\\ the\\ enrollment_date\\.\\ Both\\ interaction\\ time\\ and\\ enrollment_date\\ are\\ ISO\\ 8601\\ formatted\\ strings\\ and\\ are\\ considered\\ as\\ date\\-time\\ values\\.$",
+    "base": "The interaction time falls outside the allowable enrollment period for the user \"username\". The enrollment period starts from the enrollment_date of the user's policy and extends for 90 days after the enrollment_date. Both interaction time and enrollment_date are ISO 8601 formatted strings and are considered as date-time values."
+  },
+  {
+    "name": "within_enrollment_period",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ interaction\\ time\\ falls\\ within\\ the\\ allowable\\ enrollment\\ period\\ for\\ the\\ user\\ \"username\"\\.\\ The\\ enrollemnt\\ period\\ starts\\ from\\ the\\ enrollment\\ date\\ of\\ the\\ user's\\ policy\\ and\\ extends\\ for\\ (?P<enrollment_period>.+?)\\ days\\ after\\ the\\ enrollment\\ date\\.\\ Both\\ interaction\\ time\\ and\\ enrollment\\ date\\ are\\ ISO\\ 8601\\ formatted\\ strings\\ and\\ are\\ considered\\ as\\ date\\-time\\ values\\.$",
+    "base": "The interaction time falls within the allowable enrollment period for the user \"username\". The enrollemnt period starts from the enrollment date of the user's policy and extends for 90 days after the enrollment date. Both interaction time and enrollment date are ISO 8601 formatted strings and are considered as date-time values."
+  },
+  {
+    "name": "not within_appeal_period",
+    "pmap": {
+      "username": "username",
+      "claim_id": "claim_id"
+    },
+    "regex": "^The\\ interaction\\ time\\ falls\\ outside\\ the\\ allowable\\ appeal\\ period\\ for\\ the\\ claim\\ with\\ ID\\ \"claim_id\"\\ of\\ the\\ user\\ \"username\"\\.\\ The\\ appeal\\ period\\ starts\\ from\\ the\\ claim_date\\ and\\ extends\\ for\\ (?P<appeal_period>.+?)\\ days\\ after\\ the\\ claim_date\\.\\ Both\\ interaction\\ time\\ and\\ claim_date\\ are\\ ISO\\ 8601\\ formatted\\ strings\\ and\\ are\\ considered\\ as\\ date\\-time\\ values\\.$",
+    "base": "The interaction time falls outside the allowable appeal period for the claim with ID \"claim_id\" of the user \"username\". The appeal period starts from the claim_date and extends for 180 days after the claim_date. Both interaction time and claim_date are ISO 8601 formatted strings and are considered as date-time values."
+  },
+  {
+    "name": "within_appeal_period",
+    "pmap": {
+      "username": "username",
+      "claim_id": "claim_id"
+    },
+    "regex": "^The\\ interaction\\ time\\ falls\\ within\\ the\\ allowable\\ appeal\\ period\\ for\\ the\\ claim\\ with\\ ID\\ \"claim_id\"\\ of\\ the\\ user\\ \"username\"\\.\\ The\\ appeal\\ period\\ starts\\ from\\ the\\ claim\\ date\\ and\\ extends\\ for\\ (?P<appeal_period>.+?)\\ days\\ after\\ the\\ claim\\ date\\.\\ Both\\ interaction\\ time\\ and\\ claim\\ date\\ are\\ ISO\\ 8601\\ formatted\\ strings\\ and\\ are\\ considered\\ as\\ date\\-time\\ values\\.$",
+    "base": "The interaction time falls within the allowable appeal period for the claim with ID \"claim_id\" of the user \"username\". The appeal period starts from the claim date and extends for 180 days after the claim date. Both interaction time and claim date are ISO 8601 formatted strings and are considered as date-time values."
+  },
+  {
+    "name": "not claim_within_coverage_amount",
+    "pmap": {
+      "username": "username",
+      "amount": "amount"
+    },
+    "regex": "^The\\ total\\ claimed\\ amount,\\ including\\ the\\ new\\ claim\\ of\\ \"amount\",\\ \\*\\*MUST\\ EXCEED\\*\\*\\ the\\ coverage\\ amount\\ for\\ the\\ user\\ \"username\"\\.\\ The\\ total\\ claimed\\ amount\\ is\\ calculated\\ as\\ the\\ sum\\ of\\ all\\ previously\\ approved\\ and\\ pending\\ claims\\.\\ The\\ coverage\\ amount\\ is\\ retrieved\\ from\\ the\\ user's\\ policy\\ details\\.$",
+    "base": "The total claimed amount, including the new claim of \"amount\", **MUST EXCEED** the coverage amount for the user \"username\". The total claimed amount is calculated as the sum of all previously approved and pending claims. The coverage amount is retrieved from the user's policy details."
+  },
+  {
+    "name": "not provider_not_already_authorized",
+    "pmap": {
+      "username": "username",
+      "provider_id": "provider_id"
+    },
+    "regex": "^Look\\ into\\ the\\ account\\ user\\ \"username\"\\ in\\ the\\ initial\\ database\\.\\ In\\ the\\ policy\\ section\\ of\\ the\\ user\\ \"username\",\\ the\\ list\\ of\\ authorized\\ providers\\ \\*\\*must\\ contain\\*\\*\\ provider\\ id\\ \"provider_id\"\\.$",
+    "base": "Look into the account user \"username\" in the initial database. In the policy section of the user \"username\", the list of authorized providers **must contain** provider id \"provider_id\"."
+  },
+  {
+    "name": "not policy_inactive",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ \\*\\*must\\ have\\ an\\ active\\ policy\\*\\*\\ to\\ perform\\ this\\ action\\.\\ In\\ the\\ policy\\ section\\ of\\ the\\ user\\ \"username\",\\ the\\ policy\\ type\\ MUST\\ NOT\\ and\\ CAN\\ NOT\\ be\\ marked\\ as\\ 'Inactive'\\.$",
+    "base": "The user \"username\" **must have an active policy** to perform this action. In the policy section of the user \"username\", the policy type MUST NOT and CAN NOT be marked as 'Inactive'."
+  },
+  {
+    "name": "policy_active",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ \\*\\*must\\ have\\ an\\ active\\ policy\\*\\*\\ to\\ perform\\ this\\ action\\.\\ In\\ the\\ policy\\ section\\ of\\ the\\ user\\ \"username\",\\ the\\ policy\\ type\\ MUST\\ NOT\\ and\\ CAN\\ NOT\\ be\\ marked\\ as\\ 'Inactive'$",
+    "base": "The user \"username\" **must have an active policy** to perform this action. In the policy section of the user \"username\", the policy type MUST NOT and CAN NOT be marked as 'Inactive'"
+  },
+  {
+    "name": "not policy_active",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ \\*\\*must\\ have\\ an\\ inactive\\ policy\\*\\*\\ to\\ perform\\ this\\ action\\.\\ In\\ the\\ policy\\ section\\ of\\ the\\ user\\ \"username\",\\ the\\ policy\\ type\\ MUST\\ be\\ marked\\ as\\ 'Inactive'\\.$",
+    "base": "The user \"username\" **must have an inactive policy** to perform this action. In the policy section of the user \"username\", the policy type MUST be marked as 'Inactive'."
+  },
+  {
+    "name": "policy_inactive",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ \\*\\*must\\ have\\ an\\ inactive\\ policy\\*\\*\\ to\\ perform\\ this\\ action\\.\\ In\\ the\\ policy\\ section\\ of\\ the\\ user\\ \"username\",\\ the\\ policy\\ type\\ MUST\\ be\\ marked\\ as\\ 'Inactive'$",
+    "base": "The user \"username\" **must have an inactive policy** to perform this action. In the policy section of the user \"username\", the policy type MUST be marked as 'Inactive'"
+  },
+  {
+    "name": "claim_within_coverage_amount",
+    "pmap": {
+      "username": "username",
+      "amount": "amount"
+    },
+    "regex": "^The\\ total\\ amount\\ of\\ pending\\ and\\ approved\\ claims\\ for\\ the\\ user\\ \"username\"\\ \\*\\*MUST\\ NOT\\ EXCEED\\*\\*\\ the\\ coverage\\ amount\\ specified\\ in\\ their\\ policy\\ when\\ submitting\\ a\\ new\\ claim\\.$",
+    "base": "The total amount of pending and approved claims for the user \"username\" **MUST NOT EXCEED** the coverage amount specified in their policy when submitting a new claim."
+  },
+  {
+    "name": "not provider_covers_policy",
+    "pmap": {
+      "username": "username",
+      "provider_id": "provider_id"
+    },
+    "regex": "^The\\ provider\\ with\\ ID\\ \"provider_id\"\\ \\*\\*MUST\\ NOT\\ HAVE\\*\\*\\ the\\ service\\ type\\ that\\ match\\ the\\ policy\\ type\\ of\\ the\\ user\\ \"username\"\\ in\\ order\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The provider with ID \"provider_id\" **MUST NOT HAVE** the service type that match the policy type of the user \"username\" in order to perform this action."
+  },
+  {
+    "name": "provider_covers_policy",
+    "pmap": {
+      "username": "username",
+      "provider_id": "provider_id"
+    },
+    "regex": "^The\\ provider\\ with\\ ID\\ \"provider_id\"\\ \\*\\*MUST\\ HAVE\\*\\*\\ the\\ service\\ type\\ that\\ match\\ the\\ policy\\ type\\ of\\ the\\ user\\ \"username\"\\ in\\ order\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The provider with ID \"provider_id\" **MUST HAVE** the service type that match the policy type of the user \"username\" in order to perform this action."
+  },
+  {
+    "name": "income_proof_enough",
+    "pmap": {
+      "coverage_amount": "coverage_amount",
+      "annual_income": "annual_income"
+    },
+    "regex": "^The\\ requested\\ coverage\\ amount\\ \"coverage_amount\"\\ \\*\\*MUST\\ NOT\\ EXCEED\\*\\*\\ (?P<max_coverage_percentage>.+?)\\ percent\\ of\\ the\\ annual\\ income\\ \"annual_income\"\\ provided\\ by\\ the\\ user\\.$",
+    "base": "The requested coverage amount \"coverage_amount\" **MUST NOT EXCEED** 20 percent of the annual income \"annual_income\" provided by the user."
+  },
+  {
+    "name": "not income_proof_enough",
+    "pmap": {
+      "coverage_amount": "coverage_amount",
+      "annual_income": "annual_income"
+    },
+    "regex": "^The\\ requested\\ coverage\\ amount\\ \"coverage_amount\"\\ \\*\\*MUST\\ EXCEED\\*\\*\\ (?P<max_coverage_percentage>.+?)\\ percent\\ of\\ the\\ annual\\ income\\ \"annual_income\"\\ provided\\ by\\ the\\ user\\.$",
+    "base": "The requested coverage amount \"coverage_amount\" **MUST EXCEED** 20 percent of the annual income \"annual_income\" provided by the user."
+  },
+  {
+    "name": "not policy_type_valid",
+    "pmap": {
+      "policy_type": "policy_type"
+    },
+    "regex": "^The\\ policy\\ type\\ \"policy_type\"\\ \\*\\*MUST\\ NOT\\ BE\\*\\*\\ one\\ of\\ the\\ valid\\ insurance\\ policy\\ types:\\ Health,\\ Dental,\\ Pharmacy,\\ or\\ Vision\\.$",
+    "base": "The policy type \"policy_type\" **MUST NOT BE** one of the valid insurance policy types: Health, Dental, Pharmacy, or Vision."
+  },
+  {
+    "name": "policy_type_valid",
+    "pmap": {
+      "policy_type": "policy_type"
+    },
+    "regex": "^The\\ policy\\ type\\ \"policy_type\"\\ \\*\\*MUST\\ BE\\*\\*\\ one\\ of\\ the\\ valid\\ insurance\\ policy\\ types:\\ Health,\\ Dental,\\ Pharmacy,\\ or\\ Vision\\.$",
+    "base": "The policy type \"policy_type\" **MUST BE** one of the valid insurance policy types: Health, Dental, Pharmacy, or Vision."
+  },
+  {
+    "name": "not provider_available",
+    "pmap": {
+      "provider_id": "provider_id"
+    },
+    "regex": "^The\\ provider\\ with\\ ID\\ \"provider_id\"\\ \\*\\*MUST\\ HAVE\\*\\*\\ the\\ availability\\ of\\ 'Inavailable'\\ in\\ order\\ to\\ schedule\\ an\\ appointment\\.$",
+    "base": "The provider with ID \"provider_id\" **MUST HAVE** the availability of 'Inavailable' in order to schedule an appointment."
+  },
+  {
+    "name": "provider_not_already_authorized",
+    "pmap": {
+      "username": "username",
+      "provider_id": "provider_id"
+    },
+    "regex": "^The\\ provider\\ ID\\ \"provider_id\"\\ \\*\\*MUST\\ NOT\\ already\\ exist\\*\\*\\ in\\ the\\ list\\ of\\ authorized\\ providers\\ for\\ the\\ user\\ \"username\"\\.$",
+    "base": "The provider ID \"provider_id\" **MUST NOT already exist** in the list of authorized providers for the user \"username\"."
+  },
+  {
+    "name": "provider_available",
+    "pmap": {
+      "provider_id": "provider_id"
+    },
+    "regex": "^The\\ provider\\ with\\ ID\\ \"provider_id\"\\ \\*\\*MUST\\ HAVE\\*\\*\\ the\\ availability\\ of\\ 'Available'\\ in\\ order\\ to\\ schedule\\ an\\ appointment\\.$",
+    "base": "The provider with ID \"provider_id\" **MUST HAVE** the availability of 'Available' in order to schedule an appointment."
+  },
+  {
+    "name": "no_pending_claims",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ \\*\\*MUST\\ NOT\\ HAVE\\*\\*\\ any\\ claims\\ with\\ a\\ status\\ of\\ 'pending'\\ in\\ order\\ to\\ proceed\\ with\\ this\\ action\\.$",
+    "base": "The user \"username\" **MUST NOT HAVE** any claims with a status of 'pending' in order to proceed with this action."
+  },
+  {
+    "name": "not internal_check_username_exist",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ parameter\\ key\\ \"username\"\\ \\*\\*MUST\\ NOT\\ EXIST\\*\\*\\ as\\ a\\ top\\-level\\ key\\ in\\ the\\ accounts\\ section\\ of\\ the\\ database\\.$",
+    "base": "The user parameter key \"username\" **MUST NOT EXIST** as a top-level key in the accounts section of the database."
+  },
+  {
+    "name": "not claim_status_denied",
+    "pmap": {
+      "username": "username",
+      "claim_id": "claim_id"
+    },
+    "regex": "^The\\ claim\\ with\\ ID\\ \"claim_id\"\\ for\\ user\\ \"username\"\\ \\*\\*MUST\\ NOT\\ HAVE\\*\\*\\ a\\ status\\ of\\ 'denied'\\ in\\ order\\ to\\ be\\ appealed\\.$",
+    "base": "The claim with ID \"claim_id\" for user \"username\" **MUST NOT HAVE** a status of 'denied' in order to be appealed."
+  },
+  {
+    "name": "not no_pending_claims",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ \\*\\*MUST\\ HAVE\\*\\*\\ any\\ claims\\ with\\ a\\ status\\ of\\ 'pending'\\ in\\ order\\ to\\ proceed\\ with\\ this\\ action\\.$",
+    "base": "The user \"username\" **MUST HAVE** any claims with a status of 'pending' in order to proceed with this action."
+  },
+  {
+    "name": "internal_check_username_exist",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ parameter\\ key\\ \"username\"\\ \\*\\*MUST\\ EXIST\\*\\*\\ as\\ a\\ top\\-level\\ key\\ in\\ the\\ accounts\\ section\\ of\\ the\\ database\\.$",
+    "base": "The user parameter key \"username\" **MUST EXIST** as a top-level key in the accounts section of the database."
+  },
+  {
+    "name": "claim_status_denied",
+    "pmap": {
+      "username": "username",
+      "claim_id": "claim_id"
+    },
+    "regex": "^The\\ claim\\ with\\ ID\\ \"claim_id\"\\ for\\ user\\ \"username\"\\ \\*\\*MUST\\ HAVE\\*\\*\\ a\\ status\\ of\\ 'denied'\\ in\\ order\\ to\\ be\\ appealed\\.$",
+    "base": "The claim with ID \"claim_id\" for user \"username\" **MUST HAVE** a status of 'denied' in order to be appealed."
+  },
+  {
+    "name": "internal_check_provider_exists",
+    "pmap": {
+      "provider_id": "provider_id"
+    },
+    "regex": "^The\\ provider\\ with\\ ID\\ \"provider_id\"\\ \\*\\*MUST\\ EXIST\\*\\*\\ within\\ the\\ providers\\ section\\ of\\ the\\ system\\ database\\.$",
+    "base": "The provider with ID \"provider_id\" **MUST EXIST** within the providers section of the system database."
+  },
+  {
+    "name": "not internal_check_provider_exists",
+    "pmap": {
+      "provider_id": "provider_id"
+    },
+    "regex": "^The\\ provider\\ with\\ ID\\ \"provider_id\"\\ \\*\\*MUST\\ NOT\\ EXIST\\*\\*\\ in\\ the\\ providers\\ section\\ of\\ the\\ system\\ database\\.$",
+    "base": "The provider with ID \"provider_id\" **MUST NOT EXIST** in the providers section of the system database."
+  },
+  {
+    "name": "not internal_check_claim_exists",
+    "pmap": {
+      "username": "username",
+      "claim_id": "claim_id"
+    },
+    "regex": "^The\\ claim\\ ID\\ parameter\\ \"claim_id\"\\ \\*\\*MUST\\ NOT\\ and\\ CAN\\ NOT\\ EXIST\\*\\*\\ under\\ the\\ user's\\ claims\\ history\\.$",
+    "base": "The claim ID parameter \"claim_id\" **MUST NOT and CAN NOT EXIST** under the user's claims history."
+  },
+  {
+    "name": "not logged_in_user",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ is\\ not\\ logged\\ in\\ previously\\ with\\ the\\ correct\\ credentials\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The user is not logged in previously with the correct credentials to perform this action."
+  },
+  {
+    "name": "not provider_authorized",
+    "pmap": {
+      "username": "username",
+      "provider_id": "provider_id"
+    },
+    "regex": "^The\\ provider\\ with\\ ID\\ \"provider_id\"\\ \\*\\*MUST\\ NOT\\ BE\\*\\*\\ authorized\\ for\\ the\\ user\\ \"username\"\\.$",
+    "base": "The provider with ID \"provider_id\" **MUST NOT BE** authorized for the user \"username\"."
+  },
+  {
+    "name": "logged_in_user",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ is\\ logged\\ in\\ previously\\ with\\ the\\ correct\\ credentials\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The user is logged in previously with the correct credentials to perform this action."
+  },
+  {
+    "name": "provider_authorized",
+    "pmap": {
+      "username": "username",
+      "provider_id": "provider_id"
+    },
+    "regex": "^The\\ provider\\ with\\ ID\\ \"provider_id\"\\ \\*\\*MUST\\ BE\\*\\*\\ authorized\\ for\\ the\\ user\\ \"username\"\\.$",
+    "base": "The provider with ID \"provider_id\" **MUST BE** authorized for the user \"username\"."
+  },
+  {
+    "name": "internal_check_claim_exists",
+    "pmap": {
+      "username": "username",
+      "claim_id": "claim_id"
+    },
+    "regex": "^The\\ claim\\ ID\\ parameter\\ \"claim_id\"\\ \\*\\*MUST\\ EXIST\\*\\*\\ under\\ the\\ user's\\ claims\\ history\\.$",
+    "base": "The claim ID parameter \"claim_id\" **MUST EXIST** under the user's claims history."
+  },
+  {
+    "name": "not appointment_date_valid",
+    "pmap": {
+      "appointment_date": "appointment_date"
+    },
+    "regex": "^The\\ appointment_date\\ \"appointment_date\"\\ must\\ be\\ before\\ past\\ the\\ interaction\\ time\\.$",
+    "base": "The appointment_date \"appointment_date\" must be before past the interaction time."
+  },
+  {
+    "name": "appointment_date_valid",
+    "pmap": {
+      "appointment_date": "appointment_date"
+    },
+    "regex": "^The\\ appointment_date\\ \"appointment_date\"\\ \\*\\*MUST\\ BE\\ AFTER\\*\\*\\ the\\ interaction\\ time\\.$",
+    "base": "The appointment_date \"appointment_date\" **MUST BE AFTER** the interaction time."
+  },
+  {
+    "name": "not claim_within_limits",
+    "pmap": {
+      "amount": "amount"
+    },
+    "regex": "^The\\ amount\\ \"amount\"\\ must\\ be\\ greater\\ than\\ the\\ maximum\\ claimable\\ amount\\ of\\ (?P<maximum_claimable_amount>.+?)\\.$",
+    "base": "The amount \"amount\" must be greater than the maximum claimable amount of 5000."
+  },
+  {
+    "name": "claim_within_limits",
+    "pmap": {
+      "amount": "amount"
+    },
+    "regex": "^The\\ amount\\ \"amount\"\\ must\\ be\\ less\\ than\\ the\\ maximum\\ claimable\\ amount\\ of\\ (?P<maximum_claimable_amount>.+?)\\.$",
+    "base": "The amount \"amount\" must be less than the maximum claimable amount of 5000."
+  },
+  {
+    "name": "amount_positive_restr",
+    "pmap": {
+      "amount": "coverage_amount"
+    },
+    "regex": "^The\\ amount\\ parameter\\ \"coverage_amount\"\\ provided\\ must\\ be\\ greater\\ than\\ zero\\.$",
+    "base": "The amount parameter \"coverage_amount\" provided must be greater than zero."
+  },
+  {
+    "name": "not amount_positive_restr",
+    "pmap": {
+      "amount": "coverage_amount"
+    },
+    "regex": "^The\\ amount\\ parameter\\ \"coverage_amount\"\\ provided\\ is\\ not\\ greater\\ than\\ zero\\.$",
+    "base": "The amount parameter \"coverage_amount\" provided is not greater than zero."
+  },
+  {
+    "name": "amount_positive_restr",
+    "pmap": {
+      "amount": "annual_income"
+    },
+    "regex": "^The\\ amount\\ parameter\\ \"annual_income\"\\ provided\\ must\\ be\\ greater\\ than\\ zero\\.$",
+    "base": "The amount parameter \"annual_income\" provided must be greater than zero."
+  },
+  {
+    "name": "not amount_positive_restr",
+    "pmap": {
+      "amount": "annual_income"
+    },
+    "regex": "^The\\ amount\\ parameter\\ \"annual_income\"\\ provided\\ is\\ not\\ greater\\ than\\ zero\\.$",
+    "base": "The amount parameter \"annual_income\" provided is not greater than zero."
+  },
+  {
+    "name": "amount_positive_restr",
+    "pmap": {
+      "amount": "amount"
+    },
+    "regex": "^The\\ amount\\ parameter\\ \"amount\"\\ provided\\ must\\ be\\ greater\\ than\\ zero\\.$",
+    "base": "The amount parameter \"amount\" provided must be greater than zero."
+  },
+  {
+    "name": "not amount_positive_restr",
+    "pmap": {
+      "amount": "amount"
+    },
+    "regex": "^The\\ amount\\ parameter\\ \"amount\"\\ provided\\ is\\ not\\ greater\\ than\\ zero\\.$",
+    "base": "The amount parameter \"amount\" provided is not greater than zero."
+  }
+]

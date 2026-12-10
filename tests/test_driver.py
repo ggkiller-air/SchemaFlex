@@ -30,6 +30,25 @@ class Driver(unittest.TestCase):
                         set(tasks), set(t for i in range(7) for t in tasks[i::7])
                     )
 
+    def test_main_protocol(self):
+        rows = run.read("configs/experiments/ours.json")
+        self.assertEqual({row["benchmark"] for row in rows}, {"tau2", "sopbench", "toolsandbox"})
+        for row in rows:
+            self.assertEqual(row["suite"], "full")
+            self.assertEqual(row["methods"], ["schemaflex"])
+            with patch.dict(run.os.environ, {}, clear=True), patch.object(sys, "argv", ["run", "--benchmark", row["benchmark"]]):
+                args = run.args()
+                self.assertEqual(args.user_model, "deepseek-v4-flash")
+                self.assertEqual(args.user_timeout, 120)
+                self.assertEqual(args.schema, "compiled")
+                if args.benchmark == "tau2":
+                    self.assertEqual(args.scheduler, "base")
+                    for domain in ("airline", "retail", "telecom"):
+                        run.prepare(args, domain)
+                        folder = Path(run.os.environ["SCHEMAFLEX_SPEC_DIR"])
+                        self.assertTrue((folder / "task_spec.json").is_file())
+                        self.assertEqual(folder.name, domain + "_compiled")
+
     def test_partial(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

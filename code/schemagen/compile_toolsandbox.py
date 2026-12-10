@@ -306,6 +306,7 @@ def compile_tasks(workflow_ir: dict, subtask_spec: dict, tasks: dict) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--out", help="compiled schema directory")
     ap.add_argument("--input", required=True, help="workspace folder containing ir/")
     ap.add_argument(
         "--data", default="toolsandbox_data", help="domain folder with tasks.json"
@@ -331,11 +332,31 @@ def main() -> None:
     apply_text_repairs(subtask_spec, text_ops)
     task_spec = compile_tasks(workflow_ir, subtask_spec, tasks)
 
-    out_dir = os.path.join(ws, "compile_ts")
+    subtask_spec["VISIBLE_ACTION"] = {
+                "goal_template": "Perform the next justified action for the user request.",
+                "base_actions": [],
+                "executor_sys_rules": ["Use evidence from prior calls. Do not guess missing required values.",
+                                       "Return an empty object if clarification is required."],
+                "patch_ops_policy": {"allowed": [
+                    {"op": "set", "path": "task_state.evidence"},
+                    {"op": "set", "path": "task_state.complete"}]},
+                "parse_rules": ["Accumulate relevant output in evidence. Set complete to true only once solved."],
+                "sys_output_format": '{"patch_ops":[{"op":"set","path":"task_state.evidence","value":"..."}]}',
+                "done_when_all": ["task_state.complete == true"],
+            }
+    task_spec["visible_tools"] = {"task_state_schema": {"fields": {
+                        "request": "user goal", "evidence": "prior tool results or null", "complete": "bool"}},
+                    "init_rules": ["Copy the request, set evidence to null and complete to false."],
+                    "base_subtask_sequence": [{"name": "visible_action", "subtask_type": "VISIBLE_ACTION",
+                                               "when": "always"}, {"name":"answer","subtask_type":"RESPOND"}],
+                    "respond_rules": ["Use only observed evidence. Ask for missing information when necessary."]}
+
+    out_dir = _abs(args.out) if args.out else os.path.join(ws, "compile_ts")
     os.makedirs(out_dir, exist_ok=True)
     # Effective (post-repair) IR — the next analyzer round must see what actually ran.
-    json.dump(workflow_ir, open(os.path.join(out_dir, "ir_effective_workflow.json"), "w"), indent=2, ensure_ascii=False)
-    json.dump(tools_ir, open(os.path.join(out_dir, "ir_effective_tools.json"), "w"), indent=2, ensure_ascii=False)
+    if not args.out:
+        json.dump(workflow_ir, open(os.path.join(out_dir, "ir_effective_workflow.json"), "w"), indent=2, ensure_ascii=False)
+        json.dump(tools_ir, open(os.path.join(out_dir, "ir_effective_tools.json"), "w"), indent=2, ensure_ascii=False)
     json.dump(task_spec, open(os.path.join(out_dir, "task_spec.json"), "w"), indent=2, ensure_ascii=False)
     json.dump(subtask_spec, open(os.path.join(out_dir, "subtask_spec.json"), "w"), indent=2, ensure_ascii=False)
     print(

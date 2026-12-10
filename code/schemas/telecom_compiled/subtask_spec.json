@@ -306,8 +306,7 @@
     "parse_rules": [
       "From get_details_by_id output set task_state.line_suspended (from Line.status: Suspended->true, Active|Pending Activation|Closed->false).",
       "From get_details_by_id output set task_state.contract_ended (from Line.contract_end_date compared to current date 2025-02-25: past date->true, null or today/future->false).",
-      "From get_details_by_id output set task_state.line_roaming_enabled (from Line.roaming_enabled: true->true, false->false).",
-      "If get_details_by_id output has Line.status == \"Suspended\" AND Line.contract_end_date is a past date before 2025-02-25, set task_state.contract_ended=true and do not treat the suspension as bill-payment-resumable; contract-ended suspension requires transfer_to_human_agents."
+      "From get_details_by_id output set task_state.line_roaming_enabled (from Line.roaming_enabled: true->true, false->false)."
     ],
     "patch_ops_policy": {
       "allowed": [
@@ -378,8 +377,7 @@
       }
     ],
     "executor_sys_rules": [
-      "Call send_payment_request with args {\"customer_id\": \"<task_state.customer_id>\", \"bill_id\": \"<task_state.overdue_bill_id>\"} once.",
-      "Never call send_payment_request when task_state.contract_ended == true; do not request or make payment for a contract-ended suspension, transfer_to_human_agents instead."
+      "Call send_payment_request with args {\"customer_id\": \"<task_state.customer_id>\", \"bill_id\": \"<task_state.overdue_bill_id>\"} once."
     ],
     "parse_rules": [
       "From send_payment_request output set task_state.payment_requested (return message 'Payment request sent to the customer for bill <bill_id>'->true, tool error/no message->false)."
@@ -448,8 +446,7 @@
     ],
     "executor_sys_rules": [
       "Step 1: call resume_line with args {\"customer_id\": \"<task_state.customer_id>\", \"line_id\": \"<task_state.line_id>\"}.",
-      "Toggle/set tools flip state; call each at most once, in order.",
-      "Never call resume_line when task_state.contract_ended == true; contract-ended suspension is not self-service resumable and must be transferred to human agents."
+      "Toggle/set tools flip state; call each at most once, in order."
     ],
     "parse_rules": [
       "From resume_line output set task_state.line_suspended (successful resume sets Line.status to Active: Suspended before resume->false, Active after resume->false)."
@@ -853,8 +850,7 @@
     ],
     "parse_rules": [
       "From refuel_data output set task_state.data_usage_exceeded (after successful refuel: if data_used_gb <= data_limit_gb + new_data_refueling_gb->false, otherwise true).",
-      "From run_speed_test output set task_state.speed_test (from parenthesized or failed description: Excellent->excellent, Good->good, Fair->fair, Poor->poor, Very Poor->very poor, No Connection->no connection).",
-      "For MMS tasks too, if get_data_usage shows data_used_gb > data_limit_gb + data_refueling_gb (for example 15.1 > 15.0 + 0.0), data_usage_exceeded is true and the next fix must call refuel_data before concluding MMS is unresolved."
+      "From run_speed_test output set task_state.speed_test (from parenthesized or failed description: Excellent->excellent, Good->good, Fair->fair, Poor->poor, Very Poor->very poor, No Connection->no connection)."
     ],
     "patch_ops_policy": {
       "allowed": [
@@ -1577,8 +1573,7 @@
       }
     ],
     "executor_sys_rules": [
-      "Call can_send_mms (no arguments) once.",
-      "If can_send_mms returns the exact text \"Your messaging app cannot send MMS messages.\", set can_send_mms=false and continue to the next unresolved prerequisite; do not stop or mark resolved on a negative retest."
+      "Call can_send_mms (no arguments) once."
     ],
     "parse_rules": [
       "From can_send_mms output set task_state.can_send_mms (from output: 'Your messaging app can send MMS messages.'->true, 'Your messaging app cannot send MMS messages.'->false)."

@@ -16,7 +16,7 @@ from openai.types.chat.chat_completion_message_tool_call import (
     Function,
 )
 
-from tool_sandbox.common.execution_context import RoleType
+from tool_sandbox.common.execution_context import DatabaseNamespace, RoleType
 from tool_sandbox.common.evaluation import Evaluation
 from tool_sandbox.common.message_conversion import (
     Message,
@@ -41,7 +41,7 @@ from baselines.toolsandbox.lightwm_agent import LightWMAgent, LightWMDialogAgent
 CACHED_INPUT_DISCOUNT = 0.1
 
 
-class QwenLocalUser(OpenAIAPIUser):
+class SimulatedUser(OpenAIAPIUser):
     """User simulator on the same local vLLM server, no native tool-calling.
 
     The stock OpenAIAPIUser terminates the conversation through an
@@ -108,7 +108,7 @@ class QwenLocalUser(OpenAIAPIUser):
             model=self.model_name,
             messages=openai_messages,
             temperature=0.0,
-            max_tokens=256,
+            timeout=self.timeout,
             extra_body=extra_body,
         )
         usage = getattr(response, "usage", None)
@@ -148,13 +148,14 @@ def run_episode(
         dynamic = name.endswith("_tool_name_scrambled") or not any(
             name.startswith(family) for family in agent.task_spec
         )
-        route = "generic-visible-v1" if dynamic else "paper-family"
+        route = "generic-visible-v1" if dynamic else "generated-family"
         agent.use_generic = dynamic
-    user = QwenLocalUser(
+    user = SimulatedUser(
         model_name=args.user_model,
         base_url=args.user_url,
-        api_key=os.environ.get("USER_API_KEY", os.environ.get("SLM_API_KEY", "EMPTY")),
+        api_key=os.environ["USER_API_KEY"],
     )
+    user.timeout = args.user_timeout
     user.max_user_replies = args.max_user_replies
     roles = {
         RoleType.USER: user,
@@ -168,6 +169,10 @@ def run_episode(
         result = scenario.play_and_evaluate(
             roles=roles, output_directory=output_directory, scenario_name=name
         )
+        if not os.getenv("RAPID_API_KEY"):
+            history = result.ending_context.get_database(DatabaseNamespace.SANDBOX, get_all_history_snapshots=True)
+            if any("RAPID_API_KEY" in error for error in history["tool_call_exception"].drop_nulls()):
+                raise RuntimeError("A selected tool required RAPID_API_KEY. Configure it and retry this scenario.")
         strict = result.evaluation_result
         record.update(
             strict_similarity=strict.similarity,

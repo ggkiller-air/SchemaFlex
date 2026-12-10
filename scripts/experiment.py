@@ -4,7 +4,7 @@ import argparse, json, shlex, subprocess, os
 from pathlib import Path
 
 p = argparse.ArgumentParser(description=__doc__)
-p.add_argument("--experiment", required=True, choices=["rq1", "rq2", "rq3", "rq4"])
+p.add_argument("--experiment", required=True, choices=["ours", "rq1", "rq2", "rq3", "rq4"])
 p.add_argument("--benchmark")
 p.add_argument("--out", type=Path)
 p.add_argument("--plan", action="store_true")
@@ -20,6 +20,7 @@ if set(extra) & {
     p.error("Use a single run to override the method or controller.")
 rows = json.loads(Path("configs/experiments", a.experiment + ".json").read_text())
 count = 0
+failed = []
 for i, row in enumerate(rows):
     if a.benchmark and row["benchmark"] != a.benchmark:
         continue
@@ -34,8 +35,15 @@ for i, row in enumerate(rows):
         cmd += extra
         print(shlex.join(cmd), flush=True)
         if not a.plan:
-            env = dict(os.environ, SF_NO_ENV="1", SCHEMAFLEX_HILO="0")
-            subprocess.run(cmd, check=True, env=env)
+            env = dict(os.environ, SF_NO_ENV="1")
+            result = subprocess.run(cmd, env=env)
+            if result.returncode:
+                if "--keep-going" not in extra:
+                    raise SystemExit(result.returncode)
+                failed.append(f"{row['benchmark']}/{method}")
         count += 1
 if not count:
     p.error("No matching benchmark")
+
+if failed:
+    raise SystemExit("Incomplete runs: " + ", ".join(failed))

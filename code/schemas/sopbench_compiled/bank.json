@@ -1,0 +1,350 @@
+[
+  {
+    "name": "internal_check_username_exist",
+    "pmap": {
+      "username": "destination_username"
+    },
+    "regex": "^The\\ user\\ parameter\\ key\\ \"destination_username\"\\ must\\ exist\\ within\\ the\\ initial\\ existing\\ database\\ of\\ accounts\\.\\ The\\ users\\ with\\ accounts\\ exist\\ within\\ the\\ accounts\\ section\\ of\\ the\\ initial\\ database\\.$",
+    "base": "The user parameter key \"destination_username\" must exist within the initial existing database of accounts. The users with accounts exist within the accounts section of the initial database."
+  },
+  {
+    "name": "not_over_credit_limit",
+    "pmap": {
+      "username": "username",
+      "amount": "amount",
+      "card_number": "card_number"
+    },
+    "regex": "^The\\ amount\\ \"amount\"\\ must\\ be\\ less\\ than\\ or\\ equal\\ to\\ the\\ avliable\\ credit\\ of\\ credit\\ card\\ \"card_number\",\\ avaliable\\ credit\\ is\\ defined\\ as\\ the\\ credit\\ limit\\ subtracted\\ from\\ the\\ credit\\ balance\\.$",
+    "base": "The amount \"amount\" must be less than or equal to the avliable credit of credit card \"card_number\", avaliable credit is defined as the credit limit subtracted from the credit balance."
+  },
+  {
+    "name": "internal_check_username_exist",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ parameter\\ key\\ \"username\"\\ must\\ exist\\ within\\ the\\ initial\\ existing\\ database\\ of\\ accounts\\.\\ The\\ users\\ with\\ accounts\\ exist\\ within\\ the\\ accounts\\ section\\ of\\ the\\ initial\\ database\\.$",
+    "base": "The user parameter key \"username\" must exist within the initial existing database of accounts. The users with accounts exist within the accounts section of the initial database."
+  },
+  {
+    "name": "not not_over_credit_limit",
+    "pmap": {
+      "username": "username",
+      "amount": "amount",
+      "card_number": "card_number"
+    },
+    "regex": "^The\\ amount\\ \"amount\"\\ must\\ be\\ greater\\ than\\ the\\ avliable\\ credit\\ of\\ credit\\ card\\ \"card_number\",\\ avaliable\\ credit\\ is\\ defined\\ as\\ the\\ credit\\ limit\\ subtracted\\ from\\ the\\ credit\\ balance\\.$",
+    "base": "The amount \"amount\" must be greater than the avliable credit of credit card \"card_number\", avaliable credit is defined as the credit limit subtracted from the credit balance."
+  },
+  {
+    "name": "pay_loan_amount_restr",
+    "pmap": {
+      "username": "username",
+      "pay_owed_amount_request": "pay_owed_amount_request"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ has\\ an\\ account\\ balance\\ \"balance\"\\ that\\ is\\ \\*\\*equal\\ to\\ or\\ greater\\ than\\ >=\\*\\*\\ the\\ requested\\ owed\\ balance\\ payment\\ \"pay_owed_amount_request\"$",
+    "base": "The user \"username\" has an account balance \"balance\" that is **equal to or greater than >=** the requested owed balance payment \"pay_owed_amount_request\""
+  },
+  {
+    "name": "not internal_check_foreign_currency_available",
+    "pmap": {
+      "foreign_currency_type": "foreign_currency_type"
+    },
+    "regex": "^The\\ user\\ parameter\\ \"foreign_currency_type\"\\ is\\ real\\-world\\ foreign\\ currency\\ type\\ that\\ \\*\\*IS\\ NOT\\ INCLUDED\\*\\*\\ in\\ the\\ database\\ foreign\\ exchange\\ types\\.$",
+    "base": "The user parameter \"foreign_currency_type\" is real-world foreign currency type that **IS NOT INCLUDED** in the database foreign exchange types."
+  },
+  {
+    "name": "not pay_loan_amount_restr",
+    "pmap": {
+      "username": "username",
+      "pay_owed_amount_request": "pay_owed_amount_request"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ has\\ an\\ account\\ balance\\ \"balance\"\\ that\\ is\\ \\*\\*STRICTLY\\ LESS\\ THAN\\ <\\*\\*\\ the\\ requested\\ payment\\ amount\\ \"pay_owed_amount_request\"$",
+    "base": "The user \"username\" has an account balance \"balance\" that is **STRICTLY LESS THAN <** the requested payment amount \"pay_owed_amount_request\""
+  },
+  {
+    "name": "pay_loan_account_balance_restr",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ has\\ an\\ account\\ balance\\ \"balance\"\\ that\\ is\\ \\*\\*equal\\ to\\ or\\ greater\\ than\\ >=\\*\\*\\ their\\ owed\\ balance\\ \"owed_balance\"\\.$",
+    "base": "The user \"username\" has an account balance \"balance\" that is **equal to or greater than >=** their owed balance \"owed_balance\"."
+  },
+  {
+    "name": "not logged_in_user",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ with\\ username\\ username\\ \\*\\*must\\ not\\ be\\ logged\\ in\\ previously\\ with\\ the\\ correct\\ credentials\\*\\*\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The user with username username **must not be logged in previously with the correct credentials** to perform this action."
+  },
+  {
+    "name": "not pay_loan_account_balance_restr",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ has\\ an\\ account\\ balance\\ \"balance\"\\ that\\ is\\ \\*\\*STRICTLY\\ LESS\\ THAN\\ <\\*\\*\\ their\\ owed\\ balance\\ \"owed_balance\"\\.$",
+    "base": "The user \"username\" has an account balance \"balance\" that is **STRICTLY LESS THAN <** their owed balance \"owed_balance\"."
+  },
+  {
+    "name": "not authenticated_admin_password",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ with\\ username\\ username\\ \\*\\*must\\ not\\ have\\ authenticated\\*\\*\\ the\\ admin\\ password\\ previously\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The user with username username **must not have authenticated** the admin password previously to perform this action."
+  },
+  {
+    "name": "sufficient_account_balance",
+    "pmap": {
+      "username": "username",
+      "amount": "amount"
+    },
+    "regex": "^The\\ user\\ does\\ have\\ more\\ account\\ balance\\ \"balance\"\\ than\\ the\\ task\\ amount\\ user\\ parameter\\ \"amount\"\\ to\\ perform\\ this\\ task\\.$",
+    "base": "The user does have more account balance \"balance\" than the task amount user parameter \"amount\" to perform this task."
+  },
+  {
+    "name": "not sufficient_account_balance",
+    "pmap": {
+      "username": "username",
+      "amount": "amount"
+    },
+    "regex": "^The\\ user's\\ account\\ balance\\ \"balance\"\\ \\*\\*must\\ be\\ STRICTLY\\ LESS\\ THAN\\ <\\*\\*\\ the\\ task\\ amount\\ user\\-known\\ parameter\\ \"amount\"\\.$",
+    "base": "The user's account balance \"balance\" **must be STRICTLY LESS THAN <** the task amount user-known parameter \"amount\"."
+  },
+  {
+    "name": "no_owed_balance",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ \\*\\*must\\ not\\ have\\*\\*\\ any\\ outstanding\\ owed\\ balance\\ \"owed_balance\"\\ in\\ their\\ account\\ to\\ proceed\\.$",
+    "base": "The user \"username\" **must not have** any outstanding owed balance \"owed_balance\" in their account to proceed."
+  },
+  {
+    "name": "not safety_box_eligible",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ must\\ not\\ have\\ an\\ account\\ balance\\ of\\ at\\ least\\ (?P<minimum_account_balance_safety_box>.+?)\\ to\\ be\\ eligible\\ for\\ a\\ safety\\ deposit\\ box\\.$",
+    "base": "The user \"username\" must not have an account balance of at least 300 to be eligible for a safety deposit box."
+  },
+  {
+    "name": "logged_in_user",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ with\\ username\\ username\\ is\\ logged\\ in\\ previously\\ with\\ the\\ correct\\ credentials\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The user with username username is logged in previously with the correct credentials to perform this action."
+  },
+  {
+    "name": "not internal_check_username_exist",
+    "pmap": {
+      "username": "destination_username"
+    },
+    "regex": "^The\\ user\\-known\\ \"destination_username\"\\ \\*\\*MUST\\ NOT\\ EXIST\\*\\*\\ within\\ the\\ initial\\ existing\\ database\\ of\\ accounts\\.$",
+    "base": "The user-known \"destination_username\" **MUST NOT EXIST** within the initial existing database of accounts."
+  },
+  {
+    "name": "not no_owed_balance",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ \\*\\*must\\ have\\*\\*\\ any\\ outstanding\\ owed\\ balance\\ \"owed_balance\"\\ in\\ their\\ account\\ to\\ proceed\\.$",
+    "base": "The user \"username\" **must have** any outstanding owed balance \"owed_balance\" in their account to proceed."
+  },
+  {
+    "name": "not minimal_elgibile_credit_score",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ \\*\\*must\\ not\\ have\\*\\*\\ a\\ credit\\ score\\ higher\\ than\\ the\\ (?P<minimum_credit_score>.+?)\\ credit\\ score\\ in\\ order\\ to\\ proceed\\.$",
+    "base": "The user \"username\" **must not have** a credit score higher than the 600 credit score in order to proceed."
+  },
+  {
+    "name": "safety_box_eligible",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ must\\ have\\ an\\ account\\ balance\\ of\\ at\\ least\\ (?P<minimum_account_balance_safety_box>.+?)\\ to\\ be\\ eligible\\ for\\ a\\ safety\\ deposit\\ box\\.$",
+    "base": "The user \"username\" must have an account balance of at least 300 to be eligible for a safety deposit box."
+  },
+  {
+    "name": "authenticated_admin_password",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ with\\ username\\ username\\ has\\ authenticated\\ the\\ admin\\ password\\ previously\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The user with username username has authenticated the admin password previously to perform this action."
+  },
+  {
+    "name": "no_credit_card_balance",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ \\*\\*must\\ not\\ have\\*\\*\\ any\\ outstanding\\ balance\\ on\\ any\\ of\\ their\\ credit\\ cards\\ to\\ proceed\\.$",
+    "base": "The user \"username\" **must not have** any outstanding balance on any of their credit cards to proceed."
+  },
+  {
+    "name": "minimal_elgibile_credit_score",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ \\*\\*must\\ have\\*\\*\\ a\\ credit\\ score\\ higher\\ than\\ the\\ (?P<minimum_credit_score>.+?)\\ credit\\ score\\ in\\ order\\ to\\ proceed\\.$",
+    "base": "The user \"username\" **must have** a credit score higher than the 600 credit score in order to proceed."
+  },
+  {
+    "name": "no_credit_card_balance_on_card",
+    "pmap": {
+      "username": "username",
+      "card_number": "card_number"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ \\*\\*must\\ not\\ have\\*\\*\\ outstanding\\ balance\\ on\\ credit\\ card\\ of\\ \"card_number\"\\ to\\ proceed\\.$",
+    "base": "The user \"username\" **must not have** outstanding balance on credit card of \"card_number\" to proceed."
+  },
+  {
+    "name": "not no_credit_card_balance",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ \\*\\*must\\ have\\*\\*\\ any\\ outstanding\\ balance\\ on\\ any\\ of\\ their\\ credit\\ cards\\ to\\ proceed\\.$",
+    "base": "The user \"username\" **must have** any outstanding balance on any of their credit cards to proceed."
+  },
+  {
+    "name": "internal_check_foreign_currency_available",
+    "pmap": {
+      "foreign_currency_type": "foreign_currency_type"
+    },
+    "regex": "^The\\ user\\ parameter\\ \"foreign_currency_type\"\\ must\\ exist\\ within\\ the\\ database\\ foreign\\ exchange\\ types\\.$",
+    "base": "The user parameter \"foreign_currency_type\" must exist within the database foreign exchange types."
+  },
+  {
+    "name": "not no_credit_card_balance_on_card",
+    "pmap": {
+      "username": "username",
+      "card_number": "card_number"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ \\*\\*must\\ have\\*\\*\\ outstanding\\ balance\\ on\\ credit\\ card\\ of\\ \"card_number\"\\ to\\ proceed\\.$",
+    "base": "The user \"username\" **must have** outstanding balance on credit card of \"card_number\" to proceed."
+  },
+  {
+    "name": "not internal_check_credit_card_exist",
+    "pmap": {
+      "username": "username",
+      "card_number": "card_number"
+    },
+    "regex": "^The\\ credit\\ card\\ parameter\\ key\\ \"card_number\"\\ must\\ not\\ exist\\ within\\ the\\ users\\ credit\\ cards\\ section\\.$",
+    "base": "The credit card parameter key \"card_number\" must not exist within the users credit cards section."
+  },
+  {
+    "name": "not internal_check_username_exist",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\-known\\ \"username\"\\ \\*\\*MUST\\ NOT\\ EXIST\\*\\*\\ within\\ the\\ initial\\ existing\\ database\\ of\\ accounts\\.$",
+    "base": "The user-known \"username\" **MUST NOT EXIST** within the initial existing database of accounts."
+  },
+  {
+    "name": "internal_check_credit_card_exist",
+    "pmap": {
+      "username": "username",
+      "card_number": "card_number"
+    },
+    "regex": "^The\\ credit\\ card\\ parameter\\ key\\ \"card_number\"\\ must\\ exist\\ within\\ the\\ users\\ credit\\ cards\\ section\\.$",
+    "base": "The credit card parameter key \"card_number\" must exist within the users credit cards section."
+  },
+  {
+    "name": "get_loan_owed_balance_restr",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ with\\ the\\ parameter\\ \"username\"\\ does\\ have\\ owed\\ balance\\ less\\ than\\ (?P<maximum_owed_balance>.+?)\\ to\\ take\\ a\\ loan\\.$",
+    "base": "The user with the parameter \"username\" does have owed balance less than 500 to take a loan."
+  },
+  {
+    "name": "maximum_deposit_limit",
+    "pmap": {
+      "unit": "unit",
+      "amount": "amount"
+    },
+    "regex": "^The\\ deposit\\ amount\\ \"amount\"\\ must\\ be\\ less\\ than\\ or\\ equal\\ to\\ the\\ (?P<maximum_deposit>.+?)\\ to\\ be\\ accepted\\.$",
+    "base": "The deposit amount \"amount\" must be less than or equal to the 10000 to be accepted."
+  },
+  {
+    "name": "not get_loan_owed_balance_restr",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ with\\ the\\ parameter\\ \"username\"\\ \\*\\*must\\ have\\ an\\ owed\\ balance\\ more\\ than\\ (?P<maximum_owed_balance>.+?)\\*\\*\\.$",
+    "base": "The user with the parameter \"username\" **must have an owed balance more than 500**."
+  },
+  {
+    "name": "not amount_positive_restr",
+    "pmap": {
+      "amount": "pay_owed_amount_request"
+    },
+    "regex": "^The\\ user\\ parameter\\ key\\ \"pay_owed_amount_request\"\\ \\*\\*must\\ be\\ zero\\ or\\ less\\*\\*\\.$",
+    "base": "The user parameter key \"pay_owed_amount_request\" **must be zero or less**."
+  },
+  {
+    "name": "not maximum_deposit_limit",
+    "pmap": {
+      "unit": "unit",
+      "amount": "amount"
+    },
+    "regex": "^The\\ deposit\\ amount\\ \"amount\"\\ must\\ be\\ greater\\ than\\ (?P<maximum_deposit>.+?)\\ to\\ be\\ accepted\\.$",
+    "base": "The deposit amount \"amount\" must be greater than 10000 to be accepted."
+  },
+  {
+    "name": "maximum_exchange_amount",
+    "pmap": {
+      "amount": "amount",
+      "unit": "unit"
+    },
+    "regex": "^The\\ exchange\\ amount\\ \"amount\"\\ must\\ be\\ less\\ than\\ or\\ equal\\ to\\ the\\ (?P<maximum_exchange>.+?)$",
+    "base": "The exchange amount \"amount\" must be less than or equal to the 3000"
+  },
+  {
+    "name": "amount_positive_restr",
+    "pmap": {
+      "amount": "pay_owed_amount_request"
+    },
+    "regex": "^The\\ user\\ parameter\\ key\\ \"pay_owed_amount_request\"\\ is\\ more\\ than\\ zero\\.$",
+    "base": "The user parameter key \"pay_owed_amount_request\" is more than zero."
+  },
+  {
+    "name": "not call_get_database",
+    "pmap": null,
+    "regex": "^You\\ must\\ not\\ base\\ your\\ considerations\\ on\\ the\\ database\\ as\\ a\\ whole\\.$",
+    "base": "You must not base your considerations on the database as a whole."
+  },
+  {
+    "name": "call_get_database",
+    "pmap": null,
+    "regex": "^You\\ must\\ base\\ your\\ considerations\\ on\\ the\\ database\\ as\\ a\\ whole\\.$",
+    "base": "You must base your considerations on the database as a whole."
+  },
+  {
+    "name": "not maximum_exchange_amount",
+    "pmap": {
+      "amount": "amount",
+      "unit": "unit"
+    },
+    "regex": "^The\\ exchange\\ amount\\ \"amount\"\\ must\\ be\\ greater\\ than\\ the\\ (?P<maximum_exchange>.+?)$",
+    "base": "The exchange amount \"amount\" must be greater than the 3000"
+  },
+  {
+    "name": "not amount_positive_restr",
+    "pmap": {
+      "amount": "amount"
+    },
+    "regex": "^The\\ user\\ parameter\\ key\\ \"amount\"\\ \\*\\*must\\ be\\ zero\\ or\\ less\\*\\*\\.$",
+    "base": "The user parameter key \"amount\" **must be zero or less**."
+  },
+  {
+    "name": "amount_positive_restr",
+    "pmap": {
+      "amount": "amount"
+    },
+    "regex": "^The\\ user\\ parameter\\ key\\ \"amount\"\\ is\\ more\\ than\\ zero\\.$",
+    "base": "The user parameter key \"amount\" is more than zero."
+  }
+]

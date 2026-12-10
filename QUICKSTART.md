@@ -24,7 +24,7 @@ bash scripts/smoke_test.sh --all
 
 ## 2. 配置推理
 
-使用已有服务时，编辑 .env 的 `SLM_MODEL_NAME`、`SLM_BASE_URL` 和 `SLM_API_KEY`。模型名必须与服务返回的 ID 一致。用户模拟器默认复用客服端点，仅适合接入检查。正式比较请固定 `USER_MODEL`、`USER_BASE_URL`、`USER_API_KEY` 和 `USER_REVISION`。服务接入时把实际精度、模型版本与工具协议填入 `MODEL_PRECISION`、`MODEL_REVISION` 和 `TOOL_INTERFACE`。配置文件由 Bash 加载，变量值包含特殊字符时用单引号。
+使用已有服务时，编辑 .env 的 `SLM_MODEL_NAME`、`SLM_BASE_URL` 和 `SLM_API_KEY`。模型名必须与服务返回的 ID 一致。客户模拟器默认使用官方 DeepSeek 的 `deepseek-v4-flash`，温度 0，超时 120 秒。在 .env 设置独立的 `USER_API_KEY`。服务接入时把实际精度、模型版本与工具协议填入 `MODEL_PRECISION`、`MODEL_REVISION` 和 `TOOL_INTERFACE`。配置文件由 Bash 加载，变量值包含特殊字符时用单引号。
 
 本机 NVIDIA 部署用单独环境。下面用一个终端启动服务，另一个终端启动实验。需要 Linux x86-64、支持 BF16 的 GPU 和与 PyTorch 2.8.0 兼容的驱动。先检查 `nvidia-smi` 和可用显存。
 
@@ -37,7 +37,7 @@ bash scripts/serve.sh --model qwen3-8b --gpus 0 --tools text
 - 多卡用 `--gpus 0,1`，已有 Hugging Face 格式的权重可用 `--path /path/to/checkpoint`。上下文默认 16,384，可用 `--max-model-len` 和 `--memory` 调整。服务只监听回环地址。
 - [模型清单](configs/models/registry.json) 固定了 Qwen3 三个尺寸、Gemma 3 4B IT、Llama 3.1 8B 基础版和 Instruct 版。Gemma 和 Llama 需有对应访问权限并设置 HF_TOKEN。基础版仅供续写验证，客服使用 Instruct 版。切换时同步修改 .env 和启动参数。
 - `--tools text` 使用统一 JSON 工具转换，`--tools native` 在 Qwen3 或 Llama Instruct 上使用 vLLM 原生解析，`--tools none` 只启动普通聊天服务。Gemma 使用 text。对比实验应固定协议并核对实际输出。自建服务在 8000 端口，text 模式的内部 vLLM 还使用 18000 端口。
-- τ² 的部分 Telecom 和 Retail 任务要求上游自然语言裁判 `gpt-4.1-2025-04-14`。需设置 OPENAI_API_KEY，必要时配置 OPENAI_API_BASE。它与模拟用户、客服和可选 verifier 分开。ToolSandbox 全量需设置 RAPID_API_KEY 并开通相应服务。外部 API 可能计费。
+- τ² 的部分 Telecom 和 Retail 任务要求上游自然语言裁判 `gpt-4.1-2025-04-14`。需设置 OPENAI_API_KEY，必要时配置 OPENAI_API_BASE。评分在对话结束后执行；裁判暂不可用时，配置好服务后可用 --retry-errors 对保存的对话重新评分。ToolSandbox 全量需设置 RAPID_API_KEY 并开通相应服务。外部 API 可能计费。
 
 服务就绪后，在运行脚本的机器检查健康状态和模型 ID。若使用远端服务或修改了端口，替换下面的地址并按服务要求设置认证。
 
@@ -81,10 +81,11 @@ bash scripts/aggregate.sh runs/sop-shared
 ## 5. 实验矩阵
 
 ```bash
+bash scripts/run.sh --experiment ours --plan
 bash scripts/run.sh --experiment rq1 --plan
 bash scripts/run.sh --experiment rq2 --list
 bash scripts/run.sh --experiment rq3 --plan
 bash scripts/run.sh --experiment rq4 --model llama-3.1-8b-instruct --plan
 ```
 
-去掉 `--plan` 或 `--list` 后会实际运行。RQ4 每次使用一个已启动的模型，换模型后再执行，固定模拟用户。RQ1 基础矩阵只包含已接入三套环境的共同方法。RQ3 的 ALFWorld 两组需 LightWM 私有库权限。实验矩阵不包括所有待定论文配置，详见[协议](docs/protocols.md)。
+去掉 `--plan` 或 `--list` 后会实际运行。RQ4 每次使用一个已启动的模型，换模型后再执行，固定模拟用户。RQ1 基础矩阵只包含已接入三套环境的共同方法。RQ3 通过 --schema-root 选择生成版本。实验矩阵不包括所有待定论文配置，详见[协议](docs/protocols.md)。

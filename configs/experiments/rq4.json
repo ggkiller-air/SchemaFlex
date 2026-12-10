@@ -1,3 +1,5 @@
 [
-  {"benchmark":"tau2","domain":"telecom","methods":["react","schemaflex"]}
+  {"benchmark": "tau2", "suite": "full", "methods": ["react", "schemaflex"]},
+  {"benchmark": "sopbench", "suite": "full", "methods": ["react", "schemaflex"]},
+  {"benchmark": "toolsandbox", "suite": "full", "methods": ["react", "schemaflex"]}
 ]

@@ -51,8 +51,8 @@ def check(domain, ids):
     if os.environ["SF_SUITE"] == "full" and len(ids) == 1032:
         assert set(ids) == set(pool)
     specs, _ = load_specs()
-    missing = sum(not any(k.startswith(x) for x in specs) for k in ids)
-    print("Tasks without a hand-authored family:", missing)
+    missing = sum(k.endswith("_tool_name_scrambled") or not any(k.startswith(x) for x in specs) for k in ids)
+    print("Tasks using the generated visible-tools family:", missing)
     print(
         "Tasks offering RapidAPI tools:",
         sum(
@@ -77,6 +77,7 @@ def run(a, domain, key, out, remote):
         base_url=a.base_url,
         user_model=a.user_model,
         user_url=a.user_url,
+        user_timeout=a.user_timeout,
         agent=method,
         max_user_replies=5 if dialog else 3,
         rescore=a.suite == "paper",

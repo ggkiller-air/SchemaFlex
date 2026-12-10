@@ -1,0 +1,1024 @@
+{
+  "identity_field": "identity",
+  "identity_label": "email, or first and last name plus ZIP code",
+  "identity_prompt": "Please provide the email address on your account. If you cannot remember it, provide your first and last name and ZIP code instead. We must locate your user ID this way even if you already know it.",
+  "fields": {
+    "identity": {
+      "type": "string",
+      "meaning": "Identity lookup input supplied before the workflow: email or name and ZIP code."
+    },
+    "intent": {
+      "type": "string",
+      "meaning": "Requested task: profile, order, product, cancel, modify_address, modify_order, return, exchange, unsupported, or other_user."
+    },
+    "lookup_method": {
+      "type": "string",
+      "meaning": "Identity lookup method: email or name_zip."
+    },
+    "first_name": {
+      "type": "string",
+      "meaning": "Customer's first name for name-and-ZIP identity lookup."
+    },
+    "last_name": {
+      "type": "string",
+      "meaning": "Customer's last name for name-and-ZIP identity lookup."
+    },
+    "zip": {
+      "type": "string",
+      "meaning": "ZIP code for identity lookup or a complete address."
+    },
+    "email": {
+      "type": "string",
+      "meaning": "Customer email used for identity lookup."
+    },
+    "user_id": {
+      "type": "string",
+      "meaning": "User ID returned by identity lookup."
+    },
+    "auth_result": {
+      "type": "string",
+      "meaning": "Identity lookup result, including found ID or failure."
+    },
+    "user_observation": {
+      "type": "string",
+      "meaning": "Fresh user details or tool error."
+    },
+    "order_id": {
+      "type": "string",
+      "meaning": "Customer's order ID, including leading #."
+    },
+    "order_observation": {
+      "type": "string",
+      "meaning": "Fresh order details or tool error."
+    },
+    "product_id": {
+      "type": "string",
+      "meaning": "Product type ID, not variant item ID."
+    },
+    "product_observation": {
+      "type": "string",
+      "meaning": "Fresh product details or tool error."
+    },
+    "item_id": {
+      "type": "string",
+      "meaning": "Variant item ID."
+    },
+    "item_observation": {
+      "type": "string",
+      "meaning": "Fresh variant details or tool error."
+    },
+    "address1": {
+      "type": "string",
+      "meaning": "Primary street address."
+    },
+    "address2": {
+      "type": "string",
+      "meaning": "Secondary address line; collect explicitly, including empty if none."
+    },
+    "city": {
+      "type": "string",
+      "meaning": "City."
+    },
+    "state": {
+      "type": "string",
+      "meaning": "State or province."
+    },
+    "country": {
+      "type": "string",
+      "meaning": "Country."
+    },
+    "reason": {
+      "type": "string",
+      "meaning": "Cancellation reason, only no longer needed or ordered by mistake."
+    },
+    "payment_method_id": {
+      "type": "string",
+      "meaning": "Existing payment method ID, sourced from fresh user or order details as policy permits."
+    },
+    "item_ids": {
+      "type": "array",
+      "meaning": "All existing order item IDs to return, exchange, or modify."
+    },
+    "new_item_ids": {
+      "type": "array",
+      "meaning": "Corresponding available variant IDs of the same product type for every changed item."
+    },
+    "confirmation": {
+      "type": "string",
+      "meaning": "Explicit yes or no after the complete concrete change description."
+    },
+    "receipt": {
+      "type": "string",
+      "meaning": "Fresh tool result returned by a successful database write."
+    },
+    "resolved": {
+      "type": "boolean",
+      "meaning": "Whether this request or refusal is terminal; initially false."
+    }
+  },
+  "init_rules": [
+    "Set resolved=false. Initialize every other field unknown unless supplied by the customer.",
+    "Keep user_id, auth_result, user_observation, order_observation, product_observation, item_observation, confirmation, and receipt unknown; never infer them from customer claims.",
+    "Collect identity before starting the workflow. Identity lookup must use email, or first name plus last name plus ZIP if email is unavailable or email lookup does not find the user. Never use a supplied user ID as authentication.",
+    "Authenticate before any account, order, or profile access. Serve only the authenticated user; deny requests concerning another user.",
+    "A started step sticks until its done predicate holds. Each step performs exactly one tool call or asks one customer question. Tool steps observe only the tool result; question steps observe only the customer's reply.",
+    "Every tool argument must come from an opening customer fact or a fresh earlier observation. Use fresh observations for revalidation where an applicable read tool exists.",
+    "For any database write, first obtain fresh applicable order/user details, explain the concrete change and relevant restrictions, then collect explicit yes before calling the write tool.",
+    "On a successful write, store its fresh returned order or user result in receipt, verify the returned data reflects the requested change, and communicate the receipt. Success and refusal are terminal.",
+    "For pending item changes and delivered exchanges, collect every item before the single permitted write; verify same product type, different option, availability, and payment method. A gift card must have enough balance for any amount due. Remind the customer to confirm the list is complete.",
+    "For returns, use only the original payment method or an existing gift card. For payment changes, the new method must differ from the current method; a gift card must cover the total. Cancellation is only for pending orders and only the two allowed reasons.",
+    "Use product ID only with get_product_details and variant item ID only with get_item_details. Do not invent product, order, payment, address, availability, or policy facts.",
+    "For information-only requests, read authenticated account data or explicitly supplied product/order IDs as appropriate. If a requested task is outside the listed scope or cannot be handled with available tools, use the human-transfer policy; transfer only on explicit request or inability to solve."
+  ],
+  "steps": [
+    {
+      "name": "classify",
+      "goal": "Identify the customer's request and collect any missing lookup or request inputs.",
+      "when": [
+        []
+      ],
+      "tool": null,
+      "writes": [
+        "intent",
+        "lookup_method",
+        "first_name",
+        "last_name",
+        "zip",
+        "email",
+        "order_id",
+        "product_id",
+        "item_id",
+        "address1",
+        "address2",
+        "city",
+        "state",
+        "country",
+        "reason",
+        "payment_method_id",
+        "item_ids",
+        "new_item_ids"
+      ],
+      "parse": [
+        "Classify the request using the allowed intent values. Capture only facts the customer stated; do not infer missing values. If identity has email, choose email; otherwise collect first name, last name, and ZIP. Capture either retail lookup method when needed. A request about another person is other_user."
+      ],
+      "done": [
+        [
+          [
+            "intent",
+            "!=",
+            "unknown"
+          ]
+        ]
+      ],
+      "rules": [
+        "Ask one concise question to identify intent and collect the applicable missing inputs. For identity lookup, request email or, if unavailable, first and last name plus ZIP. For order actions collect order ID. For product information collect product ID or item ID. For changes collect the complete proposed details and all relevant item/payment inputs."
+      ]
+    },
+    {
+      "name": "lookup_email",
+      "goal": "Authenticate the customer by email.",
+      "when": [
+        [
+          [
+            "lookup_method",
+            "==",
+            "email"
+          ],
+          [
+            "user_id",
+            "==",
+            "unknown"
+          ]
+        ]
+      ],
+      "tool": "find_user_id_by_email",
+      "writes": [
+        "auth_result",
+        "user_id"
+      ],
+      "parse": [
+        "Record the exact tool result. If it returns a user ID, set user_id to that ID; if it returns an error or not-found result, leave user_id unknown and record the failure in auth_result."
+      ],
+      "done": [
+        [
+          [
+            "auth_result",
+            "!=",
+            "unknown"
+          ]
+        ]
+      ],
+      "rules": [
+        "Call with the customer's stated email. If not found, ask for first name, last name, and ZIP for the permitted alternate lookup."
+      ]
+    },
+    {
+      "name": "lookup_name_zip",
+      "goal": "Authenticate the customer by name and ZIP when email is unavailable or lookup failed.",
+      "when": [
+        [
+          [
+            "lookup_method",
+            "==",
+            "name_zip"
+          ],
+          [
+            "user_id",
+            "==",
+            "unknown"
+          ]
+        ]
+      ],
+      "tool": "find_user_id_by_name_zip",
+      "writes": [
+        "auth_result",
+        "user_id"
+      ],
+      "parse": [
+        "Record the exact tool result. If it returns a user ID, set user_id to that ID; otherwise leave user_id unknown and record the failure in auth_result."
+      ],
+      "done": [
+        [
+          [
+            "auth_result",
+            "!=",
+            "unknown"
+          ]
+        ]
+      ],
+      "rules": [
+        "Call only with customer-provided first name, last name, and ZIP. If lookup fails, refuse account access and resolve."
+      ]
+    },
+    {
+      "name": "refuse_unverified",
+      "goal": "End the request when identity could not be authenticated.",
+      "when": [
+        [
+          [
+            "user_id",
+            "==",
+            "unknown"
+          ],
+          [
+            "auth_result",
+            "!=",
+            "unknown"
+          ]
+        ]
+      ],
+      "tool": null,
+      "writes": [
+        "resolved"
+      ],
+      "parse": [
+        "Set resolved=true after communicating that identity could not be verified and no account access or action can be performed."
+      ],
+      "done": [
+        [
+          [
+            "resolved",
+            "==",
+            true
+          ]
+        ]
+      ],
+      "rules": [
+        "Explain that identity could not be verified and refuse account access."
+      ]
+    },
+    {
+      "name": "read_user",
+      "goal": "Retrieve authenticated profile and payment details when needed for account access or payment validation.",
+      "when": [
+        [
+          [
+            "user_id",
+            "!=",
+            "unknown"
+          ],
+          [
+            "intent",
+            "==",
+            "profile"
+          ]
+        ],
+        [
+          [
+            "user_id",
+            "!=",
+            "unknown"
+          ],
+          [
+            "intent",
+            "==",
+            "modify_address"
+          ]
+        ]
+      ],
+      "tool": "get_user_details",
+      "writes": [
+        "user_observation"
+      ],
+      "parse": [
+        "Record fresh user details or tool error. Use returned payment methods and address only as observed."
+      ],
+      "done": [
+        [
+          [
+            "user_observation",
+            "!=",
+            "unknown"
+          ]
+        ]
+      ],
+      "rules": [
+        "Call only for the authenticated user_id. Do not disclose or act on another user's data."
+      ]
+    },
+    {
+      "name": "read_order",
+      "goal": "Read and revalidate an order before providing information or acting.",
+      "when": [
+        [
+          [
+            "user_id",
+            "!=",
+            "unknown"
+          ],
+          [
+            "order_id",
+            "!=",
+            "unknown"
+          ],
+          [
+            "intent",
+            "==",
+            "order"
+          ]
+        ],
+        [
+          [
+            "user_id",
+            "!=",
+            "unknown"
+          ],
+          [
+            "order_id",
+            "!=",
+            "unknown"
+          ],
+          [
+            "intent",
+            "==",
+            "cancel"
+          ]
+        ],
+        [
+          [
+            "user_id",
+            "!=",
+            "unknown"
+          ],
+          [
+            "order_id",
+            "!=",
+            "unknown"
+          ],
+          [
+            "intent",
+            "==",
+            "modify_order"
+          ]
+        ],
+        [
+          [
+            "user_id",
+            "!=",
+            "unknown"
+          ],
+          [
+            "order_id",
+            "!=",
+            "unknown"
+          ],
+          [
+            "intent",
+            "==",
+            "return"
+          ]
+        ],
+        [
+          [
+            "user_id",
+            "!=",
+            "unknown"
+          ],
+          [
+            "order_id",
+            "!=",
+            "unknown"
+          ],
+          [
+            "intent",
+            "==",
+            "exchange"
+          ]
+        ]
+      ],
+      "tool": "get_order_details",
+      "writes": [
+        "order_observation"
+      ],
+      "parse": [
+        "Record fresh order details or tool error. Verify the returned order belongs to authenticated user_id before using or disclosing it. Treat returned status, item IDs, payment details, and options as authoritative."
+      ],
+      "done": [
+        [
+          [
+            "order_observation",
+            "!=",
+            "unknown"
+          ]
+        ]
+      ],
+      "rules": [
+        "Call with the customer-provided order_id. If the order is not found or does not belong to authenticated user_id, do not disclose details or proceed."
+      ]
+    },
+    {
+      "name": "read_product",
+      "goal": "Retrieve product type and variant inventory information.",
+      "when": [
+        [
+          [
+            "user_id",
+            "!=",
+            "unknown"
+          ],
+          [
+            "product_id",
+            "!=",
+            "unknown"
+          ],
+          [
+            "intent",
+            "==",
+            "product"
+          ]
+        ]
+      ],
+      "tool": "get_product_details",
+      "writes": [
+        "product_observation"
+      ],
+      "parse": [
+        "Record fresh product details or tool error, including product name, product ID, variants, options, availability, and prices."
+      ],
+      "done": [
+        [
+          [
+            "product_observation",
+            "!=",
+            "unknown"
+          ]
+        ]
+      ],
+      "rules": [
+        "Call with a product ID, not a variant item ID."
+      ]
+    },
+    {
+      "name": "read_item",
+      "goal": "Retrieve details for a specific variant item.",
+      "when": [
+        [
+          [
+            "user_id",
+            "!=",
+            "unknown"
+          ],
+          [
+            "item_id",
+            "!=",
+            "unknown"
+          ],
+          [
+            "intent",
+            "==",
+            "product"
+          ]
+        ]
+      ],
+      "tool": "get_item_details",
+      "writes": [
+        "item_observation"
+      ],
+      "parse": [
+        "Record fresh item details or tool error, including options, availability, and price."
+      ],
+      "done": [
+        [
+          [
+            "item_observation",
+            "!=",
+            "unknown"
+          ]
+        ]
+      ],
+      "rules": [
+        "Call with a variant item ID, not a product ID."
+      ]
+    },
+    {
+      "name": "ask_cancel_reason",
+      "goal": "Collect an allowed cancellation reason if not already supplied.",
+      "when": [
+        [
+          [
+            "intent",
+            "==",
+            "cancel"
+          ],
+          [
+            "order_observation",
+            "!=",
+            "unknown"
+          ],
+          [
+            "reason",
+            "==",
+            "unknown"
+          ]
+        ]
+      ],
+      "tool": null,
+      "writes": [
+        "reason"
+      ],
+      "parse": [
+        "Store the customer's stated reason. Accept only no longer needed or ordered by mistake; otherwise mark it unsupported by leaving reason unknown and explain allowed choices."
+      ],
+      "done": [
+        [
+          [
+            "reason",
+            "!=",
+            "unknown"
+          ]
+        ]
+      ],
+      "rules": [
+        "Ask for one of the only two accepted reasons: no longer needed or ordered by mistake."
+      ]
+    },
+    {
+      "name": "ask_confirmation",
+      "goal": "Obtain explicit consent after describing the exact requested database change.",
+      "when": [
+        [
+          [
+            "intent",
+            "==",
+            "cancel"
+          ],
+          [
+            "order_observation",
+            "!=",
+            "unknown"
+          ],
+          [
+            "reason",
+            "!=",
+            "unknown"
+          ]
+        ],
+        [
+          [
+            "intent",
+            "==",
+            "modify_address"
+          ],
+          [
+            "user_observation",
+            "!=",
+            "unknown"
+          ]
+        ],
+        [
+          [
+            "intent",
+            "==",
+            "modify_order"
+          ],
+          [
+            "order_observation",
+            "!=",
+            "unknown"
+          ]
+        ],
+        [
+          [
+            "intent",
+            "==",
+            "return"
+          ],
+          [
+            "order_observation",
+            "!=",
+            "unknown"
+          ]
+        ],
+        [
+          [
+            "intent",
+            "==",
+            "exchange"
+          ],
+          [
+            "order_observation",
+            "!=",
+            "unknown"
+          ]
+        ]
+      ],
+      "tool": null,
+      "writes": [
+        "confirmation"
+      ],
+      "parse": [
+        "Store yes or no only when explicit. Treat any non-yes response as refusal; do not call a write tool without explicit yes."
+      ],
+      "done": [
+        [
+          [
+            "confirmation",
+            "!=",
+            "unknown"
+          ]
+        ]
+      ],
+      "rules": [
+        "Before asking, state the exact order or profile change, all affected item IDs and replacements if applicable, payment method, cancellation reason if applicable, and relevant status/return/refund consequences. For item modification or exchange explicitly remind the customer to confirm all items are included. Ask whether they explicitly confirm yes."
+      ]
+    },
+    {
+      "name": "cancel_order",
+      "goal": "Cancel an eligible pending order after confirmation.",
+      "when": [
+        [
+          [
+            "intent",
+            "==",
+            "cancel"
+          ],
+          [
+            "confirmation",
+            "==",
+            "yes"
+          ],
+          [
+            "reason",
+            "!=",
+            "unknown"
+          ],
+          [
+            "order_observation",
+            "!=",
+            "unknown"
+          ]
+        ]
+      ],
+      "tool": "cancel_pending_order",
+      "writes": [
+        "receipt"
+      ],
+      "parse": [
+        "Record the fresh returned order as receipt. Verify its status is cancelled and its order ID matches the requested order. If the result is an error or does not verify, do not claim success; revalidate with get_order_details where permitted."
+      ],
+      "done": [
+        [
+          [
+            "receipt",
+            "!=",
+            "unknown"
+          ]
+        ]
+      ],
+      "rules": [
+        "Proceed only if fresh order status is pending and reason is one of the two permitted values. Call with order_id and reason. Explain refund timing only as policy states: gift card immediately, otherwise 5–7 business days."
+      ]
+    },
+    {
+      "name": "update_address",
+      "goal": "Modify the authenticated customer's default address after confirmation.",
+      "when": [
+        [
+          [
+            "intent",
+            "==",
+            "modify_address"
+          ],
+          [
+            "confirmation",
+            "==",
+            "yes"
+          ],
+          [
+            "user_observation",
+            "!=",
+            "unknown"
+          ]
+        ]
+      ],
+      "tool": "modify_user_address",
+      "writes": [
+        "receipt"
+      ],
+      "parse": [
+        "Record the fresh returned user as receipt. Verify its returned default address matches every requested address field; otherwise revalidate with get_user_details where permitted."
+      ],
+      "done": [
+        [
+          [
+            "receipt",
+            "!=",
+            "unknown"
+          ]
+        ]
+      ],
+      "rules": [
+        "Call with authenticated user_id and all customer-provided address fields. Do not invent missing address components."
+      ]
+    },
+    {
+      "name": "modify_order",
+      "goal": "Apply one supported pending-order modification after confirmation.",
+      "when": [
+        [
+          [
+            "intent",
+            "==",
+            "modify_order"
+          ],
+          [
+            "confirmation",
+            "==",
+            "yes"
+          ],
+          [
+            "order_observation",
+            "!=",
+            "unknown"
+          ]
+        ]
+      ],
+      "tool": null,
+      "writes": [
+        "receipt"
+      ],
+      "parse": [
+        "Route exactly one supported requested operation: address to modify_pending_order_address, payment to modify_pending_order_payment, or complete item list to modify_pending_order_items. Record the returned order as receipt and verify the requested change and resulting status. A tool error is not success; revalidate with get_order_details where permitted."
+      ],
+      "done": [
+        [
+          [
+            "receipt",
+            "!=",
+            "unknown"
+          ]
+        ]
+      ],
+      "rules": [
+        "This step must invoke exactly one matching tool, selected from the customer's explicitly specified modification. Fresh order status must be pending. Payment must differ from current method; gift card balance must cover total. Item changes require all items and replacements, same product type, different option, available replacements, and a valid payment method; the item tool is callable only once and leaves the order non-cancellable/non-modifiable. Address changes require all address fields."
+      ]
+    },
+    {
+      "name": "return_order",
+      "goal": "Request return of specified items from an eligible delivered order.",
+      "when": [
+        [
+          [
+            "intent",
+            "==",
+            "return"
+          ],
+          [
+            "confirmation",
+            "==",
+            "yes"
+          ],
+          [
+            "order_observation",
+            "!=",
+            "unknown"
+          ]
+        ]
+      ],
+      "tool": "return_delivered_order_items",
+      "writes": [
+        "receipt"
+      ],
+      "parse": [
+        "Record the fresh returned order as receipt. Verify status return requested and requested item IDs and payment method; on error or mismatch do not claim success and revalidate with get_order_details where permitted."
+      ],
+      "done": [
+        [
+          [
+            "receipt",
+            "!=",
+            "unknown"
+          ]
+        ]
+      ],
+      "rules": [
+        "Proceed only for delivered order, existing requested item IDs, and original payment method or an existing gift card. Call with order_id, all item_ids, and payment_method_id. State that follow-up email explains how and where to return items."
+      ]
+    },
+    {
+      "name": "exchange_order",
+      "goal": "Exchange all specified items in an eligible delivered order.",
+      "when": [
+        [
+          [
+            "intent",
+            "==",
+            "exchange"
+          ],
+          [
+            "confirmation",
+            "==",
+            "yes"
+          ],
+          [
+            "order_observation",
+            "!=",
+            "unknown"
+          ]
+        ]
+      ],
+      "tool": "exchange_delivered_order_items",
+      "writes": [
+        "receipt"
+      ],
+      "parse": [
+        "Record the fresh returned order as receipt. Verify status exchange requested, corresponding old/new item IDs, and payment method; on error or mismatch do not claim success and revalidate with get_order_details where permitted."
+      ],
+      "done": [
+        [
+          [
+            "receipt",
+            "!=",
+            "unknown"
+          ]
+        ]
+      ],
+      "rules": [
+        "Proceed only for delivered order. Include the complete item list in one call; each replacement must be available, a different option of the same product, and correspond positionally to an existing item. Validate payment method and gift-card balance for any amount due. State that follow-up email explains how and where to return items."
+      ]
+    },
+    {
+      "name": "finish_success",
+      "goal": "Communicate verified information or a successful write receipt and end the request.",
+      "when": [
+        [
+          [
+            "receipt",
+            "!=",
+            "unknown"
+          ]
+        ],
+        [
+          [
+            "intent",
+            "==",
+            "profile"
+          ],
+          [
+            "user_observation",
+            "!=",
+            "unknown"
+          ]
+        ],
+        [
+          [
+            "intent",
+            "==",
+            "order"
+          ],
+          [
+            "order_observation",
+            "!=",
+            "unknown"
+          ]
+        ],
+        [
+          [
+            "intent",
+            "==",
+            "product"
+          ],
+          [
+            "product_observation",
+            "!=",
+            "unknown"
+          ]
+        ],
+        [
+          [
+            "intent",
+            "==",
+            "product"
+          ],
+          [
+            "item_observation",
+            "!=",
+            "unknown"
+          ]
+        ]
+      ],
+      "tool": null,
+      "writes": [
+        "resolved"
+      ],
+      "parse": [
+        "After communicating only verified tool-observed information, set resolved=true."
+      ],
+      "done": [
+        [
+          [
+            "resolved",
+            "==",
+            true
+          ]
+        ]
+      ],
+      "rules": [
+        "For writes, communicate the fresh receipt only after verifying it against the requested result. For information requests, answer from the fresh tool observation only."
+      ]
+    },
+    {
+      "name": "finish_refusal",
+      "goal": "Refuse a declined, ineligible, unsupported, or other-user request and end it.",
+      "when": [
+        [
+          [
+            "intent",
+            "==",
+            "other_user"
+          ]
+        ],
+        [
+          [
+            "intent",
+            "==",
+            "unsupported"
+          ]
+        ],
+        [
+          [
+            "confirmation",
+            "==",
+            "no"
+          ]
+        ],
+        [
+          [
+            "order_observation",
+            "!=",
+            "unknown"
+          ],
+          [
+            "intent",
+            "==",
+            "cancel"
+          ],
+          [
+            "reason",
+            "==",
+            "unknown"
+          ]
+        ]
+      ],
+      "tool": null,
+      "writes": [
+        "resolved"
+      ],
+      "parse": [
+        "After explaining the refusal or that the customer declined, set resolved=true."
+      ],
+      "done": [
+        [
+          [
+            "resolved",
+            "==",
+            true
+          ]
+        ]
+      ],
+      "rules": [
+        "Do not access or modify another person's account. Do not proceed with ineligible status, disallowed cancellation reason, or an unconfirmed change. Explain the applicable limitation without inventing facts."
+      ]
+    }
+  ]
+}

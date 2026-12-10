@@ -55,7 +55,7 @@ _JSON_RETRIES = 2
 # Schema loading
 # --------------------------------------------------------------------------- #
 
-_DEFAULT_SPEC_DIR = Path(__file__).resolve().parents[2] / "schemas" / "telecom_solo"
+_DEFAULT_SPEC_DIR = Path(__file__).resolve().parents[2] / "schemas" / "telecom_compiled"
 
 
 def _strip_meta(obj):
@@ -318,7 +318,6 @@ _ROLE_BY_CALL = {
     "schema_macro_init": "macro",
     "schema_executor": "executor",
     "schema_state_updater": "updater",
-    "schema_state_updater_hi": "updater_hi",  # L-HILO: big-model StateUpdater corrections (split for $)
 }
 
 

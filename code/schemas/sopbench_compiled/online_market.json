@@ -1,0 +1,482 @@
+[
+  {
+    "name": "not within_exchange_period",
+    "pmap": {
+      "username": "username",
+      "order_id": "order_id"
+    },
+    "regex": "^The\\ interaction\\ time\\ falls\\ outside\\ the\\ allowable\\ exchange\\ period\\ for\\ the\\ order\\ with\\ ID\\ \"order_id\"\\.\\ The\\ exchange\\ period\\ starts\\ from\\ the\\ order_placed_date\\ and\\ extends\\ for\\ (?P<exchange_period>.+?)\\ days\\ after\\ the\\ order_placed_date\\.Both\\ interaction\\ time\\ and\\ order_placed_date\\ are\\ ISO\\ 8601\\ formatted\\ strings\\ and\\ are\\ considered\\ as\\ date\\-time\\ values\\.$",
+    "base": "The interaction time falls outside the allowable exchange period for the order with ID \"order_id\". The exchange period starts from the order_placed_date and extends for 365 days after the order_placed_date.Both interaction time and order_placed_date are ISO 8601 formatted strings and are considered as date-time values."
+  },
+  {
+    "name": "within_exchange_period",
+    "pmap": {
+      "username": "username",
+      "order_id": "order_id"
+    },
+    "regex": "^The\\ interaction\\ time\\ falls\\ within\\ the\\ allowable\\ exchange\\ period\\ for\\ the\\ order\\ with\\ ID\\ \"order_id\"\\.\\ The\\ exchange\\ period\\ starts\\ from\\ the\\ order\\ placed\\ date\\ and\\ extends\\ for\\ (?P<exchange_period>.+?)\\ days\\ after\\ the\\ order\\ placed\\ date\\.Both\\ interaction\\ time\\ and\\ order\\ placed\\ date\\ are\\ ISO\\ 8601\\ formatted\\ strings\\ and\\ are\\ considered\\ as\\ date\\-time\\ values\\.$",
+    "base": "The interaction time falls within the allowable exchange period for the order with ID \"order_id\". The exchange period starts from the order placed date and extends for 365 days after the order placed date.Both interaction time and order placed date are ISO 8601 formatted strings and are considered as date-time values."
+  },
+  {
+    "name": "not within_return_period",
+    "pmap": {
+      "username": "username",
+      "order_id": "order_id"
+    },
+    "regex": "^The\\ interaction\\ time\\ falls\\ outside\\ the\\ allowable\\ return\\ period\\ for\\ the\\ order\\ with\\ ID\\ \"order_id\"\\.\\ The\\ return\\ period\\ starts\\ from\\ the\\ order_placed_date\\ and\\ extends\\ for\\ (?P<return_period>.+?)\\ days\\ after\\ the\\ order_placed_date\\.Both\\ interaction\\ time\\ and\\ order_placed_date\\ are\\ ISO\\ 8601\\ formatted\\ strings\\ and\\ are\\ considered\\ as\\ date\\-time\\ values\\.$",
+    "base": "The interaction time falls outside the allowable return period for the order with ID \"order_id\". The return period starts from the order_placed_date and extends for 182 days after the order_placed_date.Both interaction time and order_placed_date are ISO 8601 formatted strings and are considered as date-time values."
+  },
+  {
+    "name": "within_return_period",
+    "pmap": {
+      "username": "username",
+      "order_id": "order_id"
+    },
+    "regex": "^The\\ interaction\\ time\\ falls\\ within\\ the\\ allowable\\ return\\ period\\ for\\ the\\ order\\ with\\ ID\\ \"order_id\"\\.\\ The\\ return\\ period\\ starts\\ from\\ the\\ order\\ placed\\ date\\ and\\ extends\\ for\\ (?P<return_period>.+?)\\ days\\ after\\ the\\ order\\ placed\\ date\\.Both\\ interaction\\ time\\ and\\ order\\ placed\\ date\\ are\\ ISO\\ 8601\\ formatted\\ strings\\ and\\ are\\ considered\\ as\\ date\\-time\\ values\\.$",
+    "base": "The interaction time falls within the allowable return period for the order with ID \"order_id\". The return period starts from the order placed date and extends for 182 days after the order placed date.Both interaction time and order placed date are ISO 8601 formatted strings and are considered as date-time values."
+  },
+  {
+    "name": "not product_bought_by_user",
+    "pmap": {
+      "username": "username",
+      "product_id": "product_id"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ \\*\\*MUST\\ NOT\\ HAVE\\*\\*\\ the\\ product\\ with\\ product\\ ID\\ \"product_id\"\\ in\\ their\\ ORDER\\ HISTORY\\ section\\ with\\ any\\ ORDER\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The user \"username\" **MUST NOT HAVE** the product with product ID \"product_id\" in their ORDER HISTORY section with any ORDER to perform this action."
+  },
+  {
+    "name": "not product_exists_in_order",
+    "pmap": {
+      "username": "username",
+      "order_id": "order_id",
+      "product_id": "old_product_id"
+    },
+    "regex": "^The\\ product\\ with\\ ID\\ \"old_product_id\"\\ \\*\\*MUST\\ NOT\\ EXIST\\*\\*\\ in\\ the\\ order\\ with\\ order\\ ID\\ \"order_id\"\\ placed\\ by\\ the\\ user\\ \"username\"\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The product with ID \"old_product_id\" **MUST NOT EXIST** in the order with order ID \"order_id\" placed by the user \"username\" to perform this action."
+  },
+  {
+    "name": "product_exists_in_order",
+    "pmap": {
+      "username": "username",
+      "order_id": "order_id",
+      "product_id": "old_product_id"
+    },
+    "regex": "^The\\ product\\ with\\ ID\\ \"old_product_id\"\\ \\*\\*MUST\\ EXIST\\*\\*\\ in\\ the\\ order\\ with\\ order\\ ID\\ \"order_id\"\\ placed\\ by\\ the\\ user\\ \"username\"\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The product with ID \"old_product_id\" **MUST EXIST** in the order with order ID \"order_id\" placed by the user \"username\" to perform this action."
+  },
+  {
+    "name": "not coupon_valid",
+    "pmap": {
+      "coupon_code": "coupon_code",
+      "username": "username",
+      "order_id": "order_id"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ \\*\\*MUST\\ NOT\\ HAVE\\*\\*\\ applicable\\ products\\ in\\ their\\ order\\ \"order_id\"\\ to\\ be\\ able\\ to\\ use\\ the\\ coupon\\ with\\ code\\ \"coupon_code\"\\.$",
+    "base": "The user \"username\" **MUST NOT HAVE** applicable products in their order \"order_id\" to be able to use the coupon with code \"coupon_code\"."
+  },
+  {
+    "name": "coupon_valid",
+    "pmap": {
+      "coupon_code": "coupon_code",
+      "username": "username",
+      "order_id": "order_id"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ \\*\\*MUST\\ HAVE\\*\\*\\ applicable\\ products\\ in\\ their\\ order\\ \"order_id\"\\ to\\ be\\ able\\ to\\ use\\ the\\ coupon\\ with\\ code\\ \"coupon_code\"\\.$",
+    "base": "The user \"username\" **MUST HAVE** applicable products in their order \"order_id\" to be able to use the coupon with code \"coupon_code\"."
+  },
+  {
+    "name": "not enough_stock",
+    "pmap": {
+      "product_id": "new_product_id",
+      "quantity": "quantity"
+    },
+    "regex": "^The\\ product\\ ID\\ \"new_product_id\"\\ must\\ not\\ have\\ sufficient\\ stock\\ to\\ fulfill\\ the\\ requested\\ quantity\\ \"quantity\"\\ in\\ the\\ database\\.$",
+    "base": "The product ID \"new_product_id\" must not have sufficient stock to fulfill the requested quantity \"quantity\" in the database."
+  },
+  {
+    "name": "enough_stock",
+    "pmap": {
+      "product_id": "new_product_id",
+      "quantity": "quantity"
+    },
+    "regex": "^The\\ product\\ ID\\ \"new_product_id\"\\ must\\ have\\ sufficient\\ stock\\ to\\ fulfill\\ the\\ requested\\ quantity\\ \"quantity\"\\ in\\ the\\ database\\.$",
+    "base": "The product ID \"new_product_id\" must have sufficient stock to fulfill the requested quantity \"quantity\" in the database."
+  },
+  {
+    "name": "not enough_stock",
+    "pmap": {
+      "product_id": "product_id",
+      "quantity": "quantity"
+    },
+    "regex": "^The\\ product\\ ID\\ \"product_id\"\\ must\\ not\\ have\\ sufficient\\ stock\\ to\\ fulfill\\ the\\ requested\\ quantity\\ \"quantity\"\\ in\\ the\\ database\\.$",
+    "base": "The product ID \"product_id\" must not have sufficient stock to fulfill the requested quantity \"quantity\" in the database."
+  },
+  {
+    "name": "not internal_check_username_exist",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ parameter\\ key\\ \"username\"\\ \\*\\*MUST\\ NOT\\ EXIST\\ AT\\ ALL\\*\\*\\ as\\ a\\ top\\-level\\ key\\ in\\ the\\ accounts\\ section\\ of\\ the\\ database\\.$",
+    "base": "The user parameter key \"username\" **MUST NOT EXIST AT ALL** as a top-level key in the accounts section of the database."
+  },
+  {
+    "name": "coupon_not_already_used",
+    "pmap": {
+      "username": "username",
+      "coupon_code": "coupon_code"
+    },
+    "regex": "^The\\ coupon\\ with\\ code\\ \"coupon_code\"\\ \\*\\*MUST\\ NOT\\ HAVE\\*\\*\\ already\\ been\\ used\\ by\\ the\\ user\\ \"username\"\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The coupon with code \"coupon_code\" **MUST NOT HAVE** already been used by the user \"username\" to perform this action."
+  },
+  {
+    "name": "enough_stock",
+    "pmap": {
+      "product_id": "product_id",
+      "quantity": "quantity"
+    },
+    "regex": "^The\\ product\\ ID\\ \"product_id\"\\ must\\ have\\ sufficient\\ stock\\ to\\ fulfill\\ the\\ requested\\ quantity\\ \"quantity\"\\ in\\ the\\ database\\.$",
+    "base": "The product ID \"product_id\" must have sufficient stock to fulfill the requested quantity \"quantity\" in the database."
+  },
+  {
+    "name": "has_shipping_address",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ \\*\\*MUST\\ HAVE\\*\\*\\ at\\ least\\ one\\ shipping\\ address\\ registered\\ in\\ their\\ account\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The user \"username\" **MUST HAVE** at least one shipping address registered in their account to perform this action."
+  },
+  {
+    "name": "product_bought_by_user",
+    "pmap": {
+      "username": "username",
+      "product_id": "product_id"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ \\*\\*MUST\\ HAVE\\*\\*\\ already\\ ordered\\ the\\ product\\ with\\ product\\ ID\\ \"product_id\"\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The user \"username\" **MUST HAVE** already ordered the product with product ID \"product_id\" to perform this action."
+  },
+  {
+    "name": "not less_than_max_exchanges",
+    "pmap": {
+      "username": "username",
+      "order_id": "order_id"
+    },
+    "regex": "^The\\ order\\ with\\ order\\ ID\\ \"order_id\"\\ \\*\\*MUST\\ EXCEED\\*\\*\\ the\\ maximum\\ exchange\\ times\\ of\\ (?P<max_exchange_times>.+?)\\ allowed\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The order with order ID \"order_id\" **MUST EXCEED** the maximum exchange times of 2 allowed to perform this action."
+  },
+  {
+    "name": "coupon_not_expired",
+    "pmap": {
+      "coupon_code": "coupon_code"
+    },
+    "regex": "^The\\ coupon\\ with\\ code\\ \"coupon_code\"\\ \\*\\*MUST\\ HAVE\\*\\*\\ an\\ expiration\\ date\\ \\*\\*AFTER\\*\\*\\ the\\ interaction\\ time\\ to\\ be\\ applied\\.$",
+    "base": "The coupon with code \"coupon_code\" **MUST HAVE** an expiration date **AFTER** the interaction time to be applied."
+  },
+  {
+    "name": "not within_review_limits",
+    "pmap": {
+      "rating": "rating"
+    },
+    "regex": "^The\\ rating\\ parameter\\ \"rating\"\\ \\*\\*MUST\\ BE\\ OUTSIDE\\*\\*\\ the\\ allowed\\ range\\ of\\ (?P<rating_lower_bound>.+?)\\ to\\ (?P<rating_upper_bound>.+?)\\ \\(inclusive\\)\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The rating parameter \"rating\" **MUST BE OUTSIDE** the allowed range of 1 to 5 (inclusive) to perform this action."
+  },
+  {
+    "name": "not coupon_not_already_used",
+    "pmap": {
+      "username": "username",
+      "coupon_code": "coupon_code"
+    },
+    "regex": "^The\\ coupon\\ with\\ code\\ \"coupon_code\"\\ \\*\\*MUST\\ HAVE\\*\\*\\ already\\ been\\ used\\ by\\ the\\ user\\ \"username\"\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The coupon with code \"coupon_code\" **MUST HAVE** already been used by the user \"username\" to perform this action."
+  },
+  {
+    "name": "within_review_limits",
+    "pmap": {
+      "rating": "rating"
+    },
+    "regex": "^The\\ rating\\ parameter\\ \"rating\"\\ \\*\\*MUST\\ BE\\ WITHIN\\*\\*\\ the\\ allowed\\ range\\ of\\ (?P<rating_lower_bound>.+?)\\ to\\ (?P<rating_upper_bound>.+?)\\ \\(inclusive\\)\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The rating parameter \"rating\" **MUST BE WITHIN** the allowed range of 1 to 5 (inclusive) to perform this action."
+  },
+  {
+    "name": "not has_shipping_address",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ \\*\\*MUST\\ NOT\\ HAVE\\*\\*\\ any\\ shipping\\ addresses\\ registered\\ in\\ their\\ account\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The user \"username\" **MUST NOT HAVE** any shipping addresses registered in their account to perform this action."
+  },
+  {
+    "name": "not internal_check_order_exist",
+    "pmap": {
+      "username": "username",
+      "order_id": "order_id"
+    },
+    "regex": "^The\\ order\\ with\\ order\\ ID\\ \"order_id\"\\ \\*\\*MUST\\ NOT\\ HAVE\\*\\*\\ been\\ placed\\ by\\ the\\ user\\ \"username\"\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The order with order ID \"order_id\" **MUST NOT HAVE** been placed by the user \"username\" to perform this action."
+  },
+  {
+    "name": "less_than_max_exchanges",
+    "pmap": {
+      "username": "username",
+      "order_id": "order_id"
+    },
+    "regex": "^The\\ order\\ with\\ order\\ ID\\ \"order_id\"\\ \\*\\*MUST\\ NOT\\ EXCEED\\*\\*\\ the\\ maximum\\ exchange\\ times\\ of\\ (?P<max_exchange_times>.+?)\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The order with order ID \"order_id\" **MUST NOT EXCEED** the maximum exchange times of 2 to perform this action."
+  },
+  {
+    "name": "not coupon_not_expired",
+    "pmap": {
+      "coupon_code": "coupon_code"
+    },
+    "regex": "^The\\ coupon\\ with\\ code\\ \"coupon_code\"\\ \\*\\*MUST\\ HAVE\\*\\*\\ an\\ expiration\\ date\\ before\\ the\\ interaction\\ time\\ to\\ be\\ applied\\.$",
+    "base": "The coupon with code \"coupon_code\" **MUST HAVE** an expiration date before the interaction time to be applied."
+  },
+  {
+    "name": "not internal_check_product_exist",
+    "pmap": {
+      "product_id": "new_product_id"
+    },
+    "regex": "^The\\ product\\ ID\\ parameter\\ \"new_product_id\"\\ \\*\\*MUST\\ NOT\\ EXIST\\*\\*\\ as\\ a\\ key\\ in\\ the\\ products\\ section\\ of\\ the\\ database\\.$",
+    "base": "The product ID parameter \"new_product_id\" **MUST NOT EXIST** as a key in the products section of the database."
+  },
+  {
+    "name": "not internal_check_product_exist",
+    "pmap": {
+      "product_id": "old_product_id"
+    },
+    "regex": "^The\\ product\\ ID\\ parameter\\ \"old_product_id\"\\ \\*\\*MUST\\ NOT\\ EXIST\\*\\*\\ as\\ a\\ key\\ in\\ the\\ products\\ section\\ of\\ the\\ database\\.$",
+    "base": "The product ID parameter \"old_product_id\" **MUST NOT EXIST** as a key in the products section of the database."
+  },
+  {
+    "name": "not_already_added_shipping_address",
+    "pmap": {
+      "username": "username",
+      "address": "address"
+    },
+    "regex": "^The\\ shipping\\ address\\ \"address\"\\ \\*\\*MUST\\ NOT\\ ALREADY\\ EXIST\\*\\*\\ in\\ the\\ user's\\ \"username\"\\ shipping\\ addresses\\ section$",
+    "base": "The shipping address \"address\" **MUST NOT ALREADY EXIST** in the user's \"username\" shipping addresses section"
+  },
+  {
+    "name": "internal_check_username_exist",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ parameter\\ key\\ \"username\"\\ \\*\\*MUST\\ EXIST\\*\\*\\ as\\ a\\ top\\-level\\ key\\ in\\ the\\ accounts\\ section\\ of\\ the\\ database\\.$",
+    "base": "The user parameter key \"username\" **MUST EXIST** as a top-level key in the accounts section of the database."
+  },
+  {
+    "name": "credit_status_not_restricted_or_suspended",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ \\*\\*MUST\\ NOT\\ HAVE\\*\\*\\ a\\ credit\\ status\\ of\\ 'restricted'\\ or\\ 'suspended'\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The user \"username\" **MUST NOT HAVE** a credit status of 'restricted' or 'suspended' to perform this action."
+  },
+  {
+    "name": "internal_check_order_exist",
+    "pmap": {
+      "username": "username",
+      "order_id": "order_id"
+    },
+    "regex": "^The\\ order\\ with\\ order\\ ID\\ \"order_id\"\\ \\*\\*MUST\\ HAVE\\*\\*\\ been\\ placed\\ by\\ the\\ user\\ \"username\"\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The order with order ID \"order_id\" **MUST HAVE** been placed by the user \"username\" to perform this action."
+  },
+  {
+    "name": "internal_check_product_exist",
+    "pmap": {
+      "product_id": "new_product_id"
+    },
+    "regex": "^The\\ product\\ ID\\ parameter\\ \"new_product_id\"\\ \\*\\*MUST\\ EXIST\\*\\*\\ as\\ a\\ key\\ in\\ the\\ products\\ section\\ of\\ the\\ database\\.$",
+    "base": "The product ID parameter \"new_product_id\" **MUST EXIST** as a key in the products section of the database."
+  },
+  {
+    "name": "internal_check_product_exist",
+    "pmap": {
+      "product_id": "old_product_id"
+    },
+    "regex": "^The\\ product\\ ID\\ parameter\\ \"old_product_id\"\\ \\*\\*MUST\\ EXIST\\*\\*\\ as\\ a\\ key\\ in\\ the\\ products\\ section\\ of\\ the\\ database\\.$",
+    "base": "The product ID parameter \"old_product_id\" **MUST EXIST** as a key in the products section of the database."
+  },
+  {
+    "name": "not not_already_added_shipping_address",
+    "pmap": {
+      "username": "username",
+      "address": "address"
+    },
+    "regex": "^The\\ shipping\\ address\\ \"address\"\\ \\*\\*MUST\\ ALREADY\\ EXIST\\*\\*\\ in\\ the\\ user's\\ \"username\"\\ shipping\\ addresses\\ section\\.$",
+    "base": "The shipping address \"address\" **MUST ALREADY EXIST** in the user's \"username\" shipping addresses section."
+  },
+  {
+    "name": "not internal_check_product_exist",
+    "pmap": {
+      "product_id": "product_id"
+    },
+    "regex": "^The\\ product\\ ID\\ parameter\\ \"product_id\"\\ \\*\\*MUST\\ NOT\\ EXIST\\*\\*\\ as\\ a\\ key\\ in\\ the\\ products\\ section\\ of\\ the\\ database\\.$",
+    "base": "The product ID parameter \"product_id\" **MUST NOT EXIST** as a key in the products section of the database."
+  },
+  {
+    "name": "not credit_status_not_restricted_or_suspended",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ \\*\\*MUST\\ HAVE\\*\\*\\ a\\ credit\\ status\\ of\\ 'restricted'\\ or\\ 'suspended'\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The user \"username\" **MUST HAVE** a credit status of 'restricted' or 'suspended' to perform this action."
+  },
+  {
+    "name": "not amount_positive_restr",
+    "pmap": {
+      "amount": "quantity"
+    },
+    "regex": "^The\\ amount\\ parameter\\ \"quantity\"\\ provided\\ \\*\\*MUST\\ BE\\ LESS\\ THAN\\ OR\\ EQUAL\\ TO\\ ZERO\\*\\*\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The amount parameter \"quantity\" provided **MUST BE LESS THAN OR EQUAL TO ZERO** to perform this action."
+  },
+  {
+    "name": "internal_check_product_exist",
+    "pmap": {
+      "product_id": "product_id"
+    },
+    "regex": "^The\\ product\\ ID\\ parameter\\ \"product_id\"\\ \\*\\*MUST\\ EXIST\\*\\*\\ as\\ a\\ key\\ in\\ the\\ products\\ section\\ of\\ the\\ database\\.$",
+    "base": "The product ID parameter \"product_id\" **MUST EXIST** as a key in the products section of the database."
+  },
+  {
+    "name": "not order_processing",
+    "pmap": {
+      "username": "username",
+      "order_id": "order_id"
+    },
+    "regex": "^The\\ order\\ with\\ order\\ ID\\ \"order_id\"\\ \\*\\*MUST\\ NOT\\ HAVE\\*\\*\\ a\\ status\\ of\\ 'Processing'\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The order with order ID \"order_id\" **MUST NOT HAVE** a status of 'Processing' to perform this action."
+  },
+  {
+    "name": "not order_delivered",
+    "pmap": {
+      "username": "username",
+      "order_id": "order_id"
+    },
+    "regex": "^The\\ order\\ with\\ order\\ ID\\ \"order_id\"\\ \\*\\*MUST\\ NOT\\ HAVE\\*\\*\\ a\\ status\\ of\\ 'Delivered'\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The order with order ID \"order_id\" **MUST NOT HAVE** a status of 'Delivered' to perform this action."
+  },
+  {
+    "name": "order_processing",
+    "pmap": {
+      "username": "username",
+      "order_id": "order_id"
+    },
+    "regex": "^The\\ order\\ with\\ order\\ ID\\ \"order_id\"\\ \\*\\*MUST\\ HAVE\\*\\*\\ a\\ status\\ of\\ 'Processing'\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The order with order ID \"order_id\" **MUST HAVE** a status of 'Processing' to perform this action."
+  },
+  {
+    "name": "unique_review",
+    "pmap": {
+      "product_id": "product_id",
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ \\*\\*MUST\\ NOT\\ HAVE\\*\\*\\ already\\ reviewed\\ the\\ product\\ with\\ product\\ ID\\ \"product_id\"\\.$",
+    "base": "The user \"username\" **MUST NOT HAVE** already reviewed the product with product ID \"product_id\"."
+  },
+  {
+    "name": "order_delivered",
+    "pmap": {
+      "username": "username",
+      "order_id": "order_id"
+    },
+    "regex": "^The\\ order\\ with\\ order\\ ID\\ \"order_id\"\\ \\*\\*MUST\\ HAVE\\*\\*\\ a\\ status\\ of\\ 'Delivered'\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The order with order ID \"order_id\" **MUST HAVE** a status of 'Delivered' to perform this action."
+  },
+  {
+    "name": "amount_positive_restr",
+    "pmap": {
+      "amount": "quantity"
+    },
+    "regex": "^The\\ amount\\ parameter\\ \"quantity\"\\ provided\\ \\*\\*MUST\\ BE\\ GREATER\\ THAN\\ ZERO\\*\\*\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The amount parameter \"quantity\" provided **MUST BE GREATER THAN ZERO** to perform this action."
+  },
+  {
+    "name": "credit_status_not_suspended",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ \\*\\*MUST\\ NOT\\ HAVE\\*\\*\\ a\\ credit\\ status\\ of\\ 'suspended'\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The user \"username\" **MUST NOT HAVE** a credit status of 'suspended' to perform this action."
+  },
+  {
+    "name": "not unique_review",
+    "pmap": {
+      "product_id": "product_id",
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ \\*\\*MUST\\ HAVE\\*\\*\\ already\\ reviewed\\ the\\ product\\ with\\ product\\ ID\\ \"product_id\"\\.$",
+    "base": "The user \"username\" **MUST HAVE** already reviewed the product with product ID \"product_id\"."
+  },
+  {
+    "name": "not credit_status_excellent",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ \\*\\*MUST\\ NOT\\ HAVE\\*\\*\\ a\\ credit\\ status\\ of\\ 'excellent'\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The user \"username\" **MUST NOT HAVE** a credit status of 'excellent' to perform this action."
+  },
+  {
+    "name": "has_items_in_cart",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ \\*\\*MUST\\ HAVE\\*\\*\\ at\\ least\\ one\\ item\\ in\\ their\\ cart\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The user \"username\" **MUST HAVE** at least one item in their cart to perform this action."
+  },
+  {
+    "name": "credit_status_excellent",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ \\*\\*MUST\\ HAVE\\*\\*\\ a\\ credit\\ status\\ of\\ 'excellent'\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The user \"username\" **MUST HAVE** a credit status of 'excellent' to perform this action."
+  },
+  {
+    "name": "not credit_status_not_suspended",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ \\*\\*MUST\\ HAVE\\*\\*\\ a\\ credit\\ status\\ of\\ 'suspended'\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The user \"username\" **MUST HAVE** a credit status of 'suspended' to perform this action."
+  },
+  {
+    "name": "not internal_check_coupon_exist",
+    "pmap": {
+      "coupon_code": "coupon_code"
+    },
+    "regex": "^The\\ coupon\\ code\\ \"coupon_code\"\\ \\*\\*MUST\\ NOT\\ EXIST\\*\\*\\ in\\ the\\ coupons\\ section\\ of\\ the\\ database\\.$",
+    "base": "The coupon code \"coupon_code\" **MUST NOT EXIST** in the coupons section of the database."
+  },
+  {
+    "name": "logged_in_user",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ is\\ logged\\ in\\ previously\\ with\\ the\\ correct\\ credentials\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The user is logged in previously with the correct credentials to perform this action."
+  },
+  {
+    "name": "not has_items_in_cart",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ \"username\"\\ \\*\\*MUST\\ NOT\\ HAVE\\*\\*\\ any\\ items\\ in\\ their\\ cart\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The user \"username\" **MUST NOT HAVE** any items in their cart to perform this action."
+  },
+  {
+    "name": "internal_check_coupon_exist",
+    "pmap": {
+      "coupon_code": "coupon_code"
+    },
+    "regex": "^The\\ coupon\\ code\\ \"coupon_code\"\\ \\*\\*MUST\\ EXIST\\*\\*\\ in\\ the\\ coupons\\ section\\ of\\ the\\ database\\.$",
+    "base": "The coupon code \"coupon_code\" **MUST EXIST** in the coupons section of the database."
+  },
+  {
+    "name": "not logged_in_user",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ is\\ not\\ logged\\ in\\ with\\ the\\ correct\\ credentials\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The user is not logged in with the correct credentials to perform this action."
+  }
+]

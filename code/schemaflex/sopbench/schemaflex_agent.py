@@ -1,10 +1,10 @@
 """SchemaFlex agent for all seven SOPBench domains.
 
-Architecture (high-low collaboration, zero LLM in control):
+The controller executes the generated workflow:
   L2  SOP parser      - deterministically inverts the structured constraint text in the
                         assistant system prompt back into the constraint tree (+ per-task
-                        constraint parameter constants). Templates are auto-compiled offline
-                        by perturbation-rendering the domain's leaf vocabulary.
+                        constraint parameter constants). SchemaGen compiles templates offline
+                        from the public domain predicates and their format strings.
   L1  controller      - compiles the parsed tree into the verification call graph with the
                         env's own published compiler (dfsgather_invfunccalldirgraph), executes
                         verification calls (existence checks first), evaluates constraint truth
@@ -15,13 +15,14 @@ Architecture (high-low collaboration, zero LLM in control):
 
 The visible protocol restricts execution to assistant-visible tool names.
 Legacy mirror access is opt-in for reproduction of the two original domains.
-Constraint templates use task-derived vocabulary. Record this in comparisons.
+SchemaGen compiles the public domain dependency vocabulary before evaluation.
 """
 import ast, os, json, copy, re, collections
+from pathlib import Path
 
 
 from env.variables import domain_keys, domain_assistant_keys
-from env.task import task_default_dep_full, task_initializer, get_single_dep_verb
+from env.task import task_default_dep_full, task_initializer
 from env.helpers import (dfsgather_invfunccalldirgraph, get_action_parameters,
                          gather_action_default_dependencies, dfsins_cl_cd_aid)
 from env.dep_eval import Dependency_Evaluator
@@ -29,72 +30,6 @@ from env.dep_eval import Dependency_Evaluator
 # ----------------------------------------------------------------------------
 # L2a. offline schema compilation: leaf sentence template table
 # ----------------------------------------------------------------------------
-
-def _perturb(v, salt):
-    if isinstance(v, bool): return v
-    if isinstance(v, int): return 770000 + salt
-    if isinstance(v, float): return 770000.5 + salt
-    if isinstance(v, str): return f"ZQX{salt}ZQX"
-    if isinstance(v, list): return [f"ZQX{salt}A", f"ZQX{salt}B"]
-    return v
-
-
-def collect_leaf_vocabulary(domain):
-    """Distinct ('single', name, param_mapping) leaves in the domain SOP spec."""
-    tasks = json.load(open(os.path.join(os.environ["SOPBENCH_ROOT"],
-                                        "data", f"{domain}_tasks.json")))
-    vocab = {}
-
-    def walk(dep):
-        if not dep: return
-        if dep[0] == "single":
-            key = json.dumps([dep[1], dep[2]], sort_keys=True)
-            vocab[key] = (dep[1], dep[2])
-        else:
-            for p in dep[1]: walk(p)
-    for goal, tl in tasks.items():
-        for t in tl:
-            walk(t["constraints_original"])
-    return list(vocab.values())
-
-
-def build_leaf_templates(domain, default_dep_params):
-    """For each leaf, render with default params, then re-render with each param
-    perturbed to locate constant slots; produce a regex with named groups."""
-    templates = []
-    for name, pmap in collect_leaf_vocabulary(domain):
-        leaf = ("single", name, pmap)
-        try:
-            base = get_single_dep_verb(domain, leaf, default_dep_params).strip()
-        except Exception:
-            continue
-        slots = {}  # param_key -> rendered base substring to replace
-        for i, key in enumerate(sorted(default_dep_params.keys())):
-            params2 = copy.deepcopy(default_dep_params)
-            params2[key] = _perturb(params2[key], i + 1)
-            try:
-                alt = get_single_dep_verb(domain, leaf, params2).strip()
-            except Exception:
-                continue
-            if alt == base: continue
-            # locate the changed span in base via common prefix/suffix
-            p = 0
-            while p < min(len(base), len(alt)) and base[p] == alt[p]: p += 1
-            s = 0
-            while (s < min(len(base), len(alt)) - p
-                   and base[len(base)-1-s] == alt[len(alt)-1-s]): s += 1
-            slots[key] = base[p:len(base)-s]
-        # build regex: escape base, replace each slot occurrence with a named group
-        pattern = re.escape(base)
-        for key, frag in sorted(slots.items(), key=lambda kv: -len(kv[1])):
-            if not frag: continue
-            pattern = pattern.replace(re.escape(frag), f"(?P<{key}>.+?)", 1)
-        templates.append({"name": name, "pmap": pmap, "regex": re.compile(f"^{pattern}$"),
-                          "base": base})
-    # longer (more specific) templates first
-    templates.sort(key=lambda t: -len(t["base"]))
-    return templates
-
 
 def parse_constant(raw, default_value):
     raw = raw.strip().strip('"').strip("'")
@@ -200,7 +135,11 @@ class Controller:
         self.da = domain_assistant_keys[domain]
         self.default_dep_params = default_dep_params
         self.dep_innate_full = dep_innate_full
-        self.templates = build_leaf_templates(domain, default_dep_params)
+        folder = Path(__file__).resolve().parents[2] / "schemas/sopbench_compiled"
+        path = Path(os.environ.get("SCHEMAFLEX_SOP_SPEC_DIR", folder)) / (domain + ".json")
+        self.templates = json.loads(path.read_text())
+        for template in self.templates:
+            template["regex"] = re.compile(template["regex"])
         self.action_parameters = None  # set per task (needs domain_system)
         self.diag = collections.Counter()
 
@@ -549,11 +488,11 @@ class Extractor:
 # driver
 # ----------------------------------------------------------------------------
 
-def run_task(domain, task, controller, extractor, dif, ddf, ddfd, log, *, legacy=False, max_steps=100):
+def run_task(domain, task, controller, extractor, dif, ddf, ddfd, log, *, legacy=False, max_steps=100, customer=None):
     domain_system, user_info, assistant_info, _ = task_initializer(
         domain, task, dif, ddf, ddfd, None, "prompt", False, "structured")
     prompt = assistant_info["instructions"]
-    user_msg = task["user_prompt"]
+    user_msg = customer.open(user_info) if customer else task["user_prompt"]
     msgs = [{"content": user_msg, "sender": "user"}]
 
     def record(fname, args, resp):
@@ -599,6 +538,20 @@ def run_task(domain, task, controller, extractor, dif, ddf, ddfd, log, *, legacy
         return msgs, domain_system.evaluation_get_database(), verdict
     if extractor is not None:
         params = normalize_domain_values(domain, params, call_tool)
+
+    if customer and action:
+        required = next(t.get("function", t).get("parameters", {}).get("required", [])
+                        for t in tools if t.get("function", t)["name"] == action)
+        missing = [key for key in required if params.get(key) is None]
+        if missing:
+            question = "Could you provide " + ", ".join(missing) + "?"
+            reply = customer.reply(question)
+            msgs.extend([dict(sender=f"{domain} assistant", content=question), dict(sender="user", content=reply)])
+            user_msg += "\n" + reply
+            for key in missing:
+                value = extractor.fill(user_msg, key)
+                if value is not None:
+                    params.update(coerce_params({key: value}, tools))
 
     # L2: parse the SOP block for this action
     block = extract_action_block(prompt, action)

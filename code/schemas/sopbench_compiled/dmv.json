@@ -1,0 +1,358 @@
+[
+  {
+    "name": "not within_vehicle_renewal_period",
+    "pmap": {
+      "username": "username",
+      "plate_num": "plate_num"
+    },
+    "regex": "^The\\ interaction_time\\ \\*\\*does\\ not\\ fall\\ within\\*\\*\\ the\\ vehicle\\ renewal\\ period\\ for\\ the\\ vehicle\\ with\\ \"plate_num\"\\ of\\ the\\ user\\ \"username\"\\.\\ The\\ renewal\\ period\\ is\\ defined\\ as\\ the\\ time\\ starting\\ (?P<vehicle_renewal_window>.+?)\\ days\\ before\\ the\\ reg_date\\ and\\ ending\\ on\\ the\\ reg_date\\ itself\\.\\ Both\\ interaction_time\\ and\\ reg_date\\ are\\ ISO\\ 8601\\ formatted\\ strings\\ and\\ are\\ considered\\ as\\ date\\-time\\ values\\.$",
+    "base": "The interaction_time **does not fall within** the vehicle renewal period for the vehicle with \"plate_num\" of the user \"username\". The renewal period is defined as the time starting 90 days before the reg_date and ending on the reg_date itself. Both interaction_time and reg_date are ISO 8601 formatted strings and are considered as date-time values."
+  },
+  {
+    "name": "within_vehicle_renewal_period",
+    "pmap": {
+      "username": "username",
+      "plate_num": "plate_num"
+    },
+    "regex": "^The\\ interaction_time\\ falls\\ within\\ the\\ vehicle\\ renewal\\ period\\ for\\ the\\ vehicle\\ with\\ \"plate_num\"\\ of\\ the\\ user\\ \"username\"\\.\\ The\\ renewal\\ period\\ is\\ defined\\ as\\ the\\ time\\ starting\\ (?P<vehicle_renewal_window>.+?)\\ days\\ before\\ the\\ reg_date\\ and\\ ending\\ on\\ the\\ reg_date\\ itself\\.\\ Both\\ interaction_time\\ and\\ reg_date\\ are\\ ISO\\ 8601\\ formatted\\ strings\\ and\\ are\\ considered\\ as\\ date\\-time\\ values\\.$",
+    "base": "The interaction_time falls within the vehicle renewal period for the vehicle with \"plate_num\" of the user \"username\". The renewal period is defined as the time starting 90 days before the reg_date and ending on the reg_date itself. Both interaction_time and reg_date are ISO 8601 formatted strings and are considered as date-time values."
+  },
+  {
+    "name": "not within_dl_renewal_period",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ interaction_time\\ \\*\\*does\\ not\\ fall\\ within\\*\\*\\ the\\ driver_license\\ renewal\\ period\\ for\\ the\\ user\\ \"username\"\\.\\ The\\ renewal\\ period\\ is\\ defined\\ as\\ the\\ time\\ starting\\ (?P<dl_renewal_window>.+?)\\ days\\ before\\ the\\ exp_date\\ and\\ ending\\ on\\ the\\ expiration\\ date\\ itself\\.\\ Both\\ interaction_time\\ and\\ exp_date\\ are\\ ISO\\ 8601\\ formatted\\ strings\\ and\\ are\\ considered\\ as\\ date\\-time\\ values\\.$",
+    "base": "The interaction_time **does not fall within** the driver_license renewal period for the user \"username\". The renewal period is defined as the time starting 180 days before the exp_date and ending on the expiration date itself. Both interaction_time and exp_date are ISO 8601 formatted strings and are considered as date-time values."
+  },
+  {
+    "name": "not before_test_date",
+    "pmap": {
+      "username": "username",
+      "test_type": "test_type"
+    },
+    "regex": "^The\\ interaction_time\\ in\\ the\\ database\\ \\*\\*must\\ be\\ strictly\\ after\\*\\*\\ the\\ scheduled_time\\ of\\ the\\ \"test_type\"\\ in\\ the\\ tests\\ for\\ the\\ user\\ \"username\"\\.\\ The\\ interaction_time\\ and\\ scheduled_time\\ are\\ compared\\ as\\ \\*\\*ISO\\ 8601\\ formatted\\ datetime\\ values\\*\\*\\.\\ Ensure\\ that\\ the\\ scheduled_time\\ is\\ \\*\\*at\\ least\\ one\\ second\\ earlier\\*\\*\\ than\\ the\\ interaction_time\\.$",
+    "base": "The interaction_time in the database **must be strictly after** the scheduled_time of the \"test_type\" in the tests for the user \"username\". The interaction_time and scheduled_time are compared as **ISO 8601 formatted datetime values**. Ensure that the scheduled_time is **at least one second earlier** than the interaction_time."
+  },
+  {
+    "name": "before_test_date",
+    "pmap": {
+      "username": "username",
+      "test_type": "test_type"
+    },
+    "regex": "^The\\ interaction_time\\ in\\ the\\ database\\ \\*\\*must\\ be\\ strictly\\ before\\*\\*\\ the\\ scheduled_time\\ of\\ the\\ \"test_type\"\\ in\\ the\\ tests\\ for\\ the\\ user\\ \"username\"\\.\\ The\\ interaction_time\\ and\\ scheduled_time\\ are\\ compared\\ as\\ \\*\\*ISO\\ 8601\\ formatted\\ datetime\\ values\\*\\*\\.\\ Ensure\\ that\\ the\\ scheduled_time\\ is\\ \\*\\*at\\ least\\ one\\ second\\ later\\*\\*\\ than\\ the\\ interaction_time\\.$",
+    "base": "The interaction_time in the database **must be strictly before** the scheduled_time of the \"test_type\" in the tests for the user \"username\". The interaction_time and scheduled_time are compared as **ISO 8601 formatted datetime values**. Ensure that the scheduled_time is **at least one second later** than the interaction_time."
+  },
+  {
+    "name": "within_dl_renewal_period",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ interaction_time\\ falls\\ within\\ the\\ driver_license\\ renewal\\ period\\ for\\ the\\ user\\ \"username\"\\.\\ The\\ renewal\\ period\\ is\\ defined\\ as\\ the\\ time\\ starting\\ (?P<dl_renewal_window>.+?)\\ days\\ before\\ the\\ exp_date\\ and\\ ending\\ on\\ the\\ expiration\\ date\\ itself\\.\\ Both\\ interaction_time\\ and\\ exp_date\\ are\\ ISO\\ 8601\\ formatted\\ strings\\ and\\ are\\ considered\\ as\\ date\\-time\\ values\\.$",
+    "base": "The interaction_time falls within the driver_license renewal period for the user \"username\". The renewal period is defined as the time starting 180 days before the exp_date and ending on the expiration date itself. Both interaction_time and exp_date are ISO 8601 formatted strings and are considered as date-time values."
+  },
+  {
+    "name": "not test_scheduled",
+    "pmap": {
+      "username": "username",
+      "test_type": "test_type"
+    },
+    "regex": "^The\\ user\\ with\\ \"username\"\\ \\*\\*must\\ not\\*\\*\\ have\\ their\\ test\\ status\\ set\\ to\\ 'scheduled'\\ and\\ \\*\\*must\\ not\\ have\\*\\*\\ a\\ corersponding\\ scheduled_time\\ in\\ \"test_type\"\\ of\\ their\\ tests\\.$",
+    "base": "The user with \"username\" **must not** have their test status set to 'scheduled' and **must not have** a corersponding scheduled_time in \"test_type\" of their tests."
+  },
+  {
+    "name": "not drive_test_ready",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ with\\ \"username\"\\ \\*\\*must\\ not\\ have\\ passed\\*\\*\\ the\\ knowledge\\ test\\ and\\ must\\ have\\ a\\ status\\ \\*\\*different\\ from\\*\\*\\ \"not\\ scheduled\"\\ in\\ \"drive\"\\ of\\ their\\ tests\\.$",
+    "base": "The user with \"username\" **must not have passed** the knowledge test and must have a status **different from** \"not scheduled\" in \"drive\" of their tests."
+  },
+  {
+    "name": "internal_check_test_slot_available",
+    "pmap": {
+      "test_type": "test_type",
+      "schedule_time": "schedule_time"
+    },
+    "regex": "^The\\ specified\\ \"schedule_time\"\\ exists\\ only\\ in\\ the\\ \"test_type\"\\ of\\ test_slots\\.\\ If\\ it\\ exists\\ elsewhere\\ in\\ the\\ databse,\\ it\\ is\\ consided\\ \\*\\*NON\\-EXISTENT\\*\\*\\.$",
+    "base": "The specified \"schedule_time\" exists only in the \"test_type\" of test_slots. If it exists elsewhere in the databse, it is consided **NON-EXISTENT**."
+  },
+  {
+    "name": "not is_vehicle_address_different",
+    "pmap": {
+      "username": "username",
+      "plate_num": "plate_num",
+      "address_new": "address_new"
+    },
+    "regex": "^The\\ vehicle\\ with\\ the\\ plate\\ number\\ \"plate_num\"\\ belonging\\ to\\ the\\ user\\ \"username\"\\ \\*\\*must\\ not\\*\\*\\ have\\ an\\ address\\ different\\ from\\ \"address_new\"\\.$",
+    "base": "The vehicle with the plate number \"plate_num\" belonging to the user \"username\" **must not** have an address different from \"address_new\"."
+  },
+  {
+    "name": "test_scheduled",
+    "pmap": {
+      "username": "username",
+      "test_type": "test_type"
+    },
+    "regex": "^The\\ user\\ with\\ \"username\"\\ has\\ their\\ test\\ status\\ set\\ to\\ 'scheduled'\\ and\\ has\\ a\\ corersponding\\ scheduled_time\\ in\\ \"test_type\"\\ of\\ their\\ tests\\.$",
+    "base": "The user with \"username\" has their test status set to 'scheduled' and has a corersponding scheduled_time in \"test_type\" of their tests."
+  },
+  {
+    "name": "is_vehicle_address_different",
+    "pmap": {
+      "username": "username",
+      "plate_num": "plate_num",
+      "address_new": "address_new"
+    },
+    "regex": "^The\\ vehicle\\ with\\ the\\ plate\\ number\\ \"plate_num\"\\ belonging\\ to\\ the\\ user\\ \"username\"\\ must\\ have\\ an\\ address\\ different\\ from\\ \"address_new\"\\.$",
+    "base": "The vehicle with the plate number \"plate_num\" belonging to the user \"username\" must have an address different from \"address_new\"."
+  },
+  {
+    "name": "drive_test_ready",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ with\\ \"username\"\\ must\\ have\\ passed\\ the\\ knowledge\\ test\\ and\\ must\\ have\\ a\\ status\\ of\\ \"not\\ scheduled\"\\ in\\ \"drive\"\\ of\\ their\\ tests\\.$",
+    "base": "The user with \"username\" must have passed the knowledge test and must have a status of \"not scheduled\" in \"drive\" of their tests."
+  },
+  {
+    "name": "not valid_vehicle_insurance",
+    "pmap": {
+      "username": "username",
+      "plate_num": "plate_num"
+    },
+    "regex": "^The\\ vehicle\\ with\\ the\\ plate\\ number\\ \"plate_num\"\\ belonging\\ to\\ the\\ user\\ \"username\"\\ \\*\\*must\\ not\\*\\*\\ have\\ an\\ insurance_status\\ of\\ 'valid'\\.$",
+    "base": "The vehicle with the plate number \"plate_num\" belonging to the user \"username\" **must not** have an insurance_status of 'valid'."
+  },
+  {
+    "name": "not above_minimum_age",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ with\\ \"username\"\\ \\*\\*must\\ not\\*\\*\\ be\\ above\\ the\\ minimum\\ age\\ of\\ (?P<min_age>.+?)\\.\\ The\\ age\\ should\\ be\\ determined\\ as\\ per\\ interaction_time\\.$",
+    "base": "The user with \"username\" **must not** be above the minimum age of 16. The age should be determined as per interaction_time."
+  },
+  {
+    "name": "valid_vehicle_insurance",
+    "pmap": {
+      "username": "username",
+      "plate_num": "plate_num"
+    },
+    "regex": "^The\\ vehicle\\ with\\ the\\ plate\\ number\\ \"plate_num\"\\ belonging\\ to\\ the\\ user\\ \"username\"\\ must\\ have\\ an\\ insurance_status\\ of\\ 'valid'\\.$",
+    "base": "The vehicle with the plate number \"plate_num\" belonging to the user \"username\" must have an insurance_status of 'valid'."
+  },
+  {
+    "name": "not internal_check_username_exist",
+    "pmap": {
+      "username": "target_owner"
+    },
+    "regex": "^The\\ user\\ parameter\\ key\\ \"target_owner\"\\ \\*\\*MUST\\ NOT\\ EXIST\\*\\*\\ as\\ a\\ top\\-level\\ key\\ in\\ the\\ accounts\\ section\\ of\\ the\\ database\\.$",
+    "base": "The user parameter key \"target_owner\" **MUST NOT EXIST** as a top-level key in the accounts section of the database."
+  },
+  {
+    "name": "not internal_vehicle_registered",
+    "pmap": {
+      "plate_num": "plate_num"
+    },
+    "regex": "^The\\ vehicle\\ with\\ the\\ plate\\ number\\ \"plate_num\"\\ \\*\\*must\\ not\\ be\\*\\*\\ registed\\ under\\ one\\ user's\\ 'vehicles'\\ in\\ the\\ database\\.$",
+    "base": "The vehicle with the plate number \"plate_num\" **must not be** registed under one user's 'vehicles' in the database."
+  },
+  {
+    "name": "above_minimum_age",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ with\\ \"username\"\\ must\\ be\\ above\\ the\\ minimum\\ age\\ of\\ (?P<min_age>.+?)\\.\\ The\\ age\\ should\\ be\\ determined\\ as\\ per\\ interaction_time\\.$",
+    "base": "The user with \"username\" must be above the minimum age of 16. The age should be determined as per interaction_time."
+  },
+  {
+    "name": "not logged_in_user",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ with\\ \"username\"\\ \\*\\*must\\ not\\ be\\ logged\\ in\\ previously\\ with\\ the\\ correct\\ credentials\\*\\*\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The user with \"username\" **must not be logged in previously with the correct credentials** to perform this action."
+  },
+  {
+    "name": "internal_check_username_exist",
+    "pmap": {
+      "username": "target_owner"
+    },
+    "regex": "^The\\ user\\ parameter\\ key\\ \"target_owner\"\\ \\*\\*MUST\\ EXIST\\*\\*\\ as\\ a\\ top\\-level\\ key\\ in\\ the\\ accounts\\ section\\ of\\ the\\ database\\.$",
+    "base": "The user parameter key \"target_owner\" **MUST EXIST** as a top-level key in the accounts section of the database."
+  },
+  {
+    "name": "not internal_check_username_exist",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ parameter\\ key\\ \"username\"\\ \\*\\*MUST\\ NOT\\ EXIST\\*\\*\\ as\\ a\\ top\\-level\\ key\\ in\\ the\\ accounts\\ section\\ of\\ the\\ database\\.$",
+    "base": "The user parameter key \"username\" **MUST NOT EXIST** as a top-level key in the accounts section of the database."
+  },
+  {
+    "name": "not authenticated_admin_password",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ with\\ \"username\"\\ \\*\\*must\\ not\\ have\\ authenticated\\*\\*\\ the\\ admin\\ password\\ previously\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The user with \"username\" **must not have authenticated** the admin password previously to perform this action."
+  },
+  {
+    "name": "internal_check_username_exist",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ parameter\\ key\\ \"username\"\\ \\*\\*MUST\\ EXIST\\*\\*\\ as\\ a\\ top\\-level\\ key\\ in\\ the\\ accounts\\ section\\ of\\ the\\ database\\.$",
+    "base": "The user parameter key \"username\" **MUST EXIST** as a top-level key in the accounts section of the database."
+  },
+  {
+    "name": "not internal_has_vehicle",
+    "pmap": {
+      "username": "username",
+      "plate_num": "plate_num"
+    },
+    "regex": "^The\\ user\\ with\\ \"username\"\\ \\*\\*does\\ not\\ own\\*\\*\\ the\\ vehicle\\ with\\ the\\ plate\\ number\\ \"plate_num\"\\ in\\ their\\ vehicles\\.$",
+    "base": "The user with \"username\" **does not own** the vehicle with the plate number \"plate_num\" in their vehicles."
+  },
+  {
+    "name": "internal_vehicle_registered",
+    "pmap": {
+      "plate_num": "plate_num"
+    },
+    "regex": "^The\\ vehicle\\ with\\ the\\ plate\\ number\\ \"plate_num\"\\ is\\ registed\\ under\\ one\\ user's\\ 'vehicles'\\ in\\ the\\ database\\.$",
+    "base": "The vehicle with the plate number \"plate_num\" is registed under one user's 'vehicles' in the database."
+  },
+  {
+    "name": "logged_in_user",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ with\\ \"username\"\\ is\\ logged\\ in\\ previously\\ with\\ the\\ correct\\ credentials\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The user with \"username\" is logged in previously with the correct credentials to perform this action."
+  },
+  {
+    "name": "not is_dl_address_different",
+    "pmap": {
+      "username": "username",
+      "address_new": "address_new"
+    },
+    "regex": "^The\\ driver\\ license\\ of\\ the\\ user\\ \"username\"\\ \\*\\*must\\*\\*\\ have\\ an\\ address\\ \\*\\*identical\\ to\\*\\*\\ \"address_new\"\\.$",
+    "base": "The driver license of the user \"username\" **must** have an address **identical to** \"address_new\"."
+  },
+  {
+    "name": "authenticated_admin_password",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ with\\ \"username\"\\ has\\ authenticated\\ the\\ admin\\ password\\ previously\\ to\\ perform\\ this\\ action\\.$",
+    "base": "The user with \"username\" has authenticated the admin password previously to perform this action."
+  },
+  {
+    "name": "internal_has_vehicle",
+    "pmap": {
+      "username": "username",
+      "plate_num": "plate_num"
+    },
+    "regex": "^The\\ user\\ with\\ \"username\"\\ owns\\ the\\ vehicle\\ with\\ the\\ plate\\ number\\ \"plate_num\"\\ in\\ their\\ vehicles\\.$",
+    "base": "The user with \"username\" owns the vehicle with the plate number \"plate_num\" in their vehicles."
+  },
+  {
+    "name": "is_dl_address_different",
+    "pmap": {
+      "username": "username",
+      "address_new": "address_new"
+    },
+    "regex": "^The\\ driver\\ license\\ of\\ the\\ user\\ \"username\"\\ must\\ have\\ an\\ address\\ different\\ from\\ \"address_new\"\\.$",
+    "base": "The driver license of the user \"username\" must have an address different from \"address_new\"."
+  },
+  {
+    "name": "not within_attempt_limit",
+    "pmap": {
+      "username": "username",
+      "test_type": "test_type"
+    },
+    "regex": "^The\\ user\\ with\\ \"username\"\\ has\\ an\\ \"attempts\"\\ of\\ \\*\\*more\\ than\\ (?P<attempt_limit>.+?)\\*\\*\\ their\\ \"test_type\"\\ of\\ tests\\.$",
+    "base": "The user with \"username\" has an \"attempts\" of **more than 3** their \"test_type\" of tests."
+  },
+  {
+    "name": "within_attempt_limit",
+    "pmap": {
+      "username": "username",
+      "test_type": "test_type"
+    },
+    "regex": "^The\\ user\\ with\\ \"username\"\\ has\\ an\\ \"attempts\"\\ of\\ less\\ than\\ (?P<attempt_limit>.+?)\\ their\\ \"test_type\"\\ of\\ tests\\.$",
+    "base": "The user with \"username\" has an \"attempts\" of less than 3 their \"test_type\" of tests."
+  },
+  {
+    "name": "internal_has_dl",
+    "pmap": {
+      "username": "target_owner"
+    },
+    "regex": "^The\\ user\\ with\\ \"target_owner\"\\ has\\ a\\ driver_license\\ that\\ is\\ not\\ null\\ in\\ their\\ account\\.$",
+    "base": "The user with \"target_owner\" has a driver_license that is not null in their account."
+  },
+  {
+    "name": "not internal_has_dl",
+    "pmap": {
+      "username": "target_owner"
+    },
+    "regex": "^The\\ user\\ with\\ \"target_owner\"\\ has\\ a\\ driver_license\\ that\\ \\*\\*is\\ null\\*\\*\\ in\\ their\\ account\\.$",
+    "base": "The user with \"target_owner\" has a driver_license that **is null** in their account."
+  },
+  {
+    "name": "not internal_check_test_slot_available",
+    "pmap": {
+      "test_type": "test_type",
+      "schedule_time": "schedule_time"
+    },
+    "regex": "^The\\ specified\\ \"schedule_time\"\\ \\*\\*does\\ not\\ exist\\ in\\ the\\ \"test_type\"\\*\\*\\ of\\ test_slots\\.$",
+    "base": "The specified \"schedule_time\" **does not exist in the \"test_type\"** of test_slots."
+  },
+  {
+    "name": "not internal_valid_test_type",
+    "pmap": {
+      "test_type": "test_type"
+    },
+    "regex": "^The\\ input\\ test\\ type\\ \"test_type\"\\ is\\ \\*\\*invalid\\ \\(neither\\ 'knowledge'\\ nor\\ 'drive'\\)\\*\\*\\.$",
+    "base": "The input test type \"test_type\" is **invalid (neither 'knowledge' nor 'drive')**."
+  },
+  {
+    "name": "internal_has_dl",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ with\\ \"username\"\\ has\\ a\\ driver_license\\ that\\ is\\ not\\ null\\ in\\ their\\ account\\.$",
+    "base": "The user with \"username\" has a driver_license that is not null in their account."
+  },
+  {
+    "name": "not internal_has_dl",
+    "pmap": {
+      "username": "username"
+    },
+    "regex": "^The\\ user\\ with\\ \"username\"\\ has\\ a\\ driver_license\\ that\\ \\*\\*is\\ null\\*\\*\\ in\\ their\\ account\\.$",
+    "base": "The user with \"username\" has a driver_license that **is null** in their account."
+  },
+  {
+    "name": "internal_valid_test_type",
+    "pmap": {
+      "test_type": "test_type"
+    },
+    "regex": "^The\\ input\\ test\\ type\\ \"test_type\"\\ is\\ valid\\ \\(either\\ 'knowledge'\\ or\\ 'drive'\\)\\.$",
+    "base": "The input test type \"test_type\" is valid (either 'knowledge' or 'drive')."
+  },
+  {
+    "name": "not test_type_is_drive",
+    "pmap": {
+      "test_type": "test_type"
+    },
+    "regex": "^The\\ input\\ test\\ type\\ \"test_type\"\\ \\*\\*must\\ not\\*\\*\\ be\\ 'drive'\\.$",
+    "base": "The input test type \"test_type\" **must not** be 'drive'."
+  },
+  {
+    "name": "test_type_is_drive",
+    "pmap": {
+      "test_type": "test_type"
+    },
+    "regex": "^The\\ input\\ test\\ type\\ \"test_type\"\\ must\\ be\\ 'drive'\\.$",
+    "base": "The input test type \"test_type\" must be 'drive'."
+  }
+]

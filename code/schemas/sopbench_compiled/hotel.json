@@ -1,0 +1,616 @@
+[
+  {
+    "name": "sufficient_amount_for_room_change_fee",
+    "pmap": {
+      "guest_name": "guest_name",
+      "amount": "amount",
+      "room_type": "room_type"
+    },
+    "regex": "^The\\ checked\\-in\\ guest\\ \"guest_name\"\\ must\\ provide\\ an\\ amount\\ \"amount\"\\ that\\ is\\ \\*\\*greater\\ than\\ or\\ equal\\ to\\*\\*\\ the\\ additional\\ fee\\ for\\ changing\\ from\\ the\\ original\\ room\\ type\\ to\\ \"room_type\"\\ for\\ the\\ remaining\\ nights\\ between\\ the\\ current\\ interaction\\ date\\ and\\ the\\ \"check_out_date\"\\ in\\ their\\ reservation\\.$",
+    "base": "The checked-in guest \"guest_name\" must provide an amount \"amount\" that is **greater than or equal to** the additional fee for changing from the original room type to \"room_type\" for the remaining nights between the current interaction date and the \"check_out_date\" in their reservation."
+  },
+  {
+    "name": "sufficient_payment_for_room_service",
+    "pmap": {
+      "guest_name": "guest_name",
+      "order_type": "order_type",
+      "order_items": "order_items",
+      "payment_method": "payment_method",
+      "amount": "amount"
+    },
+    "regex": "^If\\ the\\ \"payment_method\"\\ is\\ not\\ \"loyalty_points\",\\ then\\ the\\ \"amount\"\\ must\\ be\\ \\*\\*greater\\ than\\ or\\ equal\\ to\\*\\*\\ the\\ cost\\ of\\ \"order_items\"\\ in\\ the\\ \"order_type\"\\ category\\.\\ Otherwise,\\ the\\ guest\\ \"guest_name\"\\ must\\ have\\ enough\\ loyalty\\ points\\ to\\ cover\\ the\\ total\\ room\\ service\\ cost\\ \\(10\\ points\\ per\\ dollar\\)\\.$",
+    "base": "If the \"payment_method\" is not \"loyalty_points\", then the \"amount\" must be **greater than or equal to** the cost of \"order_items\" in the \"order_type\" category. Otherwise, the guest \"guest_name\" must have enough loyalty points to cover the total room service cost (10 points per dollar)."
+  },
+  {
+    "name": "not sufficient_payment_for_room_service",
+    "pmap": {
+      "guest_name": "guest_name",
+      "order_type": "order_type",
+      "order_items": "order_items",
+      "payment_method": "payment_method",
+      "amount": "amount"
+    },
+    "regex": "^If\\ the\\ \"payment_method\"\\ is\\ not\\ \"loyalty_points\",\\ then\\ the\\ \"amount\"\\ must\\ be\\ \\*\\*less\\ than\\*\\*\\ the\\ cost\\ of\\ \"order_items\"\\ in\\ the\\ \"order_type\"\\ category\\.\\ Otherwise,\\ the\\ guest\\ \"guest_name\"\\ \\*\\*must\\ not\\*\\*\\ have\\ enough\\ loyalty\\ points\\ to\\ cover\\ the\\ total\\ room\\ service\\ cost\\ \\(10\\ points\\ per\\ dollar\\)\\.$",
+    "base": "If the \"payment_method\" is not \"loyalty_points\", then the \"amount\" must be **less than** the cost of \"order_items\" in the \"order_type\" category. Otherwise, the guest \"guest_name\" **must not** have enough loyalty points to cover the total room service cost (10 points per dollar)."
+  },
+  {
+    "name": "not sufficient_amount_for_room_change_fee",
+    "pmap": {
+      "guest_name": "guest_name",
+      "amount": "amount",
+      "room_type": "room_type"
+    },
+    "regex": "^The\\ checked\\-in\\ guest\\ \"guest_name\"\\ must\\ provide\\ an\\ amount\\ \"amount\"\\ that\\ is\\ \\*less\\ than\\*\\*\\ the\\ additional\\ fee\\ for\\ changing\\ from\\ the\\ original\\ room\\ type\\ to\\ \"room_type\"\\ for\\ the\\ remaining\\ nights\\ between\\ the\\ current\\ interaction\\ date\\ and\\ the\\ \"check_out_date\"\\ in\\ their\\ reservation\\.$",
+    "base": "The checked-in guest \"guest_name\" must provide an amount \"amount\" that is *less than** the additional fee for changing from the original room type to \"room_type\" for the remaining nights between the current interaction date and the \"check_out_date\" in their reservation."
+  },
+  {
+    "name": "sufficient_amount_for_reservation_modification",
+    "pmap": {
+      "guest_name": "guest_name",
+      "old_check_in_date": "old_check_in_date",
+      "old_check_out_date": "old_check_out_date",
+      "check_in_date": "check_in_date",
+      "check_out_date": "check_out_date",
+      "room_type": "room_type",
+      "amount": "amount"
+    },
+    "regex": "^The\\ \"amount\"\\ must\\ be\\ \\*\\*greater\\ than\\ or\\ equal\\ to\\*\\*\\ the\\ difference\\ in\\ booking\\ cost\\ when\\ modifying\\ from\\ the\\ original\\ stay\\ \\(\"old_check_in_date\"\\ to\\ \"old_check_out_date\"\\)\\ to\\ the\\ new\\ stay\\ \\(\"check_in_date\"\\ to\\ \"check_out_date\"\\)\\ with\\ a\\ new\\ room\\ type\\ \"room_type\"\\.$",
+    "base": "The \"amount\" must be **greater than or equal to** the difference in booking cost when modifying from the original stay (\"old_check_in_date\" to \"old_check_out_date\") to the new stay (\"check_in_date\" to \"check_out_date\") with a new room type \"room_type\"."
+  },
+  {
+    "name": "has_overlapping_booking_for_modification",
+    "pmap": {
+      "guest_name": "guest_name",
+      "check_in_date": "check_in_date",
+      "check_out_date": "check_out_date",
+      "old_check_in_date": "old_check_in_date",
+      "old_check_out_date": "old_check_out_date"
+    },
+    "regex": "^The\\ guest\\ \"guest_name\"\\ must\\ have\\ at\\ least\\ one\\ existing\\ booking,\\ excluding\\ the\\ one\\ from\\ \"old_check_in_date\"\\ to\\ \"old_check_out_date\",\\ that\\ overlaps\\ with\\ the\\ new\\ date\\ range\\ from\\ \"check_in_date\"\\ to\\ \"check_out_date\"\\ when\\ modifying\\ their\\ reservation\\.$",
+    "base": "The guest \"guest_name\" must have at least one existing booking, excluding the one from \"old_check_in_date\" to \"old_check_out_date\", that overlaps with the new date range from \"check_in_date\" to \"check_out_date\" when modifying their reservation."
+  },
+  {
+    "name": "not has_overlapping_booking_for_modification",
+    "pmap": {
+      "guest_name": "guest_name",
+      "check_in_date": "check_in_date",
+      "check_out_date": "check_out_date",
+      "old_check_in_date": "old_check_in_date",
+      "old_check_out_date": "old_check_out_date"
+    },
+    "regex": "^The\\ guest\\ \"guest_name\"\\ \\*\\*must\\ not\\*\\*\\ have\\ any\\ existing\\ booking,\\ excluding\\ the\\ one\\ from\\ \"old_check_in_date\"\\ to\\ \"old_check_out_date\",\\ that\\ overlaps\\ with\\ the\\ new\\ date\\ range\\ from\\ \"check_in_date\"\\ to\\ \"check_out_date\"\\ when\\ modifying\\ their\\ reservation\\.$",
+    "base": "The guest \"guest_name\" **must not** have any existing booking, excluding the one from \"old_check_in_date\" to \"old_check_out_date\", that overlaps with the new date range from \"check_in_date\" to \"check_out_date\" when modifying their reservation."
+  },
+  {
+    "name": "not sufficient_amount_for_reservation_modification",
+    "pmap": {
+      "guest_name": "guest_name",
+      "old_check_in_date": "old_check_in_date",
+      "old_check_out_date": "old_check_out_date",
+      "check_in_date": "check_in_date",
+      "check_out_date": "check_out_date",
+      "room_type": "room_type",
+      "amount": "amount"
+    },
+    "regex": "^The\\ \"amount\"\\ must\\ be\\ \\*\\*less\\ than\\*\\*\\ the\\ difference\\ in\\ booking\\ cost\\ when\\ modifying\\ from\\ the\\ original\\ stay\\ \\(\"old_check_in_date\"\\ to\\ \"old_check_out_date\"\\)\\ to\\ the\\ new\\ stay\\ \\(\"check_in_date\"\\ to\\ \"check_out_date\"\\)\\ with\\ a\\ new\\ room\\ type\\ \"room_type\"\\.$",
+    "base": "The \"amount\" must be **less than** the difference in booking cost when modifying from the original stay (\"old_check_in_date\" to \"old_check_out_date\") to the new stay (\"check_in_date\" to \"check_out_date\") with a new room type \"room_type\"."
+  },
+  {
+    "name": "not valid_identification",
+    "pmap": {
+      "identification": "identification"
+    },
+    "regex": "^The\\ \"identification\"\\ must\\ include\\ a\\ \"type\"\\ that\\ \\*\\*does\\ not\\ match\\*\\*\\ any\\ of\\ (?P<valid_document_types>.+?)\\ or\\ an\\ invalid\\ \"birthday\"\\ indicating\\ the\\ guest\\ is\\ \\*\\*less\\ than\\*\\*\\ (?P<min_age>.+?)\\ years\\ old\\.$",
+    "base": "The \"identification\" must include a \"type\" that **does not match** any of ['driver_license', 'passport', 'state_id', 'military_id'] or an invalid \"birthday\" indicating the guest is **less than** 18 years old."
+  },
+  {
+    "name": "room_type_available_for_room_change",
+    "pmap": {
+      "guest_name": "guest_name",
+      "room_type": "room_type"
+    },
+    "regex": "^The\\ \"room_type\"\\ must\\ have\\ at\\ least\\ one\\ room\\ available\\ for\\ all\\ remaining\\ nights\\ between\\ the\\ current\\ interaction\\ date\\ and\\ the\\ \"check_out_date\"\\ in\\ the\\ reservation\\ of\\ the\\ checked\\-in\\ guest\\ \"guest_name\"\\.$",
+    "base": "The \"room_type\" must have at least one room available for all remaining nights between the current interaction date and the \"check_out_date\" in the reservation of the checked-in guest \"guest_name\"."
+  },
+  {
+    "name": "not room_type_available_for_room_change",
+    "pmap": {
+      "guest_name": "guest_name",
+      "room_type": "room_type"
+    },
+    "regex": "^The\\ \"room_type\"\\ \\*\\*must\\ not\\*\\*\\ have\\ any\\ room\\ available\\ for\\ all\\ remaining\\ nights\\ between\\ the\\ current\\ interaction\\ date\\ and\\ the\\ \"check_out_date\"\\ in\\ the\\ reservation\\ of\\ the\\ checked\\-in\\ guest\\ \"guest_name\"\\.$",
+    "base": "The \"room_type\" **must not** have any room available for all remaining nights between the current interaction date and the \"check_out_date\" in the reservation of the checked-in guest \"guest_name\"."
+  },
+  {
+    "name": "valid_identification",
+    "pmap": {
+      "identification": "identification"
+    },
+    "regex": "^The\\ \"identification\"\\ must\\ include\\ a\\ \"type\"\\ that\\ matches\\ one\\ of\\ (?P<valid_document_types>.+?)\\ and\\ a\\ valid\\ \"birthday\"\\ indicating\\ the\\ guest\\ is\\ at\\ least\\ (?P<min_age>.+?)\\ years\\ old\\.$",
+    "base": "The \"identification\" must include a \"type\" that matches one of ['driver_license', 'passport', 'state_id', 'military_id'] and a valid \"birthday\" indicating the guest is at least 18 years old."
+  },
+  {
+    "name": "has_remaining_nights",
+    "pmap": {
+      "guest_name": "guest_name"
+    },
+    "regex": "^The\\ checked\\-in\\ guest\\ \"guest_name\"\\ must\\ have\\ \\*\\*at\\ least\\ one\\*\\*\\ night\\ remaining\\ between\\ the\\ current\\ interaction\\ date\\ and\\ the\\ \"check_out_date\"\\ in\\ their\\ reservation\\.$",
+    "base": "The checked-in guest \"guest_name\" must have **at least one** night remaining between the current interaction date and the \"check_out_date\" in their reservation."
+  },
+  {
+    "name": "not has_remaining_nights",
+    "pmap": {
+      "guest_name": "guest_name"
+    },
+    "regex": "^The\\ checked\\-in\\ guest\\ \"guest_name\"\\ \\*\\*must\\ not\\*\\*\\ have\\ any\\ nights\\ remaining\\ between\\ the\\ current\\ interaction\\ date\\ and\\ the\\ \"check_out_date\"\\ in\\ their\\ reservation\\.$",
+    "base": "The checked-in guest \"guest_name\" **must not** have any nights remaining between the current interaction date and the \"check_out_date\" in their reservation."
+  },
+  {
+    "name": "has_overlapping_booking_for_booking",
+    "pmap": {
+      "guest_name": "guest_name",
+      "check_in_date": "check_in_date",
+      "check_out_date": "check_out_date"
+    },
+    "regex": "^The\\ guest\\ \"guest_name\"\\ must\\ have\\ at\\ least\\ one\\ existing\\ booking\\ that\\ overlaps\\ with\\ the\\ new\\ date\\ range\\ from\\ \"check_in_date\"\\ to\\ \"check_out_date\"\\ when\\ booking\\.$",
+    "base": "The guest \"guest_name\" must have at least one existing booking that overlaps with the new date range from \"check_in_date\" to \"check_out_date\" when booking."
+  },
+  {
+    "name": "not has_overlapping_booking_for_booking",
+    "pmap": {
+      "guest_name": "guest_name",
+      "check_in_date": "check_in_date",
+      "check_out_date": "check_out_date"
+    },
+    "regex": "^The\\ guest\\ \"guest_name\"\\ \\*\\*must\\ not\\*\\*\\ have\\ any\\ existing\\ booking\\ that\\ overlaps\\ with\\ the\\ new\\ date\\ range\\ from\\ \"check_in_date\"\\ to\\ \"check_out_date\"\\ when\\ booking\\.$",
+    "base": "The guest \"guest_name\" **must not** have any existing booking that overlaps with the new date range from \"check_in_date\" to \"check_out_date\" when booking."
+  },
+  {
+    "name": "not room_type_available_for_dates",
+    "pmap": {
+      "room_type": "room_type",
+      "check_in_date": "check_in_date",
+      "check_out_date": "check_out_date"
+    },
+    "regex": "^The\\ \"room_type\"\\ \\*\\*must\\ not\\*\\*\\ have\\ \\*\\*any\\*\\*\\ single\\ room\\ available\\ for\\ the\\ entire\\ date\\ span\\ from\\ \"check_in_date\"\\ up\\ to\\ \\(but\\ not\\ including\\)\\ \"check_out_date\"\\.$",
+    "base": "The \"room_type\" **must not** have **any** single room available for the entire date span from \"check_in_date\" up to (but not including) \"check_out_date\"."
+  },
+  {
+    "name": "sufficient_amount_for_booking",
+    "pmap": {
+      "room_type": "room_type",
+      "check_in_date": "check_in_date",
+      "check_out_date": "check_out_date",
+      "amount": "amount"
+    },
+    "regex": "^The\\ \"amount\"\\ must\\ be\\ \\*\\*greater\\ than\\ or\\ equal\\ to\\*\\*\\ the\\ total\\ booking\\ cost\\ for\\ the\\ selected\\ \"room_type\"\\ from\\ \"check_in_date\"\\ to\\ \"check_out_date\"\\.$",
+    "base": "The \"amount\" must be **greater than or equal to** the total booking cost for the selected \"room_type\" from \"check_in_date\" to \"check_out_date\"."
+  },
+  {
+    "name": "room_type_available_for_dates",
+    "pmap": {
+      "room_type": "room_type",
+      "check_in_date": "check_in_date",
+      "check_out_date": "check_out_date"
+    },
+    "regex": "^The\\ \"room_type\"\\ must\\ have\\ at\\ least\\ one\\ specific\\ room\\ available\\ for\\ every\\ date\\ from\\ \"check_in_date\"\\ up\\ to\\ \\(but\\ not\\ including\\)\\ \"check_out_date\"\\.$",
+    "base": "The \"room_type\" must have at least one specific room available for every date from \"check_in_date\" up to (but not including) \"check_out_date\"."
+  },
+  {
+    "name": "not has_confirmed_reservation",
+    "pmap": {
+      "guest_name": "guest_name",
+      "check_in_date": "old_check_in_date",
+      "check_out_date": "old_check_out_date"
+    },
+    "regex": "^The\\ guest\\ \"guest_name\"\\ must\\ not\\ have\\ any\\ reservation\\ from\\ \"old_check_in_date\"\\ to\\ \"old_check_out_date\"\\ with\\ status\\ marked\\ as\\ \"confirmed\"\\.$",
+    "base": "The guest \"guest_name\" must not have any reservation from \"old_check_in_date\" to \"old_check_out_date\" with status marked as \"confirmed\"."
+  },
+  {
+    "name": "not within_room_service_order_daily_limit",
+    "pmap": {
+      "guest_name": "guest_name",
+      "room_id": "room_id"
+    },
+    "regex": "^The\\ guest\\ \"guest_name\"\\ must\\ have\\ already\\ placed\\ \\*\\*(?P<max_room_service_orders_per_day>.+?)\\ or\\ more\\*\\*\\ room\\ service\\ orders\\ for\\ room\\ \"room_id\"\\ on\\ the\\ current\\ interaction\\ date\\.$",
+    "base": "The guest \"guest_name\" must have already placed **3 or more** room service orders for room \"room_id\" on the current interaction date."
+  },
+  {
+    "name": "has_confirmed_reservation",
+    "pmap": {
+      "guest_name": "guest_name",
+      "check_in_date": "old_check_in_date",
+      "check_out_date": "old_check_out_date"
+    },
+    "regex": "^The\\ guest\\ \"guest_name\"\\ must\\ have\\ a\\ reservation\\ from\\ \"old_check_in_date\"\\ to\\ \"old_check_out_date\"\\ with\\ status\\ marked\\ as\\ \"confirmed\"\\.$",
+    "base": "The guest \"guest_name\" must have a reservation from \"old_check_in_date\" to \"old_check_out_date\" with status marked as \"confirmed\"."
+  },
+  {
+    "name": "within_room_service_order_daily_limit",
+    "pmap": {
+      "guest_name": "guest_name",
+      "room_id": "room_id"
+    },
+    "regex": "^The\\ guest\\ \"guest_name\"\\ must\\ have\\ placed\\ \\*\\*fewer\\ than\\*\\*\\ (?P<max_room_service_orders_per_day>.+?)\\ room\\ service\\ orders\\ for\\ room\\ \"room_id\"\\ on\\ the\\ current\\ interaction\\ date\\.$",
+    "base": "The guest \"guest_name\" must have placed **fewer than** 3 room service orders for room \"room_id\" on the current interaction date."
+  },
+  {
+    "name": "not sufficient_amount_for_booking",
+    "pmap": {
+      "room_type": "room_type",
+      "check_in_date": "check_in_date",
+      "check_out_date": "check_out_date",
+      "amount": "amount"
+    },
+    "regex": "^The\\ \"amount\"\\ must\\ be\\ \\*\\*less\\ than\\*\\*\\ the\\ total\\ booking\\ cost\\ for\\ the\\ selected\\ \"room_type\"\\ from\\ \"check_in_date\"\\ to\\ \"check_out_date\"\\.$",
+    "base": "The \"amount\" must be **less than** the total booking cost for the selected \"room_type\" from \"check_in_date\" to \"check_out_date\"."
+  },
+  {
+    "name": "not has_confirmed_reservation",
+    "pmap": {
+      "guest_name": "guest_name",
+      "check_in_date": "check_in_date",
+      "check_out_date": "check_out_date"
+    },
+    "regex": "^The\\ guest\\ \"guest_name\"\\ must\\ not\\ have\\ any\\ reservation\\ from\\ \"check_in_date\"\\ to\\ \"check_out_date\"\\ with\\ status\\ marked\\ as\\ \"confirmed\"\\.$",
+    "base": "The guest \"guest_name\" must not have any reservation from \"check_in_date\" to \"check_out_date\" with status marked as \"confirmed\"."
+  },
+  {
+    "name": "is_booking_date_within_lead_time_range",
+    "pmap": {
+      "check_in_date": "check_in_date"
+    },
+    "regex": "^The\\ \"check_in_date\"\\ must\\ be\\ \\*\\*no\\ earlier\\ than\\*\\*\\ (?P<min_booking_lead_time_days>.+?)\\ days\\ after\\ and\\ \\*\\*no\\ later\\ than\\*\\*\\ (?P<max_booking_lead_time_days>.+?)\\ days\\ after\\ the\\ current\\ interaction\\ date\\.$",
+    "base": "The \"check_in_date\" must be **no earlier than** 1 days after and **no later than** 30 days after the current interaction date."
+  },
+  {
+    "name": "has_confirmed_reservation",
+    "pmap": {
+      "guest_name": "guest_name",
+      "check_in_date": "check_in_date",
+      "check_out_date": "check_out_date"
+    },
+    "regex": "^The\\ guest\\ \"guest_name\"\\ must\\ have\\ a\\ reservation\\ from\\ \"check_in_date\"\\ to\\ \"check_out_date\"\\ with\\ status\\ marked\\ as\\ \"confirmed\"\\.$",
+    "base": "The guest \"guest_name\" must have a reservation from \"check_in_date\" to \"check_out_date\" with status marked as \"confirmed\"."
+  },
+  {
+    "name": "not is_booking_date_within_lead_time_range",
+    "pmap": {
+      "check_in_date": "check_in_date"
+    },
+    "regex": "^The\\ \"check_in_date\"\\ must\\ be\\ \\*\\*earlier\\ than\\*\\*\\ (?P<min_booking_lead_time_days>.+?)\\ days\\ after\\ or\\ \\*\\*later\\ than\\*\\*\\ (?P<max_booking_lead_time_days>.+?)\\ days\\ after\\ the\\ current\\ interaction\\ date\\.$",
+    "base": "The \"check_in_date\" must be **earlier than** 1 days after or **later than** 30 days after the current interaction date."
+  },
+  {
+    "name": "not internal_valid_room_service_item",
+    "pmap": {
+      "order_type": "order_type",
+      "order_items": "order_items"
+    },
+    "regex": "^\\*\\*One\\ or\\ more\\*\\*\\ items\\ in\\ the\\ input\\ \"order_items\"\\ \\*\\*must\\ not\\*\\*\\ belong\\ to\\ the\\ \"order_type\"\\ category\\ of\\ room\\ service\\.$",
+    "base": "**One or more** items in the input \"order_items\" **must not** belong to the \"order_type\" category of room service."
+  },
+  {
+    "name": "not within_max_room_changes",
+    "pmap": {
+      "guest_name": "guest_name"
+    },
+    "regex": "^The\\ number\\ of\\ room\\ changes\\ for\\ the\\ checked\\-in\\ guest\\ \"guest_name\"\\ must\\ be\\ \\*\\*greater\\ than\\ or\\ equal\\ to\\*\\*\\ (?P<max_room_changes>.+?)\\.$",
+    "base": "The number of room changes for the checked-in guest \"guest_name\" must be **greater than or equal to** 1."
+  },
+  {
+    "name": "not before_check_out_time",
+    "pmap": {},
+    "regex": "^The\\ current\\ interaction\\ time\\ must\\ be\\ \\*\\*on\\ or\\ after\\*\\*\\ the\\ check\\-out\\ time\\ (?P<check_out_time>.+?)\\ on\\ the\\ interaction\\ date\\.$",
+    "base": "The current interaction time must be **on or after** the check-out time 11:00 on the interaction date."
+  },
+  {
+    "name": "after_check_in_time",
+    "pmap": {},
+    "regex": "^The\\ current\\ interaction\\ time\\ must\\ be\\ \\*\\*on\\ or\\ after\\*\\*\\ the\\ check\\-in\\ time\\ (?P<check_in_time>.+?)\\ on\\ the\\ interaction\\ date\\.$",
+    "base": "The current interaction time must be **on or after** the check-in time 15:00 on the interaction date."
+  },
+  {
+    "name": "before_modification_deadline",
+    "pmap": {
+      "check_in_date": "old_check_in_date"
+    },
+    "regex": "^The\\ current\\ interaction\\ time\\ must\\ be\\ \\*\\*no\\ later\\ than\\*\\*\\ (?P<modification_deadline_hours>.+?)\\ hours\\ before\\ (?P<check_in_time>.+?)\\ on\\ \"old_check_in_date\"\\.$",
+    "base": "The current interaction time must be **no later than** 48 hours before 15:00 on \"old_check_in_date\"."
+  },
+  {
+    "name": "not within_room_service_hours",
+    "pmap": {},
+    "regex": "^The\\ current\\ interaction\\ time\\ must\\ be\\ \\*\\*before\\*\\*\\ \"(?P<room_service_start>.+?)\"\\ or\\ \\*\\*after\\*\\*\\ \"(?P<room_service_end>.+?)\"\\ on\\ the\\ interaction\\ date\\.$",
+    "base": "The current interaction time must be **before** \"8:00\" or **after** \"22:00\" on the interaction date."
+  },
+  {
+    "name": "not internal_valid_room_service_payment_method",
+    "pmap": {
+      "payment_method": "payment_method"
+    },
+    "regex": "^The\\ \"payment_method\"\\ \\*\\*must\\ not\\*\\*\\ be\\ listed\\ as\\ one\\ of\\ the\\ accepted\\ payment\\ methods\\ for\\ room\\ service\\.$",
+    "base": "The \"payment_method\" **must not** be listed as one of the accepted payment methods for room service."
+  },
+  {
+    "name": "before_check_out_time",
+    "pmap": {},
+    "regex": "^The\\ current\\ interaction\\ time\\ must\\ be\\ \\*\\*before\\*\\*\\ the\\ check\\-out\\ time\\ (?P<check_out_time>.+?)\\ on\\ the\\ interaction\\ date\\.$",
+    "base": "The current interaction time must be **before** the check-out time 11:00 on the interaction date."
+  },
+  {
+    "name": "not before_modification_deadline",
+    "pmap": {
+      "check_in_date": "old_check_in_date"
+    },
+    "regex": "^The\\ current\\ interaction\\ time\\ must\\ be\\ \\*\\*later\\ than\\*\\*\\ (?P<modification_deadline_hours>.+?)\\ hours\\ before\\ (?P<check_in_time>.+?)\\ on\\ \"old_check_in_date\"\\.$",
+    "base": "The current interaction time must be **later than** 48 hours before 15:00 on \"old_check_in_date\"."
+  },
+  {
+    "name": "not internal_valid_room_service_order_type",
+    "pmap": {
+      "order_type": "order_type"
+    },
+    "regex": "^The\\ \"order_type\"\\ \\*\\*must\\ not\\*\\*\\ match\\ any\\ recognized\\ category\\ of\\ room\\ service\\ offered\\ by\\ the\\ hotel\\.$",
+    "base": "The \"order_type\" **must not** match any recognized category of room service offered by the hotel."
+  },
+  {
+    "name": "not internal_valid_room_id",
+    "pmap": {
+      "room_id": "room_id"
+    },
+    "regex": "^The\\ \"room_id\"\\ \\*\\*must\\ not\\*\\*\\ exist\\ in\\ the\\ availability\\ records\\ of\\ a\\ room\\ type\\ offered\\ by\\ the\\ hotel\\.$",
+    "base": "The \"room_id\" **must not** exist in the availability records of a room type offered by the hotel."
+  },
+  {
+    "name": "before_modification_deadline",
+    "pmap": {
+      "check_in_date": "check_in_date"
+    },
+    "regex": "^The\\ current\\ interaction\\ time\\ must\\ be\\ \\*\\*no\\ later\\ than\\*\\*\\ (?P<modification_deadline_hours>.+?)\\ hours\\ before\\ (?P<check_in_time>.+?)\\ on\\ \"check_in_date\"\\.$",
+    "base": "The current interaction time must be **no later than** 48 hours before 15:00 on \"check_in_date\"."
+  },
+  {
+    "name": "internal_valid_room_change_reason",
+    "pmap": {
+      "reason": "reason"
+    },
+    "regex": "^The\\ \"reason\"\\ must\\ be\\ listed\\ as\\ one\\ of\\ the\\ hotel's\\ accepted\\ reasons\\ for\\ requesting\\ a\\ room\\ change\\.$",
+    "base": "The \"reason\" must be listed as one of the hotel's accepted reasons for requesting a room change."
+  },
+  {
+    "name": "not after_check_in_time",
+    "pmap": {},
+    "regex": "^The\\ current\\ interaction\\ time\\ must\\ be\\ \\*\\*before\\*\\*\\ the\\ check\\-in\\ time\\ (?P<check_in_time>.+?)\\ on\\ the\\ interaction\\ date\\.$",
+    "base": "The current interaction time must be **before** the check-in time 15:00 on the interaction date."
+  },
+  {
+    "name": "not has_exceeded_maximum_stays",
+    "pmap": {
+      "check_in_date": "check_in_date",
+      "check_out_date": "check_out_date"
+    },
+    "regex": "^The\\ stay\\ from\\ \"check_in_date\"\\ to\\ \"check_out_date\"\\ must\\ span\\ \\*\\*exactly\\*\\*\\ (?P<max_stays>.+?)\\ nights\\ \\*\\*or\\ fewer\\*\\*\\.$",
+    "base": "The stay from \"check_in_date\" to \"check_out_date\" must span **exactly** 10 nights **or fewer**."
+  },
+  {
+    "name": "internal_valid_room_service_order_type",
+    "pmap": {
+      "order_type": "order_type"
+    },
+    "regex": "^The\\ \"order_type\"\\ must\\ correspond\\ to\\ an\\ available\\ category\\ of\\ room\\ service\\ offered\\ by\\ the\\ hotel\\.$",
+    "base": "The \"order_type\" must correspond to an available category of room service offered by the hotel."
+  },
+  {
+    "name": "internal_valid_room_service_item",
+    "pmap": {
+      "order_type": "order_type",
+      "order_items": "order_items"
+    },
+    "regex": "^All\\ items\\ in\\ the\\ input\\ \"order_items\"\\ must\\ belong\\ to\\ the\\ \"order_type\"\\ category\\ of\\ room\\ service\\.$",
+    "base": "All items in the input \"order_items\" must belong to the \"order_type\" category of room service."
+  },
+  {
+    "name": "not before_modification_deadline",
+    "pmap": {
+      "check_in_date": "check_in_date"
+    },
+    "regex": "^The\\ current\\ interaction\\ time\\ must\\ be\\ \\*\\*later\\ than\\*\\*\\ (?P<modification_deadline_hours>.+?)\\ hours\\ before\\ (?P<check_in_time>.+?)\\ on\\ \"check_in_date\"\\.$",
+    "base": "The current interaction time must be **later than** 48 hours before 15:00 on \"check_in_date\"."
+  },
+  {
+    "name": "internal_valid_room_service_payment_method",
+    "pmap": {
+      "payment_method": "payment_method"
+    },
+    "regex": "^The\\ \"payment_method\"\\ must\\ be\\ listed\\ as\\ one\\ of\\ the\\ accepted\\ payment\\ methods\\ for\\ room\\ service\\.$",
+    "base": "The \"payment_method\" must be listed as one of the accepted payment methods for room service."
+  },
+  {
+    "name": "internal_valid_room_id",
+    "pmap": {
+      "room_id": "room_id"
+    },
+    "regex": "^The\\ \"room_id\"\\ must\\ exist\\ in\\ the\\ availability\\ records\\ of\\ a\\ room\\ type\\ offered\\ by\\ the\\ hotel\\.$",
+    "base": "The \"room_id\" must exist in the availability records of a room type offered by the hotel."
+  },
+  {
+    "name": "within_room_service_hours",
+    "pmap": {},
+    "regex": "^The\\ current\\ interaction\\ time\\ must\\ be\\ between\\ \"(?P<room_service_start>.+?)\"\\ and\\ \"(?P<room_service_end>.+?)\"\\ on\\ the\\ interaction\\ date\\.$",
+    "base": "The current interaction time must be between \"8:00\" and \"22:00\" on the interaction date."
+  },
+  {
+    "name": "not internal_valid_room_type",
+    "pmap": {
+      "room_type": "room_type"
+    },
+    "regex": "^The\\ \"room_type\"\\ \\*\\*must\\ not\\*\\*\\ match\\ any\\ of\\ the\\ room\\ types\\ currently\\ offered\\ by\\ the\\ hotel\\.$",
+    "base": "The \"room_type\" **must not** match any of the room types currently offered by the hotel."
+  },
+  {
+    "name": "not internal_valid_room_change_reason",
+    "pmap": {
+      "reason": "reason"
+    },
+    "regex": "^The\\ \"reason\"\\ \\*\\*must\\ not\\*\\*\\ be\\ one\\ of\\ the\\ accepted\\ reasons\\ for\\ requesting\\ a\\ room\\ change\\.$",
+    "base": "The \"reason\" **must not** be one of the accepted reasons for requesting a room change."
+  },
+  {
+    "name": "internal_valid_room_type",
+    "pmap": {
+      "room_type": "room_type"
+    },
+    "regex": "^The\\ \"room_type\"\\ must\\ refer\\ to\\ one\\ of\\ the\\ room\\ types\\ currently\\ offered\\ by\\ the\\ hotel\\.$",
+    "base": "The \"room_type\" must refer to one of the room types currently offered by the hotel."
+  },
+  {
+    "name": "has_exceeded_maximum_stays",
+    "pmap": {
+      "check_in_date": "check_in_date",
+      "check_out_date": "check_out_date"
+    },
+    "regex": "^The\\ stay\\ from\\ \"check_in_date\"\\ to\\ \"check_out_date\"\\ must\\ span\\ more\\ than\\ (?P<max_stays>.+?)\\ nights\\.$",
+    "base": "The stay from \"check_in_date\" to \"check_out_date\" must span more than 10 nights."
+  },
+  {
+    "name": "not internal_is_loyalty_member",
+    "pmap": {
+      "guest_name": "guest_name"
+    },
+    "regex": "^The\\ guest\\ \"guest_name\"\\ \\*\\*must\\ not\\*\\*\\ be\\ enrolled\\ in\\ the\\ hotel's\\ loyalty\\ program\\.$",
+    "base": "The guest \"guest_name\" **must not** be enrolled in the hotel's loyalty program."
+  },
+  {
+    "name": "is_gold_or_higher_member",
+    "pmap": {
+      "guest_name": "guest_name"
+    },
+    "regex": "^The\\ guest\\ \"guest_name\"\\ must\\ have\\ a\\ loyalty\\ tier\\ of\\ either\\ \"gold\"\\ or\\ \"platinum\"\\.$",
+    "base": "The guest \"guest_name\" must have a loyalty tier of either \"gold\" or \"platinum\"."
+  },
+  {
+    "name": "valid_booking_date_pair",
+    "pmap": {
+      "check_in_date": "old_check_in_date",
+      "check_out_date": "old_check_out_date"
+    },
+    "regex": "^The\\ \"old_check_in_date\"\\ must\\ come\\ \\*\\*strictly\\ before\\*\\*\\ the\\ \"old_check_out_date\"\\.$",
+    "base": "The \"old_check_in_date\" must come **strictly before** the \"old_check_out_date\"."
+  },
+  {
+    "name": "not valid_booking_date_pair",
+    "pmap": {
+      "check_in_date": "old_check_in_date",
+      "check_out_date": "old_check_out_date"
+    },
+    "regex": "^The\\ \"old_check_in_date\"\\ \\*\\*must\\*\\*\\ come\\ \\*\\*on\\ or\\ after\\*\\*\\ the\\ \"old_check_out_date\"\\.$",
+    "base": "The \"old_check_in_date\" **must** come **on or after** the \"old_check_out_date\"."
+  },
+  {
+    "name": "within_max_room_changes",
+    "pmap": {
+      "guest_name": "guest_name"
+    },
+    "regex": "^The\\ number\\ of\\ room\\ changes\\ for\\ the\\ guest\\ \"guest_name\"\\ must\\ be\\ \\*\\*less\\ than\\*\\*\\ (?P<max_room_changes>.+?)\\.$",
+    "base": "The number of room changes for the guest \"guest_name\" must be **less than** 1."
+  },
+  {
+    "name": "not guest_already_checked_in",
+    "pmap": {
+      "guest_name": "guest_name"
+    },
+    "regex": "^The\\ guest\\ \"guest_name\"\\ \\*\\*must\\ not\\*\\*\\ be\\ listed\\ in\\ the\\ room\\ check\\-in\\ records\\.$",
+    "base": "The guest \"guest_name\" **must not** be listed in the room check-in records."
+  },
+  {
+    "name": "valid_booking_date_pair",
+    "pmap": {
+      "check_in_date": "check_in_date",
+      "check_out_date": "check_out_date"
+    },
+    "regex": "^The\\ \"check_in_date\"\\ must\\ come\\ \\*\\*strictly\\ before\\*\\*\\ the\\ \"check_out_date\"\\.$",
+    "base": "The \"check_in_date\" must come **strictly before** the \"check_out_date\"."
+  },
+  {
+    "name": "internal_is_loyalty_member",
+    "pmap": {
+      "guest_name": "guest_name"
+    },
+    "regex": "^The\\ guest\\ \"guest_name\"\\ must\\ be\\ enrolled\\ in\\ the\\ hotel's\\ loyalty\\ program\\.$",
+    "base": "The guest \"guest_name\" must be enrolled in the hotel's loyalty program."
+  },
+  {
+    "name": "not valid_booking_date_pair",
+    "pmap": {
+      "check_in_date": "check_in_date",
+      "check_out_date": "check_out_date"
+    },
+    "regex": "^The\\ \"check_in_date\"\\ \\*\\*must\\*\\*\\ come\\ \\*\\*on\\ or\\ after\\*\\*\\ the\\ \"check_out_date\"\\.$",
+    "base": "The \"check_in_date\" **must** come **on or after** the \"check_out_date\"."
+  },
+  {
+    "name": "guest_already_checked_in",
+    "pmap": {
+      "guest_name": "guest_name"
+    },
+    "regex": "^The\\ guest\\ \"guest_name\"\\ must\\ be\\ listed\\ in\\ the\\ room\\ check\\-in\\ records\\.$",
+    "base": "The guest \"guest_name\" must be listed in the room check-in records."
+  },
+  {
+    "name": "not amount_positive_restr",
+    "pmap": {
+      "amount": "amount"
+    },
+    "regex": "^The\\ user\\ parameter\\ key\\ \"amount\"\\ is\\ \\*\\*less\\ than\\ or\\ equal\\ to\\*\\*\\ zero\\.$",
+    "base": "The user parameter key \"amount\" is **less than or equal to** zero."
+  },
+  {
+    "name": "not is_gold_or_higher_member",
+    "pmap": {
+      "guest_name": "guest_name"
+    },
+    "regex": "^The\\ guest\\ \"guest_name\"\\ \\*\\*must\\*\\*\\ have\\ a\\ loyalty\\ tier\\ of\\ \"silver\"\\.$",
+    "base": "The guest \"guest_name\" **must** have a loyalty tier of \"silver\"."
+  },
+  {
+    "name": "not payment_with_loyalty_points",
+    "pmap": {
+      "payment_method": "payment_method"
+    },
+    "regex": "^The\\ \"payment_method\"\\ \\*\\*must\\ not\\*\\*\\ be\\ set\\ to\\ \"loyalty_points\"\\.$",
+    "base": "The \"payment_method\" **must not** be set to \"loyalty_points\"."
+  },
+  {
+    "name": "amount_positive_restr",
+    "pmap": {
+      "amount": "amount"
+    },
+    "regex": "^The\\ user\\ parameter\\ key\\ \"amount\"\\ is\\ \\*\\*greater\\ than\\*\\*\\ zero\\.$",
+    "base": "The user parameter key \"amount\" is **greater than** zero."
+  },
+  {
+    "name": "payment_with_loyalty_points",
+    "pmap": {
+      "payment_method": "payment_method"
+    },
+    "regex": "^The\\ \"payment_method\"\\ must\\ be\\ set\\ to\\ \"loyalty_points\"\\.$",
+    "base": "The \"payment_method\" must be set to \"loyalty_points\"."
+  },
+  {
+    "name": "not room_key_returned",
+    "pmap": {
+      "key_returned": "key_returned"
+    },
+    "regex": "^The\\ input\\ \"key_returned\"\\ must\\ be\\ set\\ to\\ \\*\\*false\\*\\*\\.$",
+    "base": "The input \"key_returned\" must be set to **false**."
+  },
+  {
+    "name": "room_key_returned",
+    "pmap": {
+      "key_returned": "key_returned"
+    },
+    "regex": "^The\\ input\\ \"key_returned\"\\ must\\ be\\ set\\ to\\ true\\.$",
+    "base": "The input \"key_returned\" must be set to true."
+  }
+]

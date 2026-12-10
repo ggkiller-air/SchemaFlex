@@ -49,43 +49,6 @@ from tau2.data_model.message import MultiToolMessage, ToolMessage
 from tau2.data_model.tasks import Task
 
 # --------------------------------------------------------------------------- #
-# L-HILO for the solo path (high-low collaboration)
-# --------------------------------------------------------------------------- #
-# Same mechanism as schema_user_agent's HILO, ported to the solo StateUpdater:
-# the local 8B does every extraction (workhorse); on a small set of LOAD-BEARING
-# extractions (the ones whose mis-parse silently dooms the task — e.g. retail's
-# NL-options -> variant item_id mapping in CHECK_PRODUCT) a big model (gpt-5.4)
-# re-extracts and OVERRIDES. It corrects PARSING, never DECISIONS (the executor /
-# control flow are untouched), which is why it does not derail. Budget-capped per
-# episode so the 8B stays the workhorse. All env-gated; OFF => byte-identical.
-_HILO_ON = os.environ.get("SCHEMAFLEX_HILO", "") not in ("", "0", "false", "False")
-_HILO_LLM = os.environ.get("SCHEMAFLEX_HILO_LLM", "openai/gpt-5.4")
-_HILO_BASE = os.environ.get("SCHEMAFLEX_HILO_BASE", "")
-_HILO_MAX = int(os.environ.get("SCHEMAFLEX_HILO_MAX", "12"))
-# Tier-1 load-bearing subtasks: always big-model extraction. Default = retail's
-# semantic-arg extractions (variant mapping, return-item selection, order pick).
-_HILO_VERIFY = set(
-    (os.environ.get("SCHEMAFLEX_HILO_VERIFY")
-     or "PLAN_TXNS,POP_TARGET,PLAN_CHANGES,WALK_VARIANT,RESOLVE_RETURN_ITEMS,LOAD_ORDER").split(",")
-)
-
-# L-HIEXEC: high-low EXECUTOR. For DECISION-heavy subtasks (which order, which item,
-# which variant, multi-item, conditional) the local 8B cannot assemble correct tool
-# args; route the executor tool-call of those subtasks to a big model (gpt-5.4) while
-# the schema still restricts WHICH tools it may call and the control flow. The 8B stays
-# executor for trivial reads and remains the StateUpdater workhorse. This extends the
-# high-low split from parsing (HILO) to decisions — the path parse-only HILO can't reach
-# on transactional domains. Env-gated; OFF => 8B executor everywhere (byte-identical).
-_HIEXEC_ON = os.environ.get("SCHEMAFLEX_HIEXEC", "") not in ("", "0", "false", "False")
-_HIEXEC_LLM = os.environ.get("SCHEMAFLEX_HIEXEC_LLM", "openai/gpt-5.4")
-_HIEXEC_SET = set(
-    (os.environ.get("SCHEMAFLEX_HIEXEC_SUBTASKS")
-     or "LOAD_ORDER,CHECK_PRODUCT,RESOLVE_RETURN_ITEMS,"
-        "DO_CANCEL,DO_EXCHANGE,DO_RETURN,DO_MODIFY_ITEMS,"
-        "DO_MODIFY_ADDRESS,DO_MODIFY_PAYMENT,DO_MODIFY_USER_ADDRESS").split(",")
-)
-
-# --------------------------------------------------------------------------- #
 # AIRLINE ARMOR — runner-side deterministic hooks for the airline schema
 # --------------------------------------------------------------------------- #
 # Implements the 5 runner hooks demanded by airline_spec_out/task_spec.json's
@@ -233,7 +196,6 @@ class SchemaSoloStdAgent(SchemaSoloAgent):
         super().__init__(
             tools=tools, domain_policy=domain_policy, task=task, llm=llm, llm_args=llm_args
         )
-        self._hilo_calls = 0  # big-model StateUpdater corrections spent this episode (budget cap)
         self._armor_reset()  # per-episode armor caches (pure bookkeeping; inert when armor OFF)
 
     # ================= AIRLINE ARMOR (SCHEMAFLEX_AIRLINE_ARMOR) ============ #
@@ -766,26 +728,6 @@ class SchemaSoloStdAgent(SchemaSoloAgent):
             UserMessage(role="user", content=user),
         ]
 
-    # -- L-HILO StateUpdater override ------------------------------------- #
-
-    def _executor_model(self, subtask) -> str:
-        if _HIEXEC_ON and subtask.get("subtask_type") in _HIEXEC_SET:
-            return _HIEXEC_LLM
-        return super()._executor_model(subtask)
-
-    def _executor_gen_kwargs(self, subtask) -> dict:
-        if _HIEXEC_ON and subtask.get("subtask_type") in _HIEXEC_SET:
-            return self._hi_gen_kwargs()
-        return super()._executor_gen_kwargs(subtask)
-
-    def _hi_gen_kwargs(self) -> dict:
-        """Gen kwargs for the big-model corrector: temp 0, proxy base (.env OPENAI_API_BASE
-        unless SCHEMAFLEX_HILO_BASE overrides). NOT the local-vLLM api_base."""
-        kw = {"temperature": 0.0}
-        if _HILO_BASE:
-            kw["api_base"] = _HILO_BASE
-        return kw
-
     def _run_updater_once(self, messages, model, gen_kwargs, call_name, tid):
         """One StateUpdater extraction with JSON-retry. Returns parsed patch_ops or None."""
         ops, msgs = None, messages
@@ -802,10 +744,6 @@ class SchemaSoloStdAgent(SchemaSoloAgent):
         return ops
 
     def _state_update(self, subtask_type, subtask_name, tool_name, result_text, state) -> None:
-        """Solo StateUpdater + L-HILO. 8B extracts every result (workhorse); on a Tier-1
-        load-bearing subtask (subtask_type in _HILO_VERIFY) a big model re-extracts and
-        overrides — sparse, budget-capped. Corrects parsing only; never the executor.
-        OFF (SCHEMAFLEX_HILO unset) => identical to the base solo updater."""
         spec = self.subtask_spec.get(subtask_type, {})
         allowed = (spec.get("patch_ops_policy", {}) or {}).get("allowed", [])
         if not allowed:
@@ -840,16 +778,6 @@ class SchemaSoloStdAgent(SchemaSoloAgent):
         ]
         tid = getattr(self.task, "id", "?")
         ops = self._run_updater_once(messages, self.llm, self._gen_kwargs(), "schema_state_updater", tid)
-
-        if _HILO_ON and self._hilo_calls < _HILO_MAX and subtask_type in _HILO_VERIFY:
-            ops_hi = self._run_updater_once(
-                messages, _HILO_LLM, self._hi_gen_kwargs(), "schema_state_updater_hi", tid)
-            if ops_hi is not None:
-                self._hilo_calls += 1
-                _state_log({"kind": "hilo", "task_id": tid, "subtask_type": subtask_type,
-                            "tool": tool_name, "ops_8b": ops, "ops_hi": ops_hi,
-                            "n_hilo": self._hilo_calls})
-                ops = ops_hi
 
         if ops is None:
             logger.warning(f"[schema_state_updater] {subtask_type}: no valid patch_ops; task_state unchanged.")

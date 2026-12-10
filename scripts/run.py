@@ -88,35 +88,28 @@ def verify(b):
 
 def prepare(a, d):
     if a.benchmark == "tau2":
-        folder = "telecom_solo" if d == "telecom" else d
-        if a.schema == "compiled":
-            folder = "telecom_compiled"
+        folder = "telecom_compiled" if d == "telecom" else d + "_compiled"
         if a.scheduler:
-            folder = "telecom_corrected"
-            os.environ.update(
-                {
-                    "SCHEMAFLEX_" + k: v
-                    for k, v in read("configs/telecom-corrected.json").items()
-                }
-            )
-            os.environ["SCHEMAFLEX_SCHEDULER_POLICY"] = (
-                "base" if a.scheduler == "schema_order" else a.scheduler
-            )
-        os.environ["SCHEMAFLEX_SPEC_DIR"] = str(ROOT / "code/schemas" / folder)
+            os.environ.update({"SCHEMAFLEX_" + k: v for k, v in read("configs/telecom-corrected.json").items()})
+            os.environ["SCHEMAFLEX_SCHEDULER_POLICY"] = "base" if a.scheduler == "schema_order" else a.scheduler
+        os.environ["SCHEMAFLEX_SPEC_DIR"] = str(a.schema_root / folder)
+    if a.benchmark == "sopbench":
+        os.environ["SCHEMAFLEX_SOP_SPEC_DIR"] = str(a.schema_root / "sopbench_compiled")
     if a.benchmark == "toolsandbox":
-        folder = "toolsandbox_compiled" if a.schema == "compiled" else "toolsandbox"
-        os.environ["SCHEMAFLEX_TS_SPEC_DIR"] = str(ROOT / "code/schemas" / folder)
+        os.environ["SCHEMAFLEX_TS_SPEC_DIR"] = str(a.schema_root / "toolsandbox_compiled")
 
 
 class Remote:
-    def __init__(self, a):
+    def __init__(self, a, *, customer=False):
         from openai import OpenAI
 
         self.a = a
+        self.model = a.user_model if customer else a.model
+        self.customer = customer
         self.client = OpenAI(
-            base_url=a.base_url,
-            api_key=os.getenv("SLM_API_KEY", "EMPTY"),
-            timeout=a.timeout,
+            base_url=a.user_url if customer else a.base_url,
+            api_key=os.environ["USER_API_KEY"] if customer else os.getenv("SLM_API_KEY", "EMPTY"),
+            timeout=a.user_timeout if customer else a.timeout,
             max_retries=1,
         )
         self.usage = collections.Counter()
@@ -124,15 +117,14 @@ class Remote:
     def complete(self, messages):
         extra = (
             {"chat_template_kwargs": {"enable_thinking": False}}
-            if "qwen3" in self.a.model.lower()
+            if "qwen3" in self.model.lower()
             else {}
         )
         r = self.client.chat.completions.create(
-            model=self.a.model,
+            model=self.model,
             temperature=0,
             messages=messages,
-            max_tokens=self.a.max_tokens,
-            seed=self.a.seed,
+            **({} if self.customer else dict(max_tokens=self.a.max_tokens, seed=self.a.seed)),
             extra_body=extra or None,
         )
         self.usage["calls"] += 1
@@ -177,9 +169,11 @@ def args():
     p.add_argument(
         "--base-url", default=os.getenv("SLM_BASE_URL", "http://127.0.0.1:8000/v1")
     )
-    p.add_argument("--user-model", default=os.getenv("USER_MODEL"))
-    p.add_argument("--user-url", default=os.getenv("USER_BASE_URL"))
-    p.add_argument("--schema", choices=["expert", "compiled"], default="expert")
+    p.add_argument("--user-model", default=os.getenv("USER_MODEL", "deepseek-v4-flash"))
+    p.add_argument("--user-url", default=os.getenv("USER_BASE_URL", "https://api.deepseek.com/v1"))
+    p.add_argument("--user-timeout", type=int, default=120)
+    p.add_argument("--schema-root", type=Path, default=ROOT / "code/schemas", help="bundle of SchemaGen outputs")
+    p.add_argument("--schema", choices=["compiled"], default=None)
     p.add_argument("--scheduler", choices=["full", "base", "fixed", "schema_order"])
     p.add_argument("--solo", action="store_true")
     p.add_argument("--protocol", choices=["visible", "legacy"], default="visible")
@@ -195,11 +189,12 @@ def args():
         "--keep-going", action="store_true", help="Continue after infrastructure errors"
     )
     a = p.parse_args()
+    a.schema_root = a.schema_root.resolve()
     b = a.benchmark
     a.method = a.method or METHODS[b][0]
     if (a.scheduler or (b == "tau2" and a.method == "lightwm-ablation")) and not (
         b == "tau2"
-        and (a.domain == "telecom" or a.suite == "strat90")
+        and (a.scheduler == "base" or a.domain == "telecom" or a.suite == "strat90")
         and not a.solo
         and (not a.scheduler or a.method == "schemaflex")
     ):
@@ -214,21 +209,21 @@ def args():
         and (a.domain == "telecom" or a.suite == "strat90")
     ):
         p.error("Solo requires Telecom and schemaflex or direct")
-    if a.schema == "compiled" and not (
-        a.method == "schemaflex" and (a.solo or b == "toolsandbox")
-    ):
-        p.error("Compiled schemas are for Telecom Solo and ToolSandbox")
+    if a.method == "schemaflex":
+        a.schema = "compiled"
+        if b == "tau2" and not a.solo:
+            a.scheduler = a.scheduler or "base"
+    elif a.schema:
+        p.error("--schema applies to SchemaFlex")
     if a.protocol == "legacy" and not (
         b == "sopbench" and a.method == "schemaflex" and a.suite == "paper"
     ):
         p.error("Legacy mirror is restricted to SOPBench paper SchemaFlex")
     if (
-        min(a.max_steps, a.max_tokens, a.timeout, a.limit if a.limit is not None else 1)
+        min(a.max_steps, a.max_tokens, a.user_timeout, a.timeout, a.limit if a.limit is not None else 1)
         < 1
     ):
         p.error("Positive budgets required")
-    a.user_model = a.user_model or a.model
-    a.user_url = a.user_url or a.base_url
     for url in (a.user_url, a.base_url):
         u = urlsplit(url)
         if (
@@ -276,33 +271,11 @@ def main():
             by_domain[domain].append(key)
         for d, ids in by_domain.items():
             prepare(a, d)
-            count = bridge.check(d, ids)
+            count = bridge.check(d, ids, a.scheduler) if b == "tau2" else bridge.check(d, ids)
             print(f"{b}/{d} OK {count}")
         return
-    if b == "tau2" and not os.getenv("OPENAI_API_KEY"):
-        for _, (d, key) in selected:
-            criteria = bridge.load(d)[key].evaluation_criteria
-            if (
-                criteria
-                and criteria.nl_assertions
-                and any(
-                    "NL_ASSERTION" in str(x).upper()
-                    for x in (criteria.reward_basis or [])
-                )
-            ):
-                raise SystemExit(
-                    "The upstream NL assertion judge needs OPENAI_API_KEY and access to gpt-4.1-2025-04-14. No tasks excluded."
-                )
-    if b == "toolsandbox" and a.suite == "full" and not os.getenv("RAPID_API_KEY"):
-        if any(
-            bridge.RAPID.intersection(
-                bridge.collection()[k].starting_context.tool_allow_list or []
-            )
-            for _, (_, k) in selected
-        ):
-            raise SystemExit(
-                "Selected scenarios expose RapidAPI tools. Set RAPID_API_KEY or use --suite paper. No tasks silently excluded."
-            )
+    if b != "alfworld" and not a.solo and not os.getenv("USER_API_KEY"):
+        raise SystemExit("Set USER_API_KEY for the customer simulator.")
     meta = {
         k: v
         for k, v in vars(a).items()
@@ -312,6 +285,7 @@ def main():
             "shard",
             "keep_going",
             "retry_errors",
+            "schema_root",
             "base_url",
             "user_url",
             "check",
@@ -324,10 +298,15 @@ def main():
         for x in (
             a.base_url,
             a.user_url,
-            os.getenv("OPENAI_API_BASE", ""),
-            os.getenv("SCHEMAFLEX_HILO_BASE", ""),
         )
     ]
+    if a.method == "schemaflex":
+        folders = ({d + "_compiled" for d, _ in all_ids}
+                   if b == "tau2" else {b + "_compiled"})
+        meta["schema_sha256"] = {
+            str(p.relative_to(a.schema_root)): hashlib.sha256(p.read_bytes()).hexdigest()
+            for folder in sorted(folders) for p in sorted((a.schema_root / folder).glob("*.json"))
+        }
     meta["lock_sha256"] = hashlib.sha256(
         (ROOT / "environments" / b / "requirements.lock").read_bytes()
     ).hexdigest()
@@ -353,7 +332,7 @@ def main():
             k: v
             for k, v in os.environ.items()
             if k.startswith("SCHEMAFLEX_")
-            and k not in ("SCHEMAFLEX_SPEC_DIR", "SCHEMAFLEX_TS_SPEC_DIR")
+            and k not in ("SCHEMAFLEX_SPEC_DIR", "SCHEMAFLEX_TS_SPEC_DIR", "SCHEMAFLEX_SOP_SPEC_DIR")
             and not any(
                 x in k
                 for x in ("KEY", "TOKEN", "URL", "BASE", "SECRET", "LOG", "TRACE")
@@ -392,6 +371,8 @@ def main():
             record = dict(index=i, domain=d, task=key, seed=a.seed)
             try:
                 remote = Remote(a) if b in ("sopbench", "alfworld") else None
+                if b == "sopbench":
+                    remote.user = Remote(a, customer=True)
                 result = bridge.run(a, d, key, work, remote)
                 record.update(result, status="ok")
             except Exception as exc:

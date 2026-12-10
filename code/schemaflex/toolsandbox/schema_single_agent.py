@@ -141,7 +141,7 @@ _JSON_RETRIES = 2
 # Executor attempts per subtask before the templated fallback call is used.
 _MAX_SUBTASK_ATTEMPTS = 3
 
-_DEFAULT_SPEC_DIR = Path(__file__).resolve().parents[2] / "schemas" / "toolsandbox"
+_DEFAULT_SPEC_DIR = Path(__file__).resolve().parents[2] / "schemas" / "toolsandbox_compiled"
 
 # --------------------------------------------------------------------------- #
 # Per-episode token ledger (read by eval_my_slm.py)
@@ -640,25 +640,10 @@ class MySLMAgent(BaseRole):
 
     def _family(self) -> dict:
         if getattr(self, 'use_generic', False):
-            # This additional family only sees the user and the public tool descriptions.
-            self.subtask_spec["VISIBLE_ACTION"] = {
-                "goal_template": "Perform the next justified action for the user request.",
-                "base_actions": [{"tool": name} for name in self.get_available_tools()],
-                "executor_sys_rules": ["Use evidence from prior calls. Do not guess missing required values.",
-                                       "Return an empty object if clarification is required."],
-                "patch_ops_policy": {"allowed": [
-                    {"op": "set", "path": "task_state.evidence"},
-                    {"op": "set", "path": "task_state.complete"}]},
-                "parse_rules": ["Accumulate relevant output in evidence. Set complete to true only once solved."],
-                "sys_output_format": '{"patch_ops":[{"op":"set","path":"task_state.evidence","value":"..."}]}',
-                "done_when_all": ["task_state.complete == true"],
-            }
-            return {"task_state_schema": {"fields": {
-                        "request": "user goal", "evidence": "prior tool results or null", "complete": "bool"}},
-                    "init_rules": ["Copy the request, set evidence to null and complete to false."],
-                    "base_subtask_sequence": [{"name": "visible_action", "subtask_type": "VISIBLE_ACTION",
-                                               "when": "always"}, {"name":"answer","subtask_type":"RESPOND"}],
-                    "respond_rules": ["Use only observed evidence. Ask for missing information when necessary."]}
+            self.subtask_spec["VISIBLE_ACTION"]["base_actions"] = [
+                {"tool": name} for name in self.get_available_tools()
+            ]
+            return self.task_spec["visible_tools"]
         if self.scenario_name in self.task_spec:
             return self.task_spec[self.scenario_name]
         # Fall back to a prefix match so distraction-augmented variants

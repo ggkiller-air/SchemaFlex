@@ -21,6 +21,7 @@ for d in json.load(open("configs/tasksets/sopbench-full.json")):
         try:
             f.t = t
             msgs, db, v = sf.run_task(d, t, c, f, *setup, None)
+            assert not v["parse_unmatched"], (d, k, v["parse_unmatched"])
             assert "success" in evaluate(d, t, msgs, db)
             n += 1
         except Exception as e:

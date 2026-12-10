@@ -1,0 +1,1100 @@
+{
+  "identity_field": "user_id",
+  "identity_label": "airline user ID",
+  "identity_prompt": "Please provide your airline user ID before we access account or reservation information.",
+  "fields": {
+    "user_id": {
+      "type": "string",
+      "meaning": "User-provided airline user ID; collected before workflow begins."
+    },
+    "intent": {
+      "type": "string",
+      "meaning": "Requested task: book, modify_flights, change_cabin, change_baggage, change_passengers, cancel, refund_info, compensation, flight_search, flight_status, reservation_info, or other."
+    },
+    "reservation_id": {
+      "type": "string",
+      "meaning": "Reservation ID provided by the user or located in account lookup."
+    },
+    "request": {
+      "type": "string",
+      "meaning": "User's request and relevant details."
+    },
+    "lookup_result": {
+      "type": "string",
+      "meaning": "Fresh result of user account lookup, including available reservation IDs, membership and saved payment methods."
+    },
+    "reservation_result": {
+      "type": "string",
+      "meaning": "Fresh reservation detail observation."
+    },
+    "airports_result": {
+      "type": "string",
+      "meaning": "Fresh airport-list observation."
+    },
+    "search_result": {
+      "type": "string",
+      "meaning": "Fresh direct-flight search observation."
+    },
+    "status_result": {
+      "type": "string",
+      "meaning": "Fresh flight-status observation."
+    },
+    "reason": {
+      "type": "string",
+      "meaning": "Cancellation reason: change of plan, airline cancelled flight, or other."
+    },
+    "details": {
+      "type": "string",
+      "meaning": "Collected task-specific information, including booking inputs, requested changes, payment and passenger details."
+    },
+    "eligibility": {
+      "type": "string",
+      "meaning": "Verified policy eligibility or refusal based on fresh reservation/user facts."
+    },
+    "confirmation": {
+      "type": "string",
+      "meaning": "Explicit user confirmation of the concretely described change; yes or no."
+    },
+    "change_result": {
+      "type": "string",
+      "meaning": "Fresh result of a successful database-changing tool call; treat as the receipt."
+    },
+    "human_result": {
+      "type": "string",
+      "meaning": "Fresh transfer-tool result."
+    },
+    "resolved": {
+      "type": "boolean",
+      "meaning": "Whether the request has reached a success, refusal, or transfer terminal outcome; initially false."
+    }
+  },
+  "init_rules": [
+    "Initialize resolved to false. Initialize all fields other than user_id and resolved as unknown; user_id is collected before the workflow starts.",
+    "Never infer missing facts or invent defaults. Use only customer statements and tool observations.",
+    "A started step remains active until its done predicate is satisfied. Each question receives only the customer's reply; each tool step receives only its tool result.",
+    "Make at most one tool call per step and do not message the customer in the same action as a tool call.",
+    "Before any account access, obtain user_id from the customer. Do not treat an email address or reservation ID as user_id.",
+    "Use user_id as the required identity lookup input. For locating a reservation, either ask for the reservation ID or, after user_id lookup, use the reservation IDs in the account result and ask the customer to identify the relevant one.",
+    "Before any booking, cancellation, or reservation update, check applicable policy restrictions. For every database change, describe the exact proposed action and obtain an explicit yes before calling its write tool.",
+    "A successful write is not established by confirmation. Record the fresh tool result as the receipt, check it against the requested result, and communicate the receipt and outcome.",
+    "Do not disclose account or reservation information until the user lookup has returned a fresh result. Do not disclose unrelated profile details.",
+    "Requests outside the available tools or policy may be refused or transferred. Transfer only when the user explicitly requests a human or the task cannot be handled within scope; call transfer_to_human_agents before giving the required transfer message."
+  ],
+  "steps": [
+    {
+      "name": "classify_request",
+      "goal": "Identify the requested airline task and capture the user's stated details.",
+      "when": [
+        []
+      ],
+      "tool": null,
+      "writes": [
+        "intent",
+        "request"
+      ],
+      "parse": [
+        "From the customer's reply, record the task and details they actually stated. Use only the listed intent values when applicable; otherwise set intent to other."
+      ],
+      "done": [
+        [
+          [
+            "intent",
+            "!=",
+            null
+          ],
+          [
+            "request",
+            "!=",
+            null
+          ]
+        ]
+      ],
+      "rules": [
+        "Ask what the customer needs help with if the request is unclear. Do not ask for sensitive account data beyond user_id before identity lookup."
+      ]
+    },
+    {
+      "name": "collect_task_details",
+      "goal": "Collect the minimum missing inputs for the identified task.",
+      "when": [
+        [
+          [
+            "intent",
+            "!=",
+            "other"
+          ]
+        ]
+      ],
+      "tool": null,
+      "writes": [
+        "details",
+        "reservation_id",
+        "reason"
+      ],
+      "parse": [
+        "Record only details explicitly supplied. For cancellation, capture one of the stated reasons. For reservation tasks, capture a provided reservation ID if present. For booking, capture trip type, origin, destination, date or dates, cabin, passenger names and dates of birth, requested bags, insurance choice, and requested payment method details as applicable. For changes, capture the exact requested replacement flights, cabin, additional bags, or passenger data."
+      ],
+      "done": [
+        [
+          [
+            "details",
+            "!=",
+            null
+          ]
+        ]
+      ],
+      "rules": [
+        "Ask a focused question for missing task inputs. A booking can have at most five passengers; all passengers use the same flights and cabin. Use the exact cabin distinction basic_economy versus economy. Do not assume dates, bags, insurance, payment, or flight selections."
+      ]
+    },
+    {
+      "name": "lookup_user",
+      "goal": "Complete the required user identity lookup before account access.",
+      "when": [
+        [
+          [
+            "intent",
+            "!=",
+            "other"
+          ]
+        ]
+      ],
+      "tool": "get_user_details",
+      "writes": [
+        "lookup_result"
+      ],
+      "parse": [
+        "Record the fresh user lookup, including user_id, reservation IDs, membership, and saved payment method identifiers and types. Treat errors or a nonmatching identity as a lookup failure; do not represent a failed lookup as successful authentication."
+      ],
+      "done": [
+        [
+          [
+            "lookup_result",
+            "!=",
+            null
+          ]
+        ]
+      ],
+      "rules": [
+        "Call get_user_details using only the customer-provided user_id. Do not call if the user_id is missing; ask for it in the identity collection before workflow execution. Use returned profile facts only for policy checks and requested actions."
+      ]
+    },
+    {
+      "name": "collect_reservation_id",
+      "goal": "Obtain or locate the reservation ID for reservation-specific requests.",
+      "when": [
+        [
+          [
+            "intent",
+            "==",
+            "modify_flights"
+          ]
+        ],
+        [
+          [
+            "intent",
+            "==",
+            "change_cabin"
+          ]
+        ],
+        [
+          [
+            "intent",
+            "==",
+            "change_baggage"
+          ]
+        ],
+        [
+          [
+            "intent",
+            "==",
+            "change_passengers"
+          ]
+        ],
+        [
+          [
+            "intent",
+            "==",
+            "cancel"
+          ]
+        ],
+        [
+          [
+            "intent",
+            "==",
+            "refund_info"
+          ]
+        ],
+        [
+          [
+            "intent",
+            "==",
+            "compensation"
+          ]
+        ],
+        [
+          [
+            "intent",
+            "==",
+            "reservation_info"
+          ]
+        ]
+      ],
+      "tool": null,
+      "writes": [
+        "reservation_id"
+      ],
+      "parse": [
+        "Record the reservation ID the customer selects or supplies. If they do not know it, offer the reservation IDs returned by the completed user lookup and ask which one is relevant."
+      ],
+      "done": [
+        [
+          [
+            "reservation_id",
+            "!=",
+            null
+          ]
+        ]
+      ],
+      "rules": [
+        "Do not guess a reservation ID. Use only IDs from the customer or the authenticated lookup result."
+      ]
+    },
+    {
+      "name": "get_reservation",
+      "goal": "Retrieve fresh reservation facts required for information, eligibility, or a change.",
+      "when": [
+        [
+          [
+            "intent",
+            "==",
+            "modify_flights"
+          ]
+        ],
+        [
+          [
+            "intent",
+            "==",
+            "change_cabin"
+          ]
+        ],
+        [
+          [
+            "intent",
+            "==",
+            "change_baggage"
+          ]
+        ],
+        [
+          [
+            "intent",
+            "==",
+            "change_passengers"
+          ]
+        ],
+        [
+          [
+            "intent",
+            "==",
+            "cancel"
+          ]
+        ],
+        [
+          [
+            "intent",
+            "==",
+            "refund_info"
+          ]
+        ],
+        [
+          [
+            "intent",
+            "==",
+            "compensation"
+          ]
+        ],
+        [
+          [
+            "intent",
+            "==",
+            "reservation_info"
+          ]
+        ]
+      ],
+      "tool": "get_reservation_details",
+      "writes": [
+        "reservation_result"
+      ],
+      "parse": [
+        "Record the fresh reservation details. Verify the reservation belongs to the authenticated user before using it. Treat a mismatch or failed lookup as a refusal to disclose or change it."
+      ],
+      "done": [
+        [
+          [
+            "reservation_result",
+            "!=",
+            null
+          ]
+        ]
+      ],
+      "rules": [
+        "Call only after user lookup and reservation ID collection. Do not rely on previously supplied or stale reservation facts for eligibility."
+      ]
+    },
+    {
+      "name": "evaluate_reservation_request",
+      "goal": "Check policy eligibility and prepare the exact requested action.",
+      "when": [
+        [
+          [
+            "intent",
+            "==",
+            "modify_flights"
+          ]
+        ],
+        [
+          [
+            "intent",
+            "==",
+            "change_cabin"
+          ]
+        ],
+        [
+          [
+            "intent",
+            "==",
+            "change_baggage"
+          ]
+        ],
+        [
+          [
+            "intent",
+            "==",
+            "change_passengers"
+          ]
+        ],
+        [
+          [
+            "intent",
+            "==",
+            "cancel"
+          ]
+        ],
+        [
+          [
+            "intent",
+            "==",
+            "compensation"
+          ]
+        ]
+      ],
+      "tool": null,
+      "writes": [
+        "eligibility"
+      ],
+      "parse": [
+        "Record the policy decision derived from the fresh reservation result, authenticated user lookup, and customer-stated request. Include the concrete proposed change or the precise reason it is disallowed."
+      ],
+      "done": [
+        [
+          [
+            "eligibility",
+            "!=",
+            null
+          ]
+        ]
+      ],
+      "rules": [
+        "Flight modification is prohibited for basic economy and must preserve origin, destination, and trip type; include every segment, including kept segments, and do not claim kept-segment prices update. Cabin changes are prohibited if any segment has been flown and must apply to every segment. Baggage may only be added, not removed; insurance cannot be added after booking. Passenger count cannot change. For flight changes require a single saved gift card or credit card for payment/refund. Cancellation requires a stated reason, no flown portion, and at least one policy basis: booked within 24 hours, airline cancellation, business cabin, or insurance covering the stated reason. Refuse ineligible actions. Compensation is not proactive: only consider listed cancellation/delay cases after confirming facts and eligibility; delay compensation requires the reservation to have been changed or cancelled first. Never promise an unsupported outcome."
+      ]
+    },
+    {
+      "name": "ask_change_confirmation",
+      "goal": "Describe the exact eligible database change and obtain explicit confirmation.",
+      "when": [
+        [
+          [
+            "intent",
+            "==",
+            "modify_flights"
+          ]
+        ],
+        [
+          [
+            "intent",
+            "==",
+            "change_cabin"
+          ]
+        ],
+        [
+          [
+            "intent",
+            "==",
+            "change_baggage"
+          ]
+        ],
+        [
+          [
+            "intent",
+            "==",
+            "change_passengers"
+          ]
+        ],
+        [
+          [
+            "intent",
+            "==",
+            "cancel"
+          ]
+        ]
+      ],
+      "tool": null,
+      "writes": [
+        "confirmation"
+      ],
+      "parse": [
+        "Record yes only for an explicit affirmative reply to the concrete change just described; record no for refusal. If the reply is ambiguous, ask again without treating it as confirmation."
+      ],
+      "done": [
+        [
+          [
+            "confirmation",
+            "==",
+            "yes"
+          ]
+        ],
+        [
+          [
+            "confirmation",
+            "==",
+            "no"
+          ]
+        ]
+      ],
+      "rules": [
+        "If eligibility says the action is disallowed, do not ask for confirmation; explain the refusal and resolve the request. Otherwise list the exact reservation and action, consequences known from policy, and any required payment method, then ask whether to proceed. This step must precede every database write."
+      ]
+    },
+    {
+      "name": "perform_flight_change",
+      "goal": "Apply the explicitly confirmed eligible flight or cabin change.",
+      "when": [
+        [
+          [
+            "intent",
+            "==",
+            "modify_flights"
+          ],
+          [
+            "confirmation",
+            "==",
+            "yes"
+          ]
+        ],
+        [
+          [
+            "intent",
+            "==",
+            "change_cabin"
+          ],
+          [
+            "confirmation",
+            "==",
+            "yes"
+          ]
+        ]
+      ],
+      "tool": "update_reservation_flights",
+      "writes": [
+        "change_result"
+      ],
+      "parse": [
+        "Record the fresh returned reservation as the receipt. Check its flights and cabin against the confirmed request; record any mismatch or tool error in the result observation."
+      ],
+      "done": [
+        [
+          [
+            "change_result",
+            "!=",
+            null
+          ]
+        ]
+      ],
+      "rules": [
+        "Call only after fresh eligibility verification and explicit yes. Supply the entire new reservation flight list, including unchanged segments, the requested cabin, and a single saved credit card or gift card payment_id. Never call for basic economy flight modification, a cabin change with any flown segment, or a change that alters origin, destination, or trip type."
+      ]
+    },
+    {
+      "name": "perform_baggage_change",
+      "goal": "Apply the explicitly confirmed baggage addition.",
+      "when": [
+        [
+          [
+            "intent",
+            "==",
+            "change_baggage"
+          ],
+          [
+            "confirmation",
+            "==",
+            "yes"
+          ]
+        ]
+      ],
+      "tool": "update_reservation_baggages",
+      "writes": [
+        "change_result"
+      ],
+      "parse": [
+        "Record the fresh returned reservation as the receipt and verify the returned total and paid baggage counts against the confirmed requested addition."
+      ],
+      "done": [
+        [
+          [
+            "change_result",
+            "!=",
+            null
+          ]
+        ]
+      ],
+      "rules": [
+        "Call only after fresh reservation verification and explicit yes. Never reduce baggage. Use the confirmed new total_baggages and nonfree_baggages and a payment_id from the authenticated user's saved payment methods. Do not add insurance."
+      ]
+    },
+    {
+      "name": "perform_passenger_change",
+      "goal": "Apply the explicitly confirmed passenger-information change without changing passenger count.",
+      "when": [
+        [
+          [
+            "intent",
+            "==",
+            "change_passengers"
+          ],
+          [
+            "confirmation",
+            "==",
+            "yes"
+          ]
+        ]
+      ],
+      "tool": "update_reservation_passengers",
+      "writes": [
+        "change_result"
+      ],
+      "parse": [
+        "Record the fresh returned reservation as the receipt and verify the passenger list and unchanged count against the confirmed request."
+      ],
+      "done": [
+        [
+          [
+            "change_result",
+            "!=",
+            null
+          ]
+        ]
+      ],
+      "rules": [
+        "Call only after fresh reservation verification and explicit yes. Supply the complete passenger list with the same number of passengers as the reservation."
+      ]
+    },
+    {
+      "name": "perform_cancellation",
+      "goal": "Cancel the eligible reservation after explicit confirmation.",
+      "when": [
+        [
+          [
+            "intent",
+            "==",
+            "cancel"
+          ],
+          [
+            "confirmation",
+            "==",
+            "yes"
+          ]
+        ]
+      ],
+      "tool": "cancel_reservation",
+      "writes": [
+        "change_result"
+      ],
+      "parse": [
+        "Record the fresh returned reservation as the receipt and verify it is cancelled."
+      ],
+      "done": [
+        [
+          [
+            "change_result",
+            "!=",
+            null
+          ]
+        ]
+      ],
+      "rules": [
+        "Call only after fresh eligibility verification and explicit yes. State that refunds go to original payment methods within 5 to 7 business days only if cancellation succeeds."
+      ]
+    },
+    {
+      "name": "collect_booking_details",
+      "goal": "Complete missing booking inputs and verify booking constraints before searching or booking.",
+      "when": [
+        [
+          [
+            "intent",
+            "==",
+            "book"
+          ]
+        ]
+      ],
+      "tool": null,
+      "writes": [
+        "details"
+      ],
+      "parse": [
+        "Record the customer's supplied trip type, route, travel date or dates, cabin, passengers with first name, last name and date of birth, payment method selection, baggage needs, and insurance choice."
+      ],
+      "done": [
+        [
+          [
+            "details",
+            "!=",
+            null
+          ]
+        ]
+      ],
+      "rules": [
+        "Ask for trip type, origin, destination, date or dates, cabin, and all passenger names and dates of birth. Maximum five passengers; all share the same flights and cabin. Payment methods must be from the authenticated profile: at most one travel certificate, one credit card, and three gift cards. Ask whether travel insurance is wanted; it costs $30 per passenger. Calculate free bag allowance from membership and cabin: regular basic/economy/business 0/1/2, silver 1/2/3, gold 2/3/4. Ask only about bags the customer needs; each extra bag costs $50. Do not book until required choices are explicit."
+      ]
+    },
+    {
+      "name": "search_booking_flights",
+      "goal": "Find available direct flights for the requested booking route and date.",
+      "when": [
+        [
+          [
+            "intent",
+            "==",
+            "book"
+          ]
+        ]
+      ],
+      "tool": "search_direct_flight",
+      "writes": [
+        "search_result"
+      ],
+      "parse": [
+        "Record the fresh search results, including availability, cabin seats and prices where provided."
+      ],
+      "done": [
+        [
+          [
+            "search_result",
+            "!=",
+            null
+          ]
+        ]
+      ],
+      "rules": [
+        "Use only the stated origin, destination, and date. Do not represent delayed, on-time, flying, or unavailable flights as bookable. If the customer needs a one-stop itinerary, use search_onestop_flight in a separate tool step with the same route and date."
+      ]
+    },
+    {
+      "name": "choose_booking_flight",
+      "goal": "Obtain the customer's flight selection from actual search results.",
+      "when": [
+        [
+          [
+            "intent",
+            "==",
+            "book"
+          ]
+        ]
+      ],
+      "tool": null,
+      "writes": [
+        "details"
+      ],
+      "parse": [
+        "Record the flight or flights explicitly selected by the customer from the observed available search results."
+      ],
+      "done": [
+        [
+          [
+            "details",
+            "!=",
+            null
+          ]
+        ]
+      ],
+      "rules": [
+        "Present available results with prices and cabin seat availability. Ask the customer to select; do not select or fabricate a flight for them. Check availability for every passenger."
+      ]
+    },
+    {
+      "name": "confirm_booking",
+      "goal": "Describe the exact reservation and obtain explicit permission to book.",
+      "when": [
+        [
+          [
+            "intent",
+            "==",
+            "book"
+          ]
+        ]
+      ],
+      "tool": null,
+      "writes": [
+        "confirmation"
+      ],
+      "parse": [
+        "Record yes only for explicit affirmative consent to the complete described booking; record no for refusal."
+      ],
+      "done": [
+        [
+          [
+            "confirmation",
+            "==",
+            "yes"
+          ]
+        ],
+        [
+          [
+            "confirmation",
+            "==",
+            "no"
+          ]
+        ]
+      ],
+      "rules": [
+        "State route, dates, selected flights, trip type, cabin, passengers, selected saved payment methods and amounts if known, total and paid bags, and insurance choice and cost. Obtain explicit yes before booking."
+      ]
+    },
+    {
+      "name": "book_reservation",
+      "goal": "Create the explicitly confirmed reservation.",
+      "when": [
+        [
+          [
+            "intent",
+            "==",
+            "book"
+          ],
+          [
+            "confirmation",
+            "==",
+            "yes"
+          ]
+        ]
+      ],
+      "tool": "book_reservation",
+      "writes": [
+        "change_result"
+      ],
+      "parse": [
+        "Record the fresh returned reservation as the receipt. Verify its route, dates/flights, trip type, cabin, passengers, bags, and insurance against the confirmed request."
+      ],
+      "done": [
+        [
+          [
+            "change_result",
+            "!=",
+            null
+          ]
+        ]
+      ],
+      "rules": [
+        "Call only after explicit confirmation. Use the authenticated user ID and confirmed booking inputs. Pass payment methods only from the user's profile and enforce the stated per-type limits. Do not invent prices, flight data, bag counts, or payment amounts."
+      ]
+    },
+    {
+      "name": "search_flights",
+      "goal": "Search flights for a search-only request.",
+      "when": [
+        [
+          [
+            "intent",
+            "==",
+            "flight_search"
+          ]
+        ]
+      ],
+      "tool": "search_direct_flight",
+      "writes": [
+        "search_result"
+      ],
+      "parse": [
+        "Record the fresh search result, including flight availability and prices where returned."
+      ],
+      "done": [
+        [
+          [
+            "search_result",
+            "!=",
+            null
+          ]
+        ]
+      ],
+      "rules": [
+        "Use only customer-provided route and date. Report observed results without recommendations or unsupported information. Use search_onestop_flight as a separate call if the requested search is for one-stop flights."
+      ]
+    },
+    {
+      "name": "check_flight_status",
+      "goal": "Retrieve status for the requested flight and date.",
+      "when": [
+        [
+          [
+            "intent",
+            "==",
+            "flight_status"
+          ]
+        ]
+      ],
+      "tool": "get_flight_status",
+      "writes": [
+        "status_result"
+      ],
+      "parse": [
+        "Record the fresh status observation."
+      ],
+      "done": [
+        [
+          [
+            "status_result",
+            "!=",
+            null
+          ]
+        ]
+      ],
+      "rules": [
+        "Use only the flight number and date supplied by the customer. Do not infer status from schedule or current time."
+      ]
+    },
+    {
+      "name": "provide_reservation_information",
+      "goal": "Answer a reservation information request using the fresh reservation observation.",
+      "when": [
+        [
+          [
+            "intent",
+            "==",
+            "reservation_info"
+          ]
+        ],
+        [
+          [
+            "intent",
+            "==",
+            "refund_info"
+          ]
+        ]
+      ],
+      "tool": null,
+      "writes": [
+        "eligibility"
+      ],
+      "parse": [
+        "Record that the requested information was answered from the fresh reservation result, or record that the result did not contain the requested information."
+      ],
+      "done": [
+        [
+          [
+            "eligibility",
+            "!=",
+            null
+          ]
+        ]
+      ],
+      "rules": [
+        "Disclose only information relevant to the user's request and supported by the verified reservation result. For refund timing, state the policy's 5 to 7 business days only when cancellation is established; do not invent refund amounts or status."
+      ]
+    },
+    {
+      "name": "handle_compensation_request",
+      "goal": "Assess an explicit compensation request against the limited compensation policy.",
+      "when": [
+        [
+          [
+            "intent",
+            "==",
+            "compensation"
+          ]
+        ]
+      ],
+      "tool": null,
+      "writes": [
+        "eligibility"
+      ],
+      "parse": [
+        "Record the compensation decision and its factual basis from the authenticated user and fresh reservation observations."
+      ],
+      "done": [
+        [
+          [
+            "eligibility",
+            "!=",
+            null
+          ]
+        ]
+      ],
+      "rules": [
+        "Do not proactively offer compensation. Confirm facts first. Only listed cancelled-flight complaints may receive a certificate gesture of $100 times passengers; delayed-flight complaints qualify only if the customer wants a change or cancellation and that action has already completed, at $50 times passengers. Only compensate if silver/gold membership, insurance, or business cabin applies. Do not compensate for other reasons or a regular member with no insurance in basic economy. If eligible and the customer explicitly requested compensation, calculate only from observed passenger count and use send_certificate as a separate tool step after establishing the exact amount."
+      ]
+    },
+    {
+      "name": "send_compensation_certificate",
+      "goal": "Send the eligible, explicitly requested certificate.",
+      "when": [
+        [
+          [
+            "intent",
+            "==",
+            "compensation"
+          ],
+          [
+            "eligibility",
+            "==",
+            "eligible"
+          ]
+        ]
+      ],
+      "tool": "send_certificate",
+      "writes": [
+        "change_result"
+      ],
+      "parse": [
+        "Record the fresh certificate-sent result as the receipt and communicate its stated outcome."
+      ],
+      "done": [
+        [
+          [
+            "change_result",
+            "!=",
+            null
+          ]
+        ]
+      ],
+      "rules": [
+        "Call only for a customer-requested, policy-eligible compensation with confirmed facts and an amount calculated as specified by policy. Use authenticated user_id and that exact amount."
+      ]
+    },
+    {
+      "name": "transfer_if_required",
+      "goal": "Transfer only an explicitly requested or genuinely out-of-scope request.",
+      "when": [
+        [
+          [
+            "intent",
+            "==",
+            "other"
+          ]
+        ]
+      ],
+      "tool": "transfer_to_human_agents",
+      "writes": [
+        "human_result"
+      ],
+      "parse": [
+        "Record the fresh transfer result."
+      ],
+      "done": [
+        [
+          [
+            "human_result",
+            "!=",
+            null
+          ]
+        ]
+      ],
+      "rules": [
+        "First establish that the user explicitly requested a human or the task cannot be handled by available actions. Otherwise ask what task they need help with instead of transferring. After the tool result, send exactly: YOU ARE BEING TRANSFERRED TO A HUMAN AGENT. PLEASE HOLD ON."
+      ]
+    },
+    {
+      "name": "close_success",
+      "goal": "Communicate the verified outcome and resolve a completed request.",
+      "when": [
+        [
+          [
+            "change_result",
+            "!=",
+            null
+          ]
+        ],
+        [
+          [
+            "search_result",
+            "!=",
+            null
+          ]
+        ],
+        [
+          [
+            "status_result",
+            "!=",
+            null
+          ]
+        ],
+        [
+          [
+            "eligibility",
+            "!=",
+            null
+          ]
+        ]
+      ],
+      "tool": null,
+      "writes": [
+        "resolved"
+      ],
+      "parse": [
+        "Record resolved true only after communicating a verified successful outcome or a final policy refusal to the customer."
+      ],
+      "done": [
+        [
+          [
+            "resolved",
+            "==",
+            true
+          ]
+        ]
+      ],
+      "rules": [
+        "For writes, communicate the fresh receipt and whether it matches the requested result; do not claim success if the receipt contradicts the request or indicates failure. For information-only tasks, answer from observations. For refusal, give the policy basis. Set resolved true only for a terminal success or refusal."
+      ]
+    },
+    {
+      "name": "close_transfer",
+      "goal": "Finish the required transfer message.",
+      "when": [
+        [
+          [
+            "human_result",
+            "!=",
+            null
+          ]
+        ]
+      ],
+      "tool": null,
+      "writes": [
+        "resolved"
+      ],
+      "parse": [
+        "After sending the exact required transfer message, record resolved true."
+      ],
+      "done": [
+        [
+          [
+            "resolved",
+            "==",
+            true
+          ]
+        ]
+      ],
+      "rules": [
+        "Send exactly: YOU ARE BEING TRANSFERRED TO A HUMAN AGENT. PLEASE HOLD ON. Then set resolved true."
+      ]
+    }
+  ]
+}

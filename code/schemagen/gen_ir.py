@@ -16,7 +16,7 @@ Run:  python3 gen_ir.py --data telecom_data --output GPT
       (key + url come from SchemaGen/.env — EXT_API_KEY, EXT_API_URL, optional GEN_MODEL)
 Output: <output>/ir/{workflow_ir,tools_ir}.json   (a per-run workspace folder)
 """
-import argparse, json, os, subprocess, sys, re, time
+import argparse, hashlib, json, os, subprocess, sys, re, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SG = HERE if os.path.exists(os.path.join(HERE, "compile.py")) else os.path.dirname(HERE)
@@ -47,6 +47,9 @@ ap.add_argument("--golden", default=os.environ.get("GEN_GOLDEN", ""),
                      "prompt. Default off — attaching golden breaks the docs-only discipline, so "
                      "the workspace is stamped (ir/provenance.json) and results must be reported "
                      "as golden-assisted.")
+ap.add_argument("--sources", nargs="+", choices=["workflow", "policy", "user_tools", "tools"],
+                default=["workflow", "policy", "user_tools", "tools"],
+                help="domain sources appended to the fixed IR contract")
 args = ap.parse_args()
 
 KEY = os.environ.get("EXT_API_KEY")
@@ -85,9 +88,13 @@ if not os.path.exists(prompt_path):
     sys.exit(f"missing {prompt_path} — every domain folder needs a prompt.md.")
 
 prompt = _read("prompt.md")
+included_sources = []
 for label, inc, exc in SOURCES:
+    if inc not in args.sources:
+        continue
     fn = _pick(inc, exc)
     if fn:
+        included_sources.append(fn)
         prompt += f"\n\n============ {label} ============\n" + _read(fn)
 
 # OPT-IN golden attachment. Kept out of SOURCES on purpose: golden must never be picked up
@@ -168,6 +175,8 @@ os.makedirs(OUT, exist_ok=True)
 # Provenance stamp: downstream eval/reporting must distinguish docs-only IR from
 # golden-assisted IR. Written on every run so a stale stamp can't survive a re-run.
 json.dump({"domain": os.path.relpath(DOMAIN, SG), "model": MODEL,
+           "sources": included_sources,
+           "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
            "golden_attached": bool(golden_files),
            "golden_files": [os.path.relpath(f, SG) for f in golden_files]},
           open(os.path.join(OUT, "provenance.json"), "w"), indent=2)

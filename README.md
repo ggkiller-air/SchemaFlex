@@ -2,7 +2,7 @@
 
 **[我们的方法在 code/schemaflex/](code/schemaflex/)** · [官方评测在 benchmark/](benchmark/) · [新服务器部署](QUICKSTART.md)
 
-读实现建议从 [τ² 对话主循环](code/schemaflex/tau2/schema_user_agent.py) 的 `SchemaUserAgent.generate_next_message()` 开始。它根据当前工作记忆选择子任务，调用工具或向用户提问，再根据反馈更新状态。各环境的实现入口见[代码导读](code/schemaflex/README.md)。
+正式方法将 **Executable Schema 与 Dependency-aware Pruning** 合为第一项贡献，第二项是 **SchemaGen 分层生成**，第三项是 **Repair and Revalidation**。τ² Telecom 的 ours 使用 base，按 schema 顺序选择满足依赖的子任务。三套主评测的完整运行入口为 `bash scripts/run.sh --experiment ours`。[方法与分层实验](docs/method.md)
 
 | 想看什么 | 打开这里 |
 |---|---|

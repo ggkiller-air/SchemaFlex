@@ -76,6 +76,8 @@ env.update(
     OPENAI_API_KEY="fixture",
     SLM_BASE_URL=base,
     USER_BASE_URL=base,
+    USER_API_KEY="fixture",
+    USER_MODEL="fixture",
     SLM_MODEL_NAME="fixture",
     SF_NO_ENV="1",
     OPENBLAS_NUM_THREADS="1",

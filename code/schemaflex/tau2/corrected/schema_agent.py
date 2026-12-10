@@ -20,7 +20,7 @@ evaluates ``done_when_all`` in Python too). It also applies the schema's
 declarative ``on_enter_reset`` (invalidate stale fields on subtask entry) and
 ``retest_guard`` (once a fix has landed, restrict the executor to the retest).
 
-Schema files default to ``code/schemas/telecom_corrected/``. The runner selects
+Schema files default to ``code/schemas/telecom_compiled/``. The runner selects
 the appropriate domain with ``SCHEMAFLEX_SPEC_DIR``. The tau2 bridge registers
 the factory and its compatible dummy user for Solo runs.
 """
@@ -55,7 +55,7 @@ _JSON_RETRIES = 2
 # Schema loading
 # --------------------------------------------------------------------------- #
 
-_DEFAULT_SPEC_DIR = Path(__file__).resolve().parents[3] / "schemas" / "telecom_corrected"
+_DEFAULT_SPEC_DIR = Path(__file__).resolve().parents[3] / "schemas" / "telecom_compiled"
 
 
 def _strip_meta(obj):
@@ -318,7 +318,6 @@ _ROLE_BY_CALL = {
     "schema_macro_init": "macro",
     "schema_executor": "executor",
     "schema_state_updater": "updater",
-    "schema_state_updater_hi": "updater_hi",  # L-HILO: big-model StateUpdater corrections (split for $)
 }
 
 
