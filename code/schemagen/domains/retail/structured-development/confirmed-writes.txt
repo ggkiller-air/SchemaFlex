@@ -1,0 +1,1 @@
+{'scored': 57, 'presented': 166, 'discarded_after_nonexact_reply': 141, 'discarded_reply_started_yes': 86, 'writes': 17, 'identical_to_confirmed': 17}

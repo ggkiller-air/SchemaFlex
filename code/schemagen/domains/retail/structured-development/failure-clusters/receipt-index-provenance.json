@@ -1,0 +1,73 @@
+{
+  "model": "gpt-6.2-astra",
+  "status": "completed",
+  "usage": {
+    "input_tokens": 16871,
+    "input_tokens_details": {
+      "cached_tokens": 4864,
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_30m_tokens": 0,
+        "ttl_12h_tokens": 0
+      }
+    },
+    "output_tokens": 153,
+    "output_tokens_details": {
+      "reasoning_tokens": 87
+    },
+    "total_tokens": 17024,
+    "attribution": {
+      "items": {
+        "msg_04bdabe9c800c6c2016b1c096e4cac87d29f0964878722124f": {
+          "input_tokens": 11806,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 0,
+          "content": [
+            {
+              "input_tokens": 11806,
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "output_tokens": 0
+            }
+          ]
+        },
+        "msg_04bdabe9c800c6c2016b1c0976d98887d2a41c17e37f4a8e57": {
+          "input_tokens": 0,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 66,
+          "content": [
+            {
+              "input_tokens": 0,
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "output_tokens": 66
+            }
+          ]
+        },
+        "msg_97ab36f7-6fde-5129-b306-2ab8350c541b": {
+          "input_tokens": 5063,
+          "cached_tokens": 4864,
+          "cache_write_tokens": 0,
+          "output_tokens": 0,
+          "content": [
+            {
+              "input_tokens": 5063,
+              "cached_tokens": 4864,
+              "cache_write_tokens": 0,
+              "output_tokens": 0
+            }
+          ]
+        },
+        "rs_04bdabe9c800c6c2016b1c0973dd1c87d2b7fa56d18f099074": {
+          "input_tokens": 2,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 87
+        }
+      }
+    }
+  },
+  "prompt_sha256": "ce4d28f5ccfb5ac541bffeff66236ad4fe80599a87923c0d975d76187ce1a6cc"
+}

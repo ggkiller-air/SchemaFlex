@@ -1,5 +1,7 @@
 # SchemaFlex
 
+[2026-12-12 Retail 研究交接、会话记录与可移植轨迹](docs/handoff/retail-2026-12-12/README.md)
+
 SchemaFlex 用领域 schema 指导客服模型完成多轮工具任务。schema 定义子任务、前置条件和可用工具。执行器按依赖裁剪任务，修复环境后重新观测。正式评测直接加载仓库里的 11 份领域 schema。生成和修改 schema 是单独的离线实验。[方法与消融](docs/method.md) · [领域 schema 索引](code/schemas/README.md)
 
 | 主评测 | 领域 schema | 任务清单 |
@@ -8,6 +10,8 @@ SchemaFlex 用领域 schema 指导客服模型完成多轮工具任务。schema 
 | SOPBench | 7 | Bank、DMV、Healthcare、Hotel、Library、Online Market、University，共 830 题 |
 | ToolSandbox | 1 | 手机助手环境。按实际工具权限筛出的 515 个场景均不提供 RapidAPI 工具 |
 | 合计 | **11** | **3,794 项** |
+
+研究 schema 设计时，可用 `--split dev` 选择开发集，定稿后用 `--split blind` 评估。两份清单按领域和题型固定，各 1,897 项。[题型覆盖与划分说明](configs/tasksets/schema-research-v1/README.md)
 
 τ² Telecom 的 `base` 是 ours。三套评测都使用 DeepSeek 模拟客户。τ² Retail 有 40 题在对话结束后需要核对自然语言断言，主实验使用米醋的 `gpt-6.2-sol`，其余题目由程序评分。模型和任务范围写入每次运行的 `manifest.json`。[评测协议](docs/protocols.md)
 

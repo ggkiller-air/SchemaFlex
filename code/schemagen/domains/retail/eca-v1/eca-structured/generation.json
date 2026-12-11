@@ -1,0 +1,35 @@
+{
+  "method": "eca-structured",
+  "domain": "retail",
+  "model_requested": "deepseek-v4-pro",
+  "sources": [
+    "policy",
+    "tools",
+    "types"
+  ],
+  "prompt_sha256": "0b46276cce1cc3fb439f2290ba01ba515b7468f30bd7d075d3963416c325d640",
+  "materials_sha256": "7f5b8d5dfb5032ebd771d6637b9a226e41cd38f9ac2bea95e36bb4fd3e5e64de",
+  "upstream": "1746a25db265724f6fed2260934bb67f1514fad7",
+  "temperature": 0,
+  "max_tokens": 65536,
+  "model_calls_planned": 1,
+  "model_returned": "deepseek-v4-pro",
+  "finish_reason": "stop",
+  "usage": {
+    "completion_tokens": 25995,
+    "prompt_tokens": 7285,
+    "total_tokens": 33280,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 16755,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 7285
+  }
+}

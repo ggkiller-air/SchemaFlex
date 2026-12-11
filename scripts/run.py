@@ -2,6 +2,7 @@
 
 import argparse
 import collections
+import csv
 import fcntl
 import hashlib
 import json
@@ -14,7 +15,7 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 METHODS = {
-    "tau2": ["schemaflex", "react", "hiagent", "direct", "lightwm-ablation"],
+    "tau2": ["schemaflex", "react", "hiagent", "direct", "lightwm-ablation", "eca"],
     "toolsandbox": ["schemaflex", "react", "hiagent", "lightwm-ablation"],
     "sopbench": ["schemaflex", "react", "hiagent"],
     "alfworld": ["react", "lightwm", "compiled"],
@@ -57,6 +58,17 @@ def tasks(a):
         groups = read("configs/tasksets/" + b + "-full.json")
         if b == "sopbench" and a.suite == "paper":
             groups = {k: groups[k] for k in ("hotel", "library")}
+    if a.split:
+        path = ROOT / "configs/tasksets/schema-research-v1" / (a.split + ".csv")
+        with path.open(newline="") as f:
+            members = {
+                (row["domain"], row["task_id"])
+                for row in csv.DictReader(f)
+                if row["benchmark"] == b
+            }
+        if not members or not members.issubset((d, k) for d, ids in groups.items() for k in ids):
+            raise SystemExit(f"Research split does not match the benchmark task list: {path}")
+        groups = {d: [k for k in ids if (d, k) in members] for d, ids in groups.items()}
     if a.domain != "all":
         if a.domain not in groups:
             raise SystemExit("Domain not in suite: " + a.domain)
@@ -146,6 +158,7 @@ def args():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--benchmark", required=True, choices=METHODS)
     p.add_argument("--suite", choices=["full", "paper", "strat90", "no-rapidapi"])
+    p.add_argument("--split", choices=["dev", "blind"], help="Use the frozen schema-research-v1 split")
     p.add_argument("--method", default=None)
     p.add_argument("--domain", default="all")
     p.add_argument("--task-id")
@@ -191,7 +204,10 @@ def args():
     a = p.parse_args()
     a.schema_root = a.schema_root.resolve()
     b = a.benchmark
-    a.suite = a.suite or ("no-rapidapi" if b == "toolsandbox" else "full")
+    default_suite = "no-rapidapi" if b == "toolsandbox" else "full"
+    a.suite = a.suite or default_suite
+    if a.split and (b == "alfworld" or a.suite != default_suite):
+        p.error("--split applies to the main tau2, sopbench and no-rapidapi toolsandbox suites")
     if a.suite == "no-rapidapi" and b != "toolsandbox":
         p.error("no-rapidapi is a ToolSandbox suite")
     if b == "tau2":
@@ -206,6 +222,8 @@ def args():
         p.error("Scheduler and Telecom ablation require Telecom dialogue")
     if a.method not in METHODS[b]:
         p.error("Available methods: " + ", ".join(METHODS[b]))
+    if a.method == "eca" and (a.domain != "retail" or a.scheduler):
+        p.error("The ECA experiment requires --domain retail and its own action selector")
     if a.suite == "strat90" and b != "tau2":
         p.error("strat90 is for Telecom")
     if a.solo and not (
@@ -276,7 +294,7 @@ def main():
             by_domain[domain].append(key)
         for d, ids in by_domain.items():
             prepare(a, d)
-            count = bridge.check(d, ids, a.scheduler) if b == "tau2" else bridge.check(d, ids)
+            count = bridge.check(d, ids, a.scheduler, a.method, a.model) if b == "tau2" else bridge.check(d, ids)
             print(f"{b}/{d} OK {count}")
         return
     if b != "alfworld" and not a.solo and not os.getenv("USER_API_KEY"):
@@ -307,7 +325,7 @@ def main():
     ]
     if b == "tau2":
         meta["judge_endpoint_hash"] = digest(os.getenv("TAU2_JUDGE_BASE_URL") or os.getenv("OPENAI_API_BASE"))
-    if a.method == "schemaflex":
+    if a.method in ("schemaflex", "eca"):
         folders = ({d + "_compiled" for d, _ in all_ids}
                    if b == "tau2" else {b + "_compiled"})
         meta["schema_sha256"] = {

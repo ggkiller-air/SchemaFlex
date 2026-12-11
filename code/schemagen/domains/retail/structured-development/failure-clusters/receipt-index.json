@@ -1,0 +1,16 @@
+{
+  "owner_fact": "authenticated_user_id",
+  "parent_fact": "profile",
+  "parent_owner_key": "user_id",
+  "members_key": "orders",
+  "lookup_action": "get_order_details",
+  "parameter": "order_id",
+  "owner_key": "user_id",
+  "key": "order_id",
+  "columns": [
+    "status",
+    "items",
+    "address",
+    "payment_history"
+  ]
+}

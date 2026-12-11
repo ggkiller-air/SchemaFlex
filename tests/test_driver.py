@@ -13,6 +13,29 @@ from unittest.mock import patch
 
 
 class Driver(unittest.TestCase):
+    def test_single_required_tool_example(self):
+        body = {
+            "messages": [{"role": "user", "content": "look up the customer"}],
+            "tools": [{"function": {"name": "lookup"}}],
+            "tool_choice": "required",
+        }
+        self.assertEqual(translate(body), {"lookup"})
+        self.assertIn('{"name":"lookup","arguments":', body["messages"][0]["content"])
+
+    def test_research_split(self):
+        for bench in ("tau2", "sopbench", "toolsandbox"):
+            args = ["run", "--benchmark", bench]
+            with patch.object(sys, "argv", args):
+                full = run.tasks(run.args())
+            parts = {}
+            for side in ("dev", "blind"):
+                with patch.object(sys, "argv", args + ["--split", side]):
+                    parts[side] = set(run.tasks(run.args()))
+            self.assertFalse(parts["dev"] & parts["blind"])
+            self.assertEqual(parts["dev"] | parts["blind"], set(full))
+            with patch.object(sys, "argv", args + ["--split", "dev", "--limit", "1"]):
+                self.assertEqual(run.tasks(run.args()), [next(t for t in full if t in parts["dev"])])
+
     def test_sizes(self):
         for bench, full, paper in [
             ("tau2", 2449, 2449),

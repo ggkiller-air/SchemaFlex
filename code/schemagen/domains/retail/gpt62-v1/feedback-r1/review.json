@@ -1,0 +1,2056 @@
+{
+  "round": 1,
+  "static_review": {
+    "eligible_at_empty_state": [
+      "ask_authentication"
+    ],
+    "unrepresented_public_tools": [],
+    "guard_alternatives_without_explicit_identity_evidence": [
+      [
+        "cancel_order",
+        0
+      ],
+      [
+        "cancel_order",
+        1
+      ],
+      [
+        "modify_order_address",
+        0
+      ],
+      [
+        "modify_order_payment",
+        0
+      ],
+      [
+        "modify_order_items",
+        0
+      ],
+      [
+        "return_order",
+        0
+      ],
+      [
+        "exchange_order",
+        0
+      ]
+    ],
+    "call_guards_without_a_direct_success_event_dependency_or_clear": [
+      [
+        "modify_user_address",
+        0
+      ],
+      [
+        "transfer_human",
+        0
+      ],
+      [
+        "transfer_human",
+        1
+      ]
+    ],
+    "interpretation": "Pairs are [action, zero-based clause]. These are conservative syntactic checks for review, not proofs of reachability or policy violation. Inspect indirect dependencies, partial credentials, retries after errors and guards after tool success."
+  },
+  "observations": [
+    {
+      "reward": 0.0,
+      "termination": "user_stop",
+      "turns": 18,
+      "empty_menus": 0,
+      "tool_errors": 4,
+      "action_counts": {
+        "ask_authentication": 5,
+        "find_user_by_email": 2,
+        "find_user_by_name_zip": 3,
+        "deny_failed_authentication": 2,
+        "get_order": 1,
+        "finish_order_lookup_failed": 5
+      },
+      "first_actions": [
+        "ask_authentication",
+        "ask_authentication",
+        "ask_authentication",
+        "ask_authentication",
+        "ask_authentication",
+        "find_user_by_email",
+        "find_user_by_email",
+        "find_user_by_name_zip"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_authentication"
+          ],
+          "chosen": "ask_authentication",
+          "known_fields": [
+            "item_ids",
+            "new_item_ids",
+            "order_id"
+          ]
+        },
+        {
+          "turn": 3,
+          "eligible": [
+            "ask_authentication"
+          ],
+          "chosen": "ask_authentication",
+          "known_fields": [
+            "intent",
+            "item_ids",
+            "new_item_ids",
+            "order_id"
+          ]
+        },
+        {
+          "turn": 18,
+          "eligible": [
+            "deny_failed_authentication",
+            "finish_order_lookup_failed"
+          ],
+          "chosen": "finish_order_lookup_failed",
+          "known_fields": [
+            "address1",
+            "address2",
+            "authenticated_user_id",
+            "city",
+            "country",
+            "email",
+            "email_lookup_failed",
+            "expression",
+            "first_name",
+            "intent",
+            "item_id",
+            "item_ids",
+            "last_name",
+            "name_lookup_failed",
+            "new_item_ids",
+            "order_id",
+            "order_lookup_failed",
+            "other_user_request",
+            "payment_method_id",
+            "product_id",
+            "request_human",
+            "request_key",
+            "requested_user_id",
+            "state",
+            "unsupported_request",
+            "zip"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "max_steps",
+      "turns": 75,
+      "empty_menus": 0,
+      "tool_errors": 1,
+      "action_counts": {
+        "ask_authentication": 1,
+        "find_user_by_name_zip": 1,
+        "get_order": 1,
+        "finish_order_lookup_failed": 8,
+        "transfer_human": 64
+      },
+      "first_actions": [
+        "ask_authentication",
+        "find_user_by_name_zip",
+        "get_order",
+        "finish_order_lookup_failed",
+        "finish_order_lookup_failed",
+        "finish_order_lookup_failed",
+        "finish_order_lookup_failed",
+        "finish_order_lookup_failed"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_authentication"
+          ],
+          "chosen": "ask_authentication",
+          "known_fields": [
+            "intent",
+            "item_ids",
+            "new_item_ids",
+            "order_id"
+          ]
+        },
+        {
+          "turn": 6,
+          "eligible": [
+            "finish_order_lookup_failed"
+          ],
+          "chosen": "finish_order_lookup_failed",
+          "known_fields": [
+            "authenticated_user_id",
+            "first_name",
+            "intent",
+            "item_ids",
+            "last_name",
+            "new_item_ids",
+            "order_id",
+            "order_lookup_failed",
+            "zip"
+          ]
+        },
+        {
+          "turn": 75,
+          "eligible": [
+            "finish_order_lookup_failed",
+            "transfer_human",
+            "transfer_message"
+          ],
+          "chosen": "transfer_human",
+          "known_fields": [
+            "authenticated_user_id",
+            "first_name",
+            "intent",
+            "item_ids",
+            "last_name",
+            "new_item_ids",
+            "order_id",
+            "order_lookup_failed",
+            "request_human",
+            "zip"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "max_steps",
+      "turns": 75,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "list_products": 73,
+        "ask_authentication": 1,
+        "find_user_by_name_zip": 1
+      },
+      "first_actions": [
+        "list_products",
+        "ask_authentication",
+        "find_user_by_name_zip",
+        "list_products",
+        "list_products",
+        "list_products",
+        "list_products",
+        "list_products"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_authentication",
+            "list_products"
+          ],
+          "chosen": "list_products",
+          "known_fields": [
+            "intent",
+            "item_ids",
+            "unsupported_request"
+          ]
+        },
+        {
+          "turn": 6,
+          "eligible": [
+            "list_products"
+          ],
+          "chosen": "list_products",
+          "known_fields": [
+            "authenticated_user_id",
+            "first_name",
+            "intent",
+            "item_ids",
+            "last_name",
+            "unsupported_request",
+            "zip"
+          ]
+        },
+        {
+          "turn": 75,
+          "eligible": [
+            "list_products"
+          ],
+          "chosen": "list_products",
+          "known_fields": [
+            "authenticated_user_id",
+            "first_name",
+            "intent",
+            "item_ids",
+            "last_name",
+            "unsupported_request",
+            "zip"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "user_stop",
+      "turns": 12,
+      "empty_menus": 9,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_authentication": 1,
+        "find_user_by_name_zip": 2,
+        "": 9
+      },
+      "first_actions": [
+        "ask_authentication",
+        "find_user_by_name_zip",
+        "find_user_by_name_zip",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_authentication"
+          ],
+          "chosen": "ask_authentication",
+          "known_fields": []
+        },
+        {
+          "turn": 4,
+          "eligible": [],
+          "chosen": "",
+          "known_fields": [
+            "authenticated_user_id",
+            "first_name",
+            "last_name",
+            "product_id",
+            "zip"
+          ]
+        },
+        {
+          "turn": 12,
+          "eligible": [],
+          "chosen": "",
+          "known_fields": [
+            "authenticated_user_id",
+            "first_name",
+            "intent",
+            "last_name",
+            "product_id",
+            "request_key",
+            "zip"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "user_stop",
+      "turns": 16,
+      "empty_menus": 13,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_authentication": 1,
+        "find_user_by_name_zip": 2,
+        "": 13
+      },
+      "first_actions": [
+        "ask_authentication",
+        "find_user_by_name_zip",
+        "find_user_by_name_zip",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_authentication"
+          ],
+          "chosen": "ask_authentication",
+          "known_fields": []
+        },
+        {
+          "turn": 4,
+          "eligible": [],
+          "chosen": "",
+          "known_fields": [
+            "authenticated_user_id",
+            "first_name",
+            "last_name",
+            "zip"
+          ]
+        },
+        {
+          "turn": 16,
+          "eligible": [],
+          "chosen": "",
+          "known_fields": [
+            "authenticated_user_id",
+            "first_name",
+            "intent",
+            "item_id",
+            "last_name",
+            "product_id",
+            "request_key",
+            "unsupported_request",
+            "zip"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "max_steps",
+      "turns": 75,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_order_id": 7,
+        "ask_authentication": 1,
+        "find_user_by_email": 1,
+        "transfer_human": 66
+      },
+      "first_actions": [
+        "ask_order_id",
+        "ask_authentication",
+        "find_user_by_email",
+        "ask_order_id",
+        "ask_order_id",
+        "ask_order_id",
+        "ask_order_id",
+        "ask_order_id"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_authentication",
+            "ask_order_id"
+          ],
+          "chosen": "ask_order_id",
+          "known_fields": [
+            "cancel_reason",
+            "intent",
+            "other_user_request",
+            "payment_method_id",
+            "request_key",
+            "unsupported_request"
+          ]
+        },
+        {
+          "turn": 6,
+          "eligible": [
+            "ask_order_id"
+          ],
+          "chosen": "ask_order_id",
+          "known_fields": [
+            "authenticated_user_id",
+            "cancel_reason",
+            "email",
+            "intent",
+            "item_ids",
+            "other_user_request",
+            "payment_method_id",
+            "request_key",
+            "unsupported_request"
+          ]
+        },
+        {
+          "turn": 75,
+          "eligible": [
+            "ask_order_id",
+            "transfer_human",
+            "transfer_message"
+          ],
+          "chosen": "transfer_human",
+          "known_fields": [
+            "authenticated_user_id",
+            "cancel_reason",
+            "email",
+            "intent",
+            "item_ids",
+            "other_user_request",
+            "payment_method_id",
+            "request_human",
+            "request_key",
+            "unsupported_request"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "user_stop",
+      "turns": 10,
+      "empty_menus": 0,
+      "tool_errors": 1,
+      "action_counts": {
+        "ask_authentication": 1,
+        "find_user_by_email": 1,
+        "get_order": 1,
+        "finish_order_lookup_failed": 7
+      },
+      "first_actions": [
+        "ask_authentication",
+        "find_user_by_email",
+        "get_order",
+        "finish_order_lookup_failed",
+        "finish_order_lookup_failed",
+        "finish_order_lookup_failed",
+        "finish_order_lookup_failed",
+        "finish_order_lookup_failed"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_authentication"
+          ],
+          "chosen": "ask_authentication",
+          "known_fields": [
+            "cancel_reason",
+            "intent",
+            "order_id",
+            "payment_method_id"
+          ]
+        },
+        {
+          "turn": 6,
+          "eligible": [
+            "finish_order_lookup_failed"
+          ],
+          "chosen": "finish_order_lookup_failed",
+          "known_fields": [
+            "authenticated_user_id",
+            "cancel_reason",
+            "email",
+            "intent",
+            "order_id",
+            "order_lookup_failed",
+            "payment_method_id"
+          ]
+        },
+        {
+          "turn": 10,
+          "eligible": [
+            "finish_order_lookup_failed"
+          ],
+          "chosen": "finish_order_lookup_failed",
+          "known_fields": [
+            "authenticated_user_id",
+            "cancel_reason",
+            "email",
+            "intent",
+            "order_id",
+            "order_lookup_failed",
+            "payment_method_id"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "max_steps",
+      "turns": 75,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_authentication": 1,
+        "find_user_by_email": 1,
+        "ask_order_id": 2,
+        "transfer_human": 71
+      },
+      "first_actions": [
+        "ask_authentication",
+        "find_user_by_email",
+        "ask_order_id",
+        "ask_order_id",
+        "transfer_human",
+        "transfer_human",
+        "transfer_human",
+        "transfer_human"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_authentication",
+            "ask_order_id"
+          ],
+          "chosen": "ask_authentication",
+          "known_fields": [
+            "cancel_reason",
+            "intent"
+          ]
+        },
+        {
+          "turn": 7,
+          "eligible": [
+            "ask_order_id",
+            "transfer_human",
+            "transfer_message"
+          ],
+          "chosen": "transfer_human",
+          "known_fields": [
+            "authenticated_user_id",
+            "cancel_reason",
+            "email",
+            "intent",
+            "request_human"
+          ]
+        },
+        {
+          "turn": 75,
+          "eligible": [
+            "ask_order_id",
+            "transfer_human",
+            "transfer_message"
+          ],
+          "chosen": "transfer_human",
+          "known_fields": [
+            "authenticated_user_id",
+            "cancel_reason",
+            "email",
+            "intent",
+            "request_human"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "max_steps",
+      "turns": 75,
+      "empty_menus": 1,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_authentication": 1,
+        "find_user_by_email": 2,
+        "": 1,
+        "ask_order_id": 2,
+        "transfer_human": 69
+      },
+      "first_actions": [
+        "ask_authentication",
+        "find_user_by_email",
+        "find_user_by_email",
+        "",
+        "ask_order_id",
+        "ask_order_id",
+        "transfer_human",
+        "transfer_human"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_authentication"
+          ],
+          "chosen": "ask_authentication",
+          "known_fields": [
+            "intent",
+            "request_human"
+          ]
+        },
+        {
+          "turn": 4,
+          "eligible": [],
+          "chosen": "",
+          "known_fields": [
+            "authenticated_user_id",
+            "email",
+            "intent",
+            "request_human"
+          ]
+        },
+        {
+          "turn": 9,
+          "eligible": [
+            "ask_order_id",
+            "transfer_human",
+            "transfer_message"
+          ],
+          "chosen": "transfer_human",
+          "known_fields": [
+            "authenticated_user_id",
+            "email",
+            "intent",
+            "request_human",
+            "request_key",
+            "unsupported_request"
+          ]
+        },
+        {
+          "turn": 75,
+          "eligible": [
+            "ask_order_id",
+            "transfer_human",
+            "transfer_message"
+          ],
+          "chosen": "transfer_human",
+          "known_fields": [
+            "authenticated_user_id",
+            "email",
+            "intent",
+            "request_human",
+            "request_key",
+            "unsupported_request"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "user_stop",
+      "turns": 12,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_authentication": 1,
+        "find_user_by_email": 1,
+        "ask_order_id": 10
+      },
+      "first_actions": [
+        "ask_authentication",
+        "find_user_by_email",
+        "ask_order_id",
+        "ask_order_id",
+        "ask_order_id",
+        "ask_order_id",
+        "ask_order_id",
+        "ask_order_id"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_authentication",
+            "ask_order_id"
+          ],
+          "chosen": "ask_authentication",
+          "known_fields": [
+            "cancel_reason",
+            "intent",
+            "request_human"
+          ]
+        },
+        {
+          "turn": 5,
+          "eligible": [
+            "ask_order_id"
+          ],
+          "chosen": "ask_order_id",
+          "known_fields": [
+            "authenticated_user_id",
+            "cancel_reason",
+            "email",
+            "intent",
+            "request_human"
+          ]
+        },
+        {
+          "turn": 12,
+          "eligible": [
+            "ask_order_id"
+          ],
+          "chosen": "ask_order_id",
+          "known_fields": [
+            "authenticated_user_id",
+            "cancel_reason",
+            "email",
+            "intent",
+            "request_human",
+            "request_key"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "max_steps",
+      "turns": 75,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_authentication": 1,
+        "ask_order_id": 8,
+        "find_user_by_name_zip": 1,
+        "transfer_human": 65
+      },
+      "first_actions": [
+        "ask_authentication",
+        "ask_order_id",
+        "ask_order_id",
+        "find_user_by_name_zip",
+        "ask_order_id",
+        "ask_order_id",
+        "ask_order_id",
+        "ask_order_id"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_authentication",
+            "ask_order_id"
+          ],
+          "chosen": "ask_authentication",
+          "known_fields": [
+            "intent",
+            "item_ids",
+            "new_item_ids"
+          ]
+        },
+        {
+          "turn": 7,
+          "eligible": [
+            "ask_order_id"
+          ],
+          "chosen": "ask_order_id",
+          "known_fields": [
+            "authenticated_user_id",
+            "first_name",
+            "intent",
+            "item_ids",
+            "last_name",
+            "new_item_ids",
+            "zip"
+          ]
+        },
+        {
+          "turn": 75,
+          "eligible": [
+            "ask_order_id",
+            "transfer_human",
+            "transfer_message"
+          ],
+          "chosen": "transfer_human",
+          "known_fields": [
+            "authenticated_user_id",
+            "first_name",
+            "intent",
+            "item_ids",
+            "last_name",
+            "new_item_ids",
+            "request_human",
+            "zip"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "max_steps",
+      "turns": 75,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_order_id": 2,
+        "find_user_by_name_zip": 6,
+        "transfer_human": 67
+      },
+      "first_actions": [
+        "ask_order_id",
+        "find_user_by_name_zip",
+        "find_user_by_name_zip",
+        "find_user_by_name_zip",
+        "find_user_by_name_zip",
+        "ask_order_id",
+        "find_user_by_name_zip",
+        "transfer_human"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_authentication",
+            "ask_order_id"
+          ],
+          "chosen": "ask_order_id",
+          "known_fields": [
+            "cancel_reason",
+            "intent"
+          ]
+        },
+        {
+          "turn": 4,
+          "eligible": [
+            "find_user_by_name_zip",
+            "ask_order_id"
+          ],
+          "chosen": "find_user_by_name_zip",
+          "known_fields": [
+            "cancel_reason",
+            "first_name",
+            "intent",
+            "last_name",
+            "zip"
+          ]
+        },
+        {
+          "turn": 75,
+          "eligible": [
+            "ask_order_id",
+            "transfer_human",
+            "transfer_message"
+          ],
+          "chosen": "transfer_human",
+          "known_fields": [
+            "authenticated_user_id",
+            "cancel_reason",
+            "first_name",
+            "intent",
+            "last_name",
+            "request_human",
+            "zip"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "user_stop",
+      "turns": 12,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_authentication": 1,
+        "find_user_by_name_zip": 1,
+        "ask_order_id": 10
+      },
+      "first_actions": [
+        "ask_authentication",
+        "find_user_by_name_zip",
+        "ask_order_id",
+        "ask_order_id",
+        "ask_order_id",
+        "ask_order_id",
+        "ask_order_id",
+        "ask_order_id"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_authentication",
+            "ask_order_id"
+          ],
+          "chosen": "ask_authentication",
+          "known_fields": [
+            "intent",
+            "item_ids",
+            "new_item_ids",
+            "requested_user_id"
+          ]
+        },
+        {
+          "turn": 5,
+          "eligible": [
+            "ask_order_id"
+          ],
+          "chosen": "ask_order_id",
+          "known_fields": [
+            "authenticated_user_id",
+            "first_name",
+            "intent",
+            "item_ids",
+            "last_name",
+            "new_item_ids",
+            "requested_user_id",
+            "zip"
+          ]
+        },
+        {
+          "turn": 12,
+          "eligible": [
+            "ask_order_id"
+          ],
+          "chosen": "ask_order_id",
+          "known_fields": [
+            "address1",
+            "address2",
+            "authenticated_user_id",
+            "city",
+            "first_name",
+            "intent",
+            "item_ids",
+            "last_name",
+            "new_item_ids",
+            "requested_user_id",
+            "state",
+            "zip"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "max_steps",
+      "turns": 75,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_order_id": 7,
+        "ask_authentication": 1,
+        "find_user_by_name_zip": 1,
+        "get_user": 6,
+        "get_order": 60
+      },
+      "first_actions": [
+        "ask_order_id",
+        "ask_authentication",
+        "find_user_by_name_zip",
+        "get_user",
+        "get_user",
+        "ask_order_id",
+        "get_user",
+        "ask_order_id"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_authentication",
+            "ask_order_id"
+          ],
+          "chosen": "ask_order_id",
+          "known_fields": [
+            "intent",
+            "request_key"
+          ]
+        },
+        {
+          "turn": 18,
+          "eligible": [
+            "get_order",
+            "get_user"
+          ],
+          "chosen": "get_order",
+          "known_fields": [
+            "address1",
+            "address2",
+            "authenticated_user_id",
+            "city",
+            "first_name",
+            "intent",
+            "item_ids",
+            "last_name",
+            "new_item_ids",
+            "order_id",
+            "request_key",
+            "requested_user_id",
+            "state",
+            "zip"
+          ]
+        },
+        {
+          "turn": 75,
+          "eligible": [
+            "get_order",
+            "get_user"
+          ],
+          "chosen": "get_order",
+          "known_fields": [
+            "address1",
+            "address2",
+            "authenticated_user_id",
+            "city",
+            "first_name",
+            "intent",
+            "item_ids",
+            "last_name",
+            "new_item_ids",
+            "order_id",
+            "request_key",
+            "requested_user_id",
+            "state",
+            "zip"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 1.0,
+      "termination": "user_stop",
+      "turns": 10,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_order_id": 8,
+        "ask_authentication": 1,
+        "find_user_by_name_zip": 1
+      },
+      "first_actions": [
+        "ask_order_id",
+        "ask_authentication",
+        "find_user_by_name_zip",
+        "ask_order_id",
+        "ask_order_id",
+        "ask_order_id",
+        "ask_order_id",
+        "ask_order_id"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_authentication",
+            "ask_order_id"
+          ],
+          "chosen": "ask_order_id",
+          "known_fields": [
+            "intent",
+            "item_ids",
+            "new_item_ids",
+            "request_human"
+          ]
+        },
+        {
+          "turn": 6,
+          "eligible": [
+            "ask_order_id"
+          ],
+          "chosen": "ask_order_id",
+          "known_fields": [
+            "authenticated_user_id",
+            "first_name",
+            "intent",
+            "item_ids",
+            "last_name",
+            "new_item_ids",
+            "request_human",
+            "zip"
+          ]
+        },
+        {
+          "turn": 10,
+          "eligible": [
+            "ask_order_id"
+          ],
+          "chosen": "ask_order_id",
+          "known_fields": [
+            "authenticated_user_id",
+            "first_name",
+            "intent",
+            "item_ids",
+            "last_name",
+            "new_item_ids",
+            "request_human",
+            "zip"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "max_steps",
+      "turns": 75,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_authentication": 2,
+        "transfer_human": 73
+      },
+      "first_actions": [
+        "ask_authentication",
+        "ask_authentication",
+        "transfer_human",
+        "transfer_human",
+        "transfer_human",
+        "transfer_human",
+        "transfer_human",
+        "transfer_human"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_authentication",
+            "ask_order_id"
+          ],
+          "chosen": "ask_authentication",
+          "known_fields": [
+            "intent",
+            "item_ids",
+            "new_item_ids"
+          ]
+        },
+        {
+          "turn": 5,
+          "eligible": [
+            "ask_authentication",
+            "ask_order_id",
+            "transfer_human",
+            "transfer_message"
+          ],
+          "chosen": "transfer_human",
+          "known_fields": [
+            "intent",
+            "item_ids",
+            "new_item_ids",
+            "request_human"
+          ]
+        },
+        {
+          "turn": 75,
+          "eligible": [
+            "ask_authentication",
+            "ask_order_id",
+            "transfer_human",
+            "transfer_message"
+          ],
+          "chosen": "transfer_human",
+          "known_fields": [
+            "intent",
+            "item_ids",
+            "new_item_ids",
+            "request_human"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "max_steps",
+      "turns": 75,
+      "empty_menus": 0,
+      "tool_errors": 1,
+      "action_counts": {
+        "ask_authentication": 1,
+        "find_user_by_email": 1,
+        "get_order": 1,
+        "finish_order_lookup_failed": 4,
+        "transfer_human": 68
+      },
+      "first_actions": [
+        "ask_authentication",
+        "find_user_by_email",
+        "get_order",
+        "finish_order_lookup_failed",
+        "finish_order_lookup_failed",
+        "finish_order_lookup_failed",
+        "finish_order_lookup_failed",
+        "transfer_human"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_authentication"
+          ],
+          "chosen": "ask_authentication",
+          "known_fields": [
+            "intent",
+            "item_ids",
+            "new_item_ids",
+            "order_id"
+          ]
+        },
+        {
+          "turn": 6,
+          "eligible": [
+            "finish_order_lookup_failed"
+          ],
+          "chosen": "finish_order_lookup_failed",
+          "known_fields": [
+            "authenticated_user_id",
+            "email",
+            "intent",
+            "item_ids",
+            "new_item_ids",
+            "order_id",
+            "order_lookup_failed"
+          ]
+        },
+        {
+          "turn": 75,
+          "eligible": [
+            "finish_order_lookup_failed",
+            "transfer_human",
+            "transfer_message"
+          ],
+          "chosen": "transfer_human",
+          "known_fields": [
+            "authenticated_user_id",
+            "email",
+            "intent",
+            "item_ids",
+            "new_item_ids",
+            "order_id",
+            "order_lookup_failed",
+            "request_human"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "user_stop",
+      "turns": 11,
+      "empty_menus": 1,
+      "tool_errors": 1,
+      "action_counts": {
+        "ask_authentication": 1,
+        "find_user_by_email": 1,
+        "": 1,
+        "get_order": 1,
+        "finish_order_lookup_failed": 7
+      },
+      "first_actions": [
+        "ask_authentication",
+        "find_user_by_email",
+        "",
+        "get_order",
+        "finish_order_lookup_failed",
+        "finish_order_lookup_failed",
+        "finish_order_lookup_failed",
+        "finish_order_lookup_failed"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_authentication"
+          ],
+          "chosen": "ask_authentication",
+          "known_fields": []
+        },
+        {
+          "turn": 3,
+          "eligible": [],
+          "chosen": "",
+          "known_fields": [
+            "authenticated_user_id",
+            "email"
+          ]
+        },
+        {
+          "turn": 7,
+          "eligible": [
+            "finish_order_lookup_failed"
+          ],
+          "chosen": "finish_order_lookup_failed",
+          "known_fields": [
+            "authenticated_user_id",
+            "cancel_reason",
+            "email",
+            "intent",
+            "item_ids",
+            "new_item_ids",
+            "order_id",
+            "order_lookup_failed"
+          ]
+        },
+        {
+          "turn": 11,
+          "eligible": [
+            "finish_order_lookup_failed"
+          ],
+          "chosen": "finish_order_lookup_failed",
+          "known_fields": [
+            "authenticated_user_id",
+            "cancel_reason",
+            "email",
+            "intent",
+            "item_ids",
+            "new_item_ids",
+            "order_id",
+            "order_lookup_failed"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "user_stop",
+      "turns": 21,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_order_id": 7,
+        "ask_authentication": 1,
+        "find_user_by_name_zip": 13
+      },
+      "first_actions": [
+        "ask_order_id",
+        "ask_authentication",
+        "find_user_by_name_zip",
+        "find_user_by_name_zip",
+        "find_user_by_name_zip",
+        "find_user_by_name_zip",
+        "ask_order_id",
+        "find_user_by_name_zip"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_authentication",
+            "ask_order_id"
+          ],
+          "chosen": "ask_order_id",
+          "known_fields": [
+            "intent",
+            "item_ids",
+            "new_item_ids"
+          ]
+        },
+        {
+          "turn": 5,
+          "eligible": [
+            "find_user_by_name_zip",
+            "ask_order_id"
+          ],
+          "chosen": "find_user_by_name_zip",
+          "known_fields": [
+            "first_name",
+            "intent",
+            "item_ids",
+            "last_name",
+            "new_item_ids",
+            "zip"
+          ]
+        },
+        {
+          "turn": 21,
+          "eligible": [
+            "find_user_by_name_zip",
+            "ask_order_id"
+          ],
+          "chosen": "ask_order_id",
+          "known_fields": [
+            "first_name",
+            "intent",
+            "item_ids",
+            "last_name",
+            "new_item_ids",
+            "request_key",
+            "requested_user_id",
+            "zip"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "user_stop",
+      "turns": 10,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_order_id": 9,
+        "find_user_by_email": 1
+      },
+      "first_actions": [
+        "ask_order_id",
+        "find_user_by_email",
+        "ask_order_id",
+        "ask_order_id",
+        "ask_order_id",
+        "ask_order_id",
+        "ask_order_id",
+        "ask_order_id"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_authentication",
+            "ask_order_id"
+          ],
+          "chosen": "ask_order_id",
+          "known_fields": [
+            "intent",
+            "item_ids",
+            "new_item_ids"
+          ]
+        },
+        {
+          "turn": 5,
+          "eligible": [
+            "ask_order_id"
+          ],
+          "chosen": "ask_order_id",
+          "known_fields": [
+            "authenticated_user_id",
+            "email",
+            "first_name",
+            "intent",
+            "item_ids",
+            "last_name",
+            "new_item_ids"
+          ]
+        },
+        {
+          "turn": 10,
+          "eligible": [
+            "ask_order_id"
+          ],
+          "chosen": "ask_order_id",
+          "known_fields": [
+            "authenticated_user_id",
+            "email",
+            "first_name",
+            "intent",
+            "item_ids",
+            "last_name",
+            "new_item_ids"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "max_steps",
+      "turns": 75,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_authentication": 6,
+        "find_user_by_name_zip": 69
+      },
+      "first_actions": [
+        "ask_authentication",
+        "ask_authentication",
+        "ask_authentication",
+        "ask_authentication",
+        "ask_authentication",
+        "ask_authentication",
+        "find_user_by_name_zip",
+        "find_user_by_name_zip"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_authentication"
+          ],
+          "chosen": "ask_authentication",
+          "known_fields": []
+        },
+        {
+          "turn": 3,
+          "eligible": [
+            "ask_authentication"
+          ],
+          "chosen": "ask_authentication",
+          "known_fields": [
+            "intent"
+          ]
+        },
+        {
+          "turn": 75,
+          "eligible": [
+            "find_user_by_name_zip"
+          ],
+          "chosen": "find_user_by_name_zip",
+          "known_fields": [
+            "first_name",
+            "intent",
+            "last_name",
+            "request_key",
+            "zip"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "too_many_errors",
+      "turns": 14,
+      "empty_menus": 0,
+      "tool_errors": 10,
+      "action_counts": {
+        "ask_authentication": 1,
+        "find_user_by_email": 3,
+        "get_product": 10
+      },
+      "first_actions": [
+        "ask_authentication",
+        "find_user_by_email",
+        "get_product",
+        "get_product",
+        "get_product",
+        "get_product",
+        "find_user_by_email",
+        "get_product"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_authentication",
+            "get_product"
+          ],
+          "chosen": "ask_authentication",
+          "known_fields": [
+            "intent",
+            "product_id"
+          ]
+        },
+        {
+          "turn": 5,
+          "eligible": [
+            "find_user_by_email",
+            "get_product"
+          ],
+          "chosen": "get_product",
+          "known_fields": [
+            "email",
+            "intent",
+            "product_id"
+          ]
+        },
+        {
+          "turn": 14,
+          "eligible": [
+            "find_user_by_email",
+            "get_product"
+          ],
+          "chosen": "get_product",
+          "known_fields": [
+            "email",
+            "intent",
+            "product_id"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "max_steps",
+      "turns": 75,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_authentication": 1,
+        "find_user_by_name_zip": 1,
+        "ask_order_id": 2,
+        "transfer_human": 71
+      },
+      "first_actions": [
+        "ask_authentication",
+        "find_user_by_name_zip",
+        "ask_order_id",
+        "ask_order_id",
+        "transfer_human",
+        "transfer_human",
+        "transfer_human",
+        "transfer_human"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_authentication",
+            "ask_order_id"
+          ],
+          "chosen": "ask_authentication",
+          "known_fields": [
+            "address1",
+            "intent",
+            "item_ids",
+            "new_item_ids"
+          ]
+        },
+        {
+          "turn": 7,
+          "eligible": [
+            "ask_order_id",
+            "transfer_human",
+            "transfer_message"
+          ],
+          "chosen": "transfer_human",
+          "known_fields": [
+            "address1",
+            "authenticated_user_id",
+            "first_name",
+            "intent",
+            "item_ids",
+            "last_name",
+            "new_item_ids",
+            "request_human",
+            "zip"
+          ]
+        },
+        {
+          "turn": 75,
+          "eligible": [
+            "ask_order_id",
+            "transfer_human",
+            "transfer_message"
+          ],
+          "chosen": "transfer_human",
+          "known_fields": [
+            "address1",
+            "authenticated_user_id",
+            "first_name",
+            "intent",
+            "item_ids",
+            "last_name",
+            "new_item_ids",
+            "request_human",
+            "zip"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "user_stop",
+      "turns": 14,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_order_id": 7,
+        "ask_authentication": 5,
+        "find_user_by_name_zip": 2
+      },
+      "first_actions": [
+        "ask_order_id",
+        "ask_order_id",
+        "ask_authentication",
+        "ask_authentication",
+        "ask_authentication",
+        "ask_authentication",
+        "ask_order_id",
+        "ask_order_id"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_authentication",
+            "ask_order_id"
+          ],
+          "chosen": "ask_order_id",
+          "known_fields": [
+            "intent",
+            "item_ids",
+            "new_item_ids",
+            "request_human"
+          ]
+        },
+        {
+          "turn": 5,
+          "eligible": [
+            "ask_authentication",
+            "ask_order_id"
+          ],
+          "chosen": "ask_authentication",
+          "known_fields": [
+            "address1",
+            "intent",
+            "item_ids",
+            "new_item_ids",
+            "request_human",
+            "zip"
+          ]
+        },
+        {
+          "turn": 14,
+          "eligible": [
+            "ask_order_id"
+          ],
+          "chosen": "ask_order_id",
+          "known_fields": [
+            "address1",
+            "authenticated_user_id",
+            "first_name",
+            "intent",
+            "item_ids",
+            "last_name",
+            "new_item_ids",
+            "request_human",
+            "zip"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "max_steps",
+      "turns": 75,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_authentication": 1,
+        "find_user_by_email": 1,
+        "ask_order_id": 8,
+        "transfer_human": 65
+      },
+      "first_actions": [
+        "ask_authentication",
+        "find_user_by_email",
+        "ask_order_id",
+        "ask_order_id",
+        "ask_order_id",
+        "ask_order_id",
+        "ask_order_id",
+        "ask_order_id"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_authentication",
+            "ask_order_id"
+          ],
+          "chosen": "ask_authentication",
+          "known_fields": [
+            "cancel_reason",
+            "intent",
+            "item_ids"
+          ]
+        },
+        {
+          "turn": 5,
+          "eligible": [
+            "ask_order_id"
+          ],
+          "chosen": "ask_order_id",
+          "known_fields": [
+            "authenticated_user_id",
+            "cancel_reason",
+            "email",
+            "intent",
+            "item_ids"
+          ]
+        },
+        {
+          "turn": 75,
+          "eligible": [
+            "ask_order_id",
+            "transfer_human",
+            "transfer_message"
+          ],
+          "chosen": "transfer_human",
+          "known_fields": [
+            "authenticated_user_id",
+            "cancel_reason",
+            "email",
+            "intent",
+            "item_ids",
+            "request_human"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "max_steps",
+      "turns": 75,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_authentication": 1,
+        "find_user_by_email": 1,
+        "ask_order_id": 7,
+        "transfer_human": 66
+      },
+      "first_actions": [
+        "ask_authentication",
+        "find_user_by_email",
+        "ask_order_id",
+        "ask_order_id",
+        "ask_order_id",
+        "ask_order_id",
+        "ask_order_id",
+        "ask_order_id"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_authentication",
+            "ask_order_id"
+          ],
+          "chosen": "ask_authentication",
+          "known_fields": [
+            "cancel_reason",
+            "intent"
+          ]
+        },
+        {
+          "turn": 5,
+          "eligible": [
+            "ask_order_id"
+          ],
+          "chosen": "ask_order_id",
+          "known_fields": [
+            "authenticated_user_id",
+            "cancel_reason",
+            "email",
+            "intent"
+          ]
+        },
+        {
+          "turn": 75,
+          "eligible": [
+            "ask_order_id",
+            "transfer_human",
+            "transfer_message"
+          ],
+          "chosen": "transfer_human",
+          "known_fields": [
+            "authenticated_user_id",
+            "cancel_reason",
+            "email",
+            "intent",
+            "request_human"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "max_steps",
+      "turns": 75,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_order_id": 4,
+        "find_user_by_name_zip": 1,
+        "transfer_human": 70
+      },
+      "first_actions": [
+        "ask_order_id",
+        "find_user_by_name_zip",
+        "ask_order_id",
+        "ask_order_id",
+        "ask_order_id",
+        "transfer_human",
+        "transfer_human",
+        "transfer_human"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_authentication",
+            "ask_order_id"
+          ],
+          "chosen": "ask_order_id",
+          "known_fields": [
+            "intent",
+            "item_ids"
+          ]
+        },
+        {
+          "turn": 5,
+          "eligible": [
+            "ask_order_id"
+          ],
+          "chosen": "ask_order_id",
+          "known_fields": [
+            "authenticated_user_id",
+            "first_name",
+            "intent",
+            "item_ids",
+            "last_name",
+            "zip"
+          ]
+        },
+        {
+          "turn": 75,
+          "eligible": [
+            "ask_order_id",
+            "transfer_human",
+            "transfer_message"
+          ],
+          "chosen": "transfer_human",
+          "known_fields": [
+            "authenticated_user_id",
+            "first_name",
+            "intent",
+            "item_ids",
+            "last_name",
+            "request_human",
+            "zip"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "max_steps",
+      "turns": 75,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_authentication": 1,
+        "find_user_by_name_zip": 3,
+        "ask_order_id": 9,
+        "transfer_human": 62
+      },
+      "first_actions": [
+        "ask_authentication",
+        "find_user_by_name_zip",
+        "find_user_by_name_zip",
+        "ask_order_id",
+        "find_user_by_name_zip",
+        "ask_order_id",
+        "ask_order_id",
+        "ask_order_id"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_authentication",
+            "ask_order_id"
+          ],
+          "chosen": "ask_authentication",
+          "known_fields": [
+            "cancel_reason",
+            "intent",
+            "request_key"
+          ]
+        },
+        {
+          "turn": 8,
+          "eligible": [
+            "ask_order_id"
+          ],
+          "chosen": "ask_order_id",
+          "known_fields": [
+            "authenticated_user_id",
+            "cancel_reason",
+            "first_name",
+            "intent",
+            "last_name",
+            "request_key",
+            "requested_user_id",
+            "zip"
+          ]
+        },
+        {
+          "turn": 75,
+          "eligible": [
+            "ask_order_id",
+            "transfer_human",
+            "transfer_message"
+          ],
+          "chosen": "transfer_human",
+          "known_fields": [
+            "authenticated_user_id",
+            "cancel_reason",
+            "first_name",
+            "intent",
+            "last_name",
+            "request_human",
+            "request_key",
+            "requested_user_id",
+            "zip"
+          ]
+        }
+      ]
+    }
+  ]
+}

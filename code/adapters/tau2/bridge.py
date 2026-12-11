@@ -20,6 +20,7 @@ from schemaflex.tau2.schema_agent import (
 )
 from baselines.tau2.llm_react_agent import create_llm_react_agent
 from baselines.tau2.llm_hiagent import create_llm_hiagent
+from schemaflex.tau2.eca_agent import create_eca_agent
 
 
 class CompatibleDummy(DummyUser):
@@ -29,6 +30,7 @@ class CompatibleDummy(DummyUser):
 
 registry.register_user(CompatibleDummy, "sf_dummy")
 for name, factory in [
+    ("eca", create_eca_agent),
     ("schemaflex", create_schema_user_agent),
     ("react", create_llm_react_agent),
     ("hiagent", create_llm_hiagent),
@@ -56,16 +58,16 @@ def scheduler_factory(policy):
     return name
 
 
-def check(domain, ids, scheduler=None):
+def check(domain, ids, scheduler=None, method=None, model="check"):
     assert set(ids) <= set(load(domain)), domain
     from tau2.runner.build import build_environment, build_agent
 
     env = build_environment(domain, solo_mode=False)
-    for method in ("schemaflex", "react", "hiagent"):
+    for method in (("eca",) if method == "eca" else ("schemaflex", "react", "hiagent")):
         build_agent(
             scheduler_factory(scheduler) if scheduler and domain == "telecom" and method == "schemaflex" else "sf_" + method,
             env,
-            llm="openai/check",
+            llm="openai/" + model,
             llm_args={},
             task=load(domain)[ids[0]],
             solo_mode=False,
@@ -149,6 +151,12 @@ def run(a, domain, key, out, remote):
     if checkpoint.exists():
         sim = SimulationRun.model_validate_json(checkpoint.read_text())
     else:
+        if a.method == "eca":
+            # A dialogue retry starts at turn one. Keep evidence from prior attempts separately.
+            state_log = out / "states.jsonl"
+            if state_log.exists():
+                attempt = len(list(out.glob("states-incomplete-*.jsonl"))) + 1
+                state_log.replace(out / f"states-incomplete-{attempt}.jsonl")
         orchestrator = build_orchestrator(config, task, seed=a.seed)
         sim = orchestrator.run()
         if sim.termination_reason.value == "infrastructure_error":

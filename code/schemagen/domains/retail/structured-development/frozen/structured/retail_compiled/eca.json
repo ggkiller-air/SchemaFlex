@@ -1,0 +1,1104 @@
+{
+  "facts": {
+    "email": {
+      "description": "Customer email for authentication.",
+      "from": [
+        "user"
+      ],
+      "scope": []
+    },
+    "first_name": {
+      "description": "Customer first name for authentication.",
+      "from": [
+        "user"
+      ],
+      "scope": []
+    },
+    "last_name": {
+      "description": "Customer last name for authentication.",
+      "from": [
+        "user"
+      ],
+      "scope": []
+    },
+    "zip": {
+      "description": "Customer postal code for authentication or an address.",
+      "from": [
+        "user"
+      ],
+      "scope": []
+    },
+    "auth_user_id": {
+      "description": "User ID returned by authentication lookup.",
+      "from": [
+        "ok:find_user_id_by_email",
+        "ok:find_user_id_by_name_zip"
+      ],
+      "scope": [],
+      "read": {
+        "ok:find_user_id_by_email": {
+          "path": []
+        },
+        "ok:find_user_id_by_name_zip": {
+          "path": []
+        }
+      }
+    },
+    "auth_lookup_succeeded": {
+      "description": "Authentication lookup returned successfully.",
+      "from": [
+        "ok:find_user_id_by_email",
+        "ok:find_user_id_by_name_zip"
+      ],
+      "scope": [],
+      "read": {
+        "ok:find_user_id_by_email": {
+          "received": true
+        },
+        "ok:find_user_id_by_name_zip": {
+          "received": true
+        }
+      }
+    },
+    "auth_lookup_failed": {
+      "description": "Authentication lookup failed or found no user.",
+      "from": [
+        "error:find_user_id_by_email",
+        "error:find_user_id_by_name_zip"
+      ],
+      "scope": []
+    },
+    "user_details": {
+      "description": "Authenticated customer's profile, payment methods, and order IDs.",
+      "from": [
+        "ok:get_user_details"
+      ],
+      "scope": [
+        "auth_user_id"
+      ],
+      "read": {
+        "ok:get_user_details": {
+          "path": []
+        }
+      }
+    },
+    "user_details_received": {
+      "description": "Authenticated user details were retrieved.",
+      "from": [
+        "ok:get_user_details"
+      ],
+      "scope": [
+        "auth_user_id"
+      ],
+      "read": {
+        "ok:get_user_details": {
+          "received": true
+        }
+      }
+    },
+    "order_id": {
+      "description": "Order ID supplied or selected by the customer.",
+      "from": [
+        "user"
+      ],
+      "scope": []
+    },
+    "order_details": {
+      "description": "Retrieved details for the requested order.",
+      "from": [
+        "ok:get_order_details"
+      ],
+      "scope": [
+        "order_id"
+      ],
+      "read": {
+        "ok:get_order_details": {
+          "path": []
+        }
+      }
+    },
+    "order_details_received": {
+      "description": "Order lookup succeeded.",
+      "from": [
+        "ok:get_order_details"
+      ],
+      "scope": [
+        "order_id"
+      ],
+      "read": {
+        "ok:get_order_details": {
+          "received": true
+        }
+      }
+    },
+    "order_user_id": {
+      "description": "User ID recorded on the retrieved order.",
+      "from": [
+        "ok:get_order_details"
+      ],
+      "scope": [
+        "order_id"
+      ],
+      "read": {
+        "ok:get_order_details": {
+          "path": [
+            "user_id"
+          ]
+        }
+      }
+    },
+    "order_status": {
+      "description": "Current order status such as pending or delivered.",
+      "from": [
+        "ok:get_order_details"
+      ],
+      "scope": [
+        "order_id"
+      ],
+      "read": {
+        "ok:get_order_details": {
+          "path": [
+            "status"
+          ]
+        }
+      }
+    },
+    "order_items": {
+      "description": "Items currently in the retrieved order.",
+      "from": [
+        "ok:get_order_details"
+      ],
+      "scope": [
+        "order_id"
+      ],
+      "read": {
+        "ok:get_order_details": {
+          "path": [
+            "items"
+          ]
+        }
+      }
+    },
+    "order_address": {
+      "description": "Current shipping address on the retrieved order.",
+      "from": [
+        "ok:get_order_details"
+      ],
+      "scope": [
+        "order_id"
+      ],
+      "read": {
+        "ok:get_order_details": {
+          "path": [
+            "address"
+          ]
+        }
+      }
+    },
+    "order_payment_history": {
+      "description": "Payment history for the retrieved order.",
+      "from": [
+        "ok:get_order_details"
+      ],
+      "scope": [
+        "order_id"
+      ],
+      "read": {
+        "ok:get_order_details": {
+          "path": [
+            "payment_history"
+          ]
+        }
+      }
+    },
+    "order_owned": {
+      "description": "Retrieved order is associated with the authenticated customer.",
+      "from": [
+        "user",
+        "ok:get_order_details",
+        "ok:get_user_details"
+      ],
+      "scope": [
+        "auth_user_id",
+        "order_id"
+      ]
+    },
+    "cancel_reason": {
+      "description": "Allowed cancellation reason, no longer needed or ordered by mistake.",
+      "from": [
+        "user"
+      ],
+      "scope": [
+        "order_id"
+      ]
+    },
+    "new_address1": {
+      "description": "First line of the proposed address.",
+      "from": [
+        "user"
+      ],
+      "scope": [
+        "order_id"
+      ]
+    },
+    "new_address2": {
+      "description": "Second line of the proposed address.",
+      "from": [
+        "user"
+      ],
+      "scope": [
+        "order_id"
+      ]
+    },
+    "new_city": {
+      "description": "City of the proposed address.",
+      "from": [
+        "user"
+      ],
+      "scope": [
+        "order_id"
+      ]
+    },
+    "new_state": {
+      "description": "State of the proposed address.",
+      "from": [
+        "user"
+      ],
+      "scope": [
+        "order_id"
+      ]
+    },
+    "new_country": {
+      "description": "Country of the proposed address.",
+      "from": [
+        "user"
+      ],
+      "scope": [
+        "order_id"
+      ]
+    },
+    "new_zip": {
+      "description": "Postal code of the proposed address.",
+      "from": [
+        "user"
+      ],
+      "scope": [
+        "order_id"
+      ]
+    },
+    "new_payment_method_id": {
+      "description": "Payment method selected for a pending payment change or item operation.",
+      "from": [
+        "user"
+      ],
+      "scope": [
+        "order_id"
+      ]
+    },
+    "return_payment_method_id": {
+      "description": "Payment method selected for a return refund.",
+      "from": [
+        "user"
+      ],
+      "scope": [
+        "order_id"
+      ]
+    },
+    "item_ids": {
+      "description": "Complete list of existing order item IDs to modify, return, or exchange.",
+      "from": [
+        "user"
+      ],
+      "scope": [
+        "order_id"
+      ]
+    },
+    "new_item_ids": {
+      "description": "Complete list of replacement item IDs in matching positions.",
+      "from": [
+        "user"
+      ],
+      "scope": [
+        "order_id"
+      ]
+    },
+    "confirmation": {
+      "description": "Explicit customer confirmation, yes or no, for the proposed mutation.",
+      "from": [
+        "reply:confirm_cancel",
+        "reply:confirm_address",
+        "reply:confirm_payment",
+        "reply:confirm_item_change",
+        "reply:confirm_return",
+        "reply:confirm_exchange",
+        "user"
+      ],
+      "scope": [
+        "order_id"
+      ]
+    },
+    "product_id": {
+      "description": "Product type ID supplied for product information.",
+      "from": [
+        "user"
+      ],
+      "scope": []
+    },
+    "product_details": {
+      "description": "Retrieved product and variant inventory details.",
+      "from": [
+        "ok:get_product_details"
+      ],
+      "scope": [
+        "product_id"
+      ],
+      "read": {
+        "ok:get_product_details": {
+          "path": []
+        }
+      }
+    },
+    "item_id": {
+      "description": "Variant item ID supplied for item information.",
+      "from": [
+        "user"
+      ],
+      "scope": []
+    },
+    "item_details": {
+      "description": "Retrieved variant item details.",
+      "from": [
+        "ok:get_item_details"
+      ],
+      "scope": [
+        "item_id"
+      ],
+      "read": {
+        "ok:get_item_details": {
+          "path": []
+        }
+      }
+    },
+    "product_types": {
+      "description": "Available product names and product IDs.",
+      "from": [
+        "ok:list_all_product_types"
+      ],
+      "scope": [],
+      "read": {
+        "ok:list_all_product_types": {
+          "path": []
+        }
+      }
+    },
+    "cancelled_order": {
+      "description": "Order returned by a successful cancellation.",
+      "from": [
+        "ok:cancel_pending_order"
+      ],
+      "scope": [
+        "order_id"
+      ],
+      "read": {
+        "ok:cancel_pending_order": {
+          "path": []
+        }
+      }
+    },
+    "address_updated_user": {
+      "description": "User returned by a successful default-address update.",
+      "from": [
+        "ok:modify_user_address"
+      ],
+      "scope": [
+        "auth_user_id"
+      ],
+      "read": {
+        "ok:modify_user_address": {
+          "path": []
+        }
+      }
+    },
+    "order_address_updated": {
+      "description": "Order returned by a successful shipping-address update.",
+      "from": [
+        "ok:modify_pending_order_address"
+      ],
+      "scope": [
+        "order_id"
+      ],
+      "read": {
+        "ok:modify_pending_order_address": {
+          "path": []
+        }
+      }
+    },
+    "payment_updated_order": {
+      "description": "Order returned by a successful payment-method update.",
+      "from": [
+        "ok:modify_pending_order_payment"
+      ],
+      "scope": [
+        "order_id"
+      ],
+      "read": {
+        "ok:modify_pending_order_payment": {
+          "path": []
+        }
+      }
+    },
+    "items_modified_order": {
+      "description": "Order returned by a successful pending-item modification.",
+      "from": [
+        "ok:modify_pending_order_items"
+      ],
+      "scope": [
+        "order_id"
+      ],
+      "read": {
+        "ok:modify_pending_order_items": {
+          "path": []
+        }
+      }
+    },
+    "returned_order": {
+      "description": "Order returned by a successful return request.",
+      "from": [
+        "ok:return_delivered_order_items"
+      ],
+      "scope": [
+        "order_id"
+      ],
+      "read": {
+        "ok:return_delivered_order_items": {
+          "path": []
+        }
+      }
+    },
+    "exchanged_order": {
+      "description": "Order returned by a successful exchange.",
+      "from": [
+        "ok:exchange_delivered_order_items"
+      ],
+      "scope": [
+        "order_id"
+      ],
+      "read": {
+        "ok:exchange_delivered_order_items": {
+          "path": []
+        }
+      }
+    },
+    "transfer_result": {
+      "description": "Successful human-agent transfer result.",
+      "from": [
+        "ok:transfer_to_human_agents"
+      ],
+      "scope": [],
+      "read": {
+        "ok:transfer_to_human_agents": {
+          "path": []
+        }
+      }
+    }
+  },
+  "actions": {
+    "auth_by_email": {
+      "kind": "call",
+      "when": [
+        {
+          "email": "$known",
+          "auth_user_id": "$missing"
+        }
+      ],
+      "instruction": "Locate the customer's user ID by email.",
+      "tool": "find_user_id_by_email",
+      "bind": {
+        "email": "email"
+      }
+    },
+    "auth_by_name_zip": {
+      "kind": "call",
+      "when": [
+        {
+          "first_name": "$known",
+          "last_name": "$known",
+          "zip": "$known",
+          "auth_user_id": "$missing",
+          "email": "$missing"
+        }
+      ],
+      "instruction": "Locate the customer's user ID by first name, last name, and postal code.",
+      "tool": "find_user_id_by_name_zip",
+      "bind": {
+        "first_name": "first_name",
+        "last_name": "last_name",
+        "zip": "zip"
+      }
+    },
+    "ask_auth": {
+      "kind": "ask",
+      "when": [
+        {
+          "auth_user_id": "$missing",
+          "email": "$missing",
+          "first_name": "$missing"
+        },
+        {
+          "auth_user_id": "$missing",
+          "email": "$missing",
+          "first_name": "$known",
+          "last_name": "$missing"
+        },
+        {
+          "auth_user_id": "$missing",
+          "email": "$missing",
+          "first_name": "$known",
+          "last_name": "$known",
+          "zip": "$missing"
+        }
+      ],
+      "instruction": "Ask for the customer's email, or first name, last name, and postal code."
+    },
+    "auth_failed": {
+      "kind": "finish",
+      "when": [
+        {
+          "auth_lookup_failed": "$known"
+        }
+      ],
+      "instruction": "I could not authenticate this customer with the information provided."
+    },
+    "load_user": {
+      "kind": "call",
+      "when": [
+        {
+          "auth_user_id": "$known",
+          "user_details_received": "$missing"
+        }
+      ],
+      "instruction": "Retrieve the authenticated customer's profile, payment methods, and orders.",
+      "tool": "get_user_details",
+      "bind": {
+        "user_id": "auth_user_id"
+      }
+    },
+    "ask_order_id": {
+      "kind": "ask",
+      "when": [
+        {
+          "auth_user_id": "$known",
+          "order_id": "$missing"
+        }
+      ],
+      "instruction": "Ask for the order ID or the order the customer wants to discuss."
+    },
+    "lookup_order": {
+      "kind": "call",
+      "when": [
+        {
+          "auth_user_id": "$known",
+          "order_id": "$known",
+          "order_details_received": "$missing"
+        }
+      ],
+      "instruction": "Retrieve the requested order details and verify its status and ownership.",
+      "tool": "get_order_details",
+      "bind": {
+        "order_id": "order_id"
+      }
+    },
+    "ask_cancel_reason": {
+      "kind": "ask",
+      "when": [
+        {
+          "auth_user_id": "$known",
+          "order_id": "$known",
+          "order_owned": "$known",
+          "order_status": "pending",
+          "cancel_reason": "$missing"
+        }
+      ],
+      "instruction": "Ask whether the cancellation reason is no longer needed or ordered by mistake."
+    },
+    "deny_cancel_status": {
+      "kind": "finish",
+      "when": [
+        {
+          "order_status": "processed"
+        },
+        {
+          "order_status": "delivered"
+        },
+        {
+          "order_status": "cancelled"
+        },
+        {
+          "order_status": "pending (item modified)"
+        },
+        {
+          "order_status": "return requested"
+        },
+        {
+          "order_status": "exchange requested"
+        }
+      ],
+      "instruction": "This order cannot be cancelled because its current status does not permit cancellation."
+    },
+    "confirm_cancel": {
+      "kind": "ask",
+      "when": [
+        {
+          "order_status": "pending",
+          "cancel_reason": "$known",
+          "confirmation": "$missing"
+        }
+      ],
+      "instruction": "State the order ID and cancellation reason, then ask the customer to confirm with yes."
+    },
+    "cancel_order": {
+      "kind": "call",
+      "when": [
+        {
+          "auth_user_id": "$known",
+          "order_id": "$known",
+          "order_owned": "$known",
+          "order_status": "pending",
+          "cancel_reason": "$known",
+          "confirmation": "yes",
+          "cancelled_order": "$missing"
+        }
+      ],
+      "instruction": "Cancel the confirmed pending order.",
+      "tool": "cancel_pending_order",
+      "bind": {
+        "order_id": "order_id",
+        "reason": "cancel_reason"
+      }
+    },
+    "report_cancel": {
+      "kind": "finish",
+      "when": [
+        {
+          "cancelled_order": "$known"
+        }
+      ],
+      "instruction": "Tell the customer that the order was cancelled and explain the applicable refund timing from the order payment method."
+    },
+    "ask_address": {
+      "kind": "ask",
+      "when": [
+        {
+          "auth_user_id": "$known",
+          "order_id": "$known",
+          "order_owned": "$known",
+          "order_status": "pending",
+          "new_address1": "$missing"
+        }
+      ],
+      "instruction": "Ask for the complete new shipping address, including address lines, city, state, country, and postal code."
+    },
+    "confirm_address": {
+      "kind": "ask",
+      "when": [
+        {
+          "order_status": "pending",
+          "new_address1": "$known",
+          "new_address2": "$known",
+          "new_city": "$known",
+          "new_state": "$known",
+          "new_country": "$known",
+          "new_zip": "$known",
+          "confirmation": "$missing"
+        }
+      ],
+      "instruction": "List the proposed shipping address for this order and ask the customer to confirm with yes."
+    },
+    "modify_address": {
+      "kind": "call",
+      "when": [
+        {
+          "auth_user_id": "$known",
+          "order_id": "$known",
+          "order_owned": "$known",
+          "order_status": "pending",
+          "new_address1": "$known",
+          "new_address2": "$known",
+          "new_city": "$known",
+          "new_state": "$known",
+          "new_country": "$known",
+          "new_zip": "$known",
+          "confirmation": "yes",
+          "order_address_updated": "$missing"
+        }
+      ],
+      "instruction": "Apply the confirmed shipping-address change.",
+      "tool": "modify_pending_order_address",
+      "bind": {
+        "order_id": "order_id",
+        "address1": "new_address1",
+        "address2": "new_address2",
+        "city": "new_city",
+        "state": "new_state",
+        "country": "new_country",
+        "zip": "new_zip"
+      }
+    },
+    "report_address": {
+      "kind": "finish",
+      "when": [
+        {
+          "order_address_updated": "$known"
+        }
+      ],
+      "instruction": "Tell the customer that the order shipping address was updated."
+    },
+    "ask_payment": {
+      "kind": "ask",
+      "when": [
+        {
+          "auth_user_id": "$known",
+          "order_id": "$known",
+          "order_owned": "$known",
+          "order_status": "pending",
+          "new_payment_method_id": "$missing"
+        }
+      ],
+      "instruction": "Ask which existing payment method should replace the current method."
+    },
+    "confirm_payment": {
+      "kind": "ask",
+      "when": [
+        {
+          "order_status": "pending",
+          "new_payment_method_id": "$known",
+          "confirmation": "$missing"
+        }
+      ],
+      "instruction": "State the proposed payment-method change for this order and ask the customer to confirm with yes."
+    },
+    "modify_payment": {
+      "kind": "call",
+      "when": [
+        {
+          "auth_user_id": "$known",
+          "order_id": "$known",
+          "order_owned": "$known",
+          "order_status": "pending",
+          "new_payment_method_id": "$known",
+          "confirmation": "yes",
+          "payment_updated_order": "$missing"
+        }
+      ],
+      "instruction": "Apply the confirmed payment-method change.",
+      "tool": "modify_pending_order_payment",
+      "bind": {
+        "order_id": "order_id",
+        "payment_method_id": "new_payment_method_id"
+      }
+    },
+    "report_payment": {
+      "kind": "finish",
+      "when": [
+        {
+          "payment_updated_order": "$known"
+        }
+      ],
+      "instruction": "Tell the customer that the order payment method was updated and explain the applicable refund timing."
+    },
+    "ask_item_change": {
+      "kind": "ask",
+      "when": [
+        {
+          "auth_user_id": "$known",
+          "order_id": "$known",
+          "order_owned": "$known",
+          "order_status": "pending",
+          "item_ids": "$missing"
+        }
+      ],
+      "instruction": "Ask for the complete list of order item IDs to modify, the replacement item IDs in matching order, and the payment method for any price difference."
+    },
+    "confirm_item_change": {
+      "kind": "ask",
+      "when": [
+        {
+          "order_status": "pending",
+          "item_ids": "$known",
+          "new_item_ids": "$known",
+          "new_payment_method_id": "$known",
+          "confirmation": "$missing"
+        }
+      ],
+      "instruction": "List every item replacement and the payment method, remind the customer that this operation can be performed only once, and ask for confirmation with yes."
+    },
+    "modify_items": {
+      "kind": "call",
+      "when": [
+        {
+          "auth_user_id": "$known",
+          "order_id": "$known",
+          "order_owned": "$known",
+          "order_status": "pending",
+          "item_ids": "$known",
+          "new_item_ids": "$known",
+          "new_payment_method_id": "$known",
+          "confirmation": "yes",
+          "items_modified_order": "$missing"
+        }
+      ],
+      "instruction": "Apply the confirmed complete item modification.",
+      "tool": "modify_pending_order_items",
+      "bind": {
+        "order_id": "order_id",
+        "item_ids": "item_ids",
+        "new_item_ids": "new_item_ids",
+        "payment_method_id": "new_payment_method_id"
+      }
+    },
+    "report_item_change": {
+      "kind": "finish",
+      "when": [
+        {
+          "items_modified_order": "$known"
+        }
+      ],
+      "instruction": "Tell the customer that the order items were modified and report the resulting order status."
+    },
+    "ask_return": {
+      "kind": "ask",
+      "when": [
+        {
+          "auth_user_id": "$known",
+          "order_id": "$known",
+          "order_owned": "$known",
+          "order_status": "delivered",
+          "item_ids": "$missing"
+        }
+      ],
+      "instruction": "Ask for the complete list of delivered item IDs to return and the original payment method or an existing gift card for the refund."
+    },
+    "confirm_return": {
+      "kind": "ask",
+      "when": [
+        {
+          "order_status": "delivered",
+          "item_ids": "$known",
+          "return_payment_method_id": "$known",
+          "confirmation": "$missing"
+        }
+      ],
+      "instruction": "List the order ID, every item to return, and the refund payment method, then ask for confirmation with yes."
+    },
+    "return_items": {
+      "kind": "call",
+      "when": [
+        {
+          "auth_user_id": "$known",
+          "order_id": "$known",
+          "order_owned": "$known",
+          "order_status": "delivered",
+          "item_ids": "$known",
+          "return_payment_method_id": "$known",
+          "confirmation": "yes",
+          "returned_order": "$missing"
+        }
+      ],
+      "instruction": "Submit the confirmed return request.",
+      "tool": "return_delivered_order_items",
+      "bind": {
+        "order_id": "order_id",
+        "item_ids": "item_ids",
+        "payment_method_id": "return_payment_method_id"
+      }
+    },
+    "report_return": {
+      "kind": "finish",
+      "when": [
+        {
+          "returned_order": "$known"
+        }
+      ],
+      "instruction": "Tell the customer that the return was requested and that return instructions will arrive by email."
+    },
+    "ask_exchange": {
+      "kind": "ask",
+      "when": [
+        {
+          "auth_user_id": "$known",
+          "order_id": "$known",
+          "order_owned": "$known",
+          "order_status": "delivered",
+          "item_ids": "$missing"
+        }
+      ],
+      "instruction": "Ask for the complete list of delivered item IDs to exchange, matching replacement item IDs in order, and the payment method for any price difference."
+    },
+    "confirm_exchange": {
+      "kind": "ask",
+      "when": [
+        {
+          "order_status": "delivered",
+          "item_ids": "$known",
+          "new_item_ids": "$known",
+          "new_payment_method_id": "$known",
+          "confirmation": "$missing"
+        }
+      ],
+      "instruction": "List every item exchange and the payment method, remind the customer that all items must be included, and ask for confirmation with yes."
+    },
+    "exchange_items": {
+      "kind": "call",
+      "when": [
+        {
+          "auth_user_id": "$known",
+          "order_id": "$known",
+          "order_owned": "$known",
+          "order_status": "delivered",
+          "item_ids": "$known",
+          "new_item_ids": "$known",
+          "new_payment_method_id": "$known",
+          "confirmation": "yes",
+          "exchanged_order": "$missing"
+        }
+      ],
+      "instruction": "Submit the confirmed complete exchange.",
+      "tool": "exchange_delivered_order_items",
+      "bind": {
+        "order_id": "order_id",
+        "item_ids": "item_ids",
+        "new_item_ids": "new_item_ids",
+        "payment_method_id": "new_payment_method_id"
+      }
+    },
+    "report_exchange": {
+      "kind": "finish",
+      "when": [
+        {
+          "exchanged_order": "$known"
+        }
+      ],
+      "instruction": "Tell the customer that the exchange was requested and that return instructions will arrive by email."
+    },
+    "lookup_product": {
+      "kind": "call",
+      "when": [
+        {
+          "auth_user_id": "$known",
+          "product_id": "$known",
+          "product_details": "$missing"
+        }
+      ],
+      "instruction": "Retrieve the requested product and variant inventory details.",
+      "tool": "get_product_details",
+      "bind": {
+        "product_id": "product_id"
+      }
+    },
+    "report_product": {
+      "kind": "finish",
+      "when": [
+        {
+          "product_details": "$known"
+        }
+      ],
+      "instruction": "Provide the verified product details and available variants."
+    },
+    "lookup_item": {
+      "kind": "call",
+      "when": [
+        {
+          "auth_user_id": "$known",
+          "item_id": "$known",
+          "item_details": "$missing"
+        }
+      ],
+      "instruction": "Retrieve the requested variant item details.",
+      "tool": "get_item_details",
+      "bind": {
+        "item_id": "item_id"
+      }
+    },
+    "report_item": {
+      "kind": "finish",
+      "when": [
+        {
+          "item_details": "$known"
+        }
+      ],
+      "instruction": "Provide the verified item options, availability, and price."
+    },
+    "list_products": {
+      "kind": "call",
+      "when": [
+        {
+          "auth_user_id": "$known",
+          "product_types": "$missing"
+        }
+      ],
+      "instruction": "Retrieve the store's product types and product IDs.",
+      "tool": "list_all_product_types"
+    },
+    "report_products": {
+      "kind": "finish",
+      "when": [
+        {
+          "product_types": "$known"
+        }
+      ],
+      "instruction": "Provide the verified product type list."
+    },
+    "report_user": {
+      "kind": "finish",
+      "when": [
+        {
+          "user_details": "$known"
+        }
+      ],
+      "instruction": "Provide the requested verified profile, payment-method, or order information from the authenticated customer's details."
+    },
+    "deny_other_user": {
+      "kind": "finish",
+      "when": [
+        {
+          "order_owned": "$known",
+          "auth_user_id": "$known",
+          "order_user_id": "$known"
+        }
+      ],
+      "instruction": "I can help only with the authenticated customer's orders."
+    },
+    "deny_request": {
+      "kind": "finish",
+      "when": [
+        {
+          "auth_user_id": "$known",
+          "order_id": "$known",
+          "order_details_received": "$known",
+          "order_status": "processed"
+        }
+      ],
+      "instruction": "This request cannot be completed because the requested order status is not eligible for this operation."
+    },
+    "request_human": {
+      "kind": "call",
+      "when": [
+        {
+          "auth_user_id": "$known",
+          "transfer_result": "$missing"
+        }
+      ],
+      "instruction": "Transfer the customer with a summary of the unsupported request or explicit human-agent request.",
+      "tool": "transfer_to_human_agents"
+    },
+    "complete_transfer": {
+      "kind": "reply",
+      "when": [
+        {
+          "transfer_result": "$known"
+        }
+      ],
+      "instruction": "YOU ARE BEING TRANSFERRED TO A HUMAN AGENT. PLEASE HOLD ON."
+    }
+  }
+}

@@ -1,0 +1,11 @@
+Map the public Retail order/item/product/variant relationship into a compact join declaration
+for the supplied frozen executable schema. Return JSON only with these keys. Each value except tools is one
+exact field/action name, not a description or a sample value:
+order_fact (fact holding the current trusted order document), order_items (array field in that order),
+old_key (ID on each purchased item), product_key (product ID field on that item and on a product response),
+item_name (name on a purchased item), lookup_action (ID of the existing read-only product lookup action),
+lookup_param (its product-ID parameter), variants (dictionary of variants on the actual product response),
+available (boolean availability field on each variant), options (variant options mapping), price (variant price),
+old_param (list of original item IDs on a write), new_param (corresponding list of replacement item IDs),
+tools (list of all public mutation tools requiring replacements from the same product). Derive the names from
+the public source definitions. No other top-level fields, no workflow edits, no instance-specific values.

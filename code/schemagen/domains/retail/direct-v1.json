@@ -1,0 +1,10 @@
+{
+  "benchmark": "tau2",
+  "domain": "retail",
+  "sources": ["policy", "tools", "types"],
+  "evaluation": {
+    "split": "dev",
+    "seed": 300,
+    "max_steps": 150
+  }
+}

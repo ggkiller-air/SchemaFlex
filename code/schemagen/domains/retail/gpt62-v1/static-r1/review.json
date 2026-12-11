@@ -1,0 +1,54 @@
+{
+  "round": 1,
+  "static_review": {
+    "eligible_at_empty_state": [
+      "ask_authentication"
+    ],
+    "unrepresented_public_tools": [],
+    "guard_alternatives_without_explicit_identity_evidence": [
+      [
+        "cancel_order",
+        0
+      ],
+      [
+        "cancel_order",
+        1
+      ],
+      [
+        "modify_order_address",
+        0
+      ],
+      [
+        "modify_order_payment",
+        0
+      ],
+      [
+        "modify_order_items",
+        0
+      ],
+      [
+        "return_order",
+        0
+      ],
+      [
+        "exchange_order",
+        0
+      ]
+    ],
+    "call_guards_without_a_direct_success_event_dependency_or_clear": [
+      [
+        "modify_user_address",
+        0
+      ],
+      [
+        "transfer_human",
+        0
+      ],
+      [
+        "transfer_human",
+        1
+      ]
+    ],
+    "interpretation": "Pairs are [action, zero-based clause]. These are conservative syntactic checks for review, not proofs of reachability or policy violation. Inspect indirect dependencies, partial credentials, retries after errors and guards after tool success."
+  }
+}

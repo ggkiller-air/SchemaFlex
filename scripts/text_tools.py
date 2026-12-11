@@ -16,11 +16,12 @@ def translate(body):
     if not tools:
         return set()
     available = {t["function"]["name"] for t in tools}
+    example_name = next(iter(available)) if choice == "required" and len(available) == 1 else "FUNCTION"
+    example = json.dumps({"name": example_name, "arguments": {"key": "value"}}, separators=(",", ":"))
     instructions = (
         "Functions available to you: "
         + json.dumps(tools, ensure_ascii=False)
-        + '\nTo use a tool output only {"name":"FUNCTION","arguments":{"key":"value"}} with the actual values. '
-        "Choose exactly one function."
+        + f"\nTo use a tool output only {example} with the actual values. Choose exactly one function."
         if choice == "required"
         else "Functions available to you: "
         + json.dumps(tools, ensure_ascii=False)

@@ -1,0 +1,18 @@
+{
+  "operations": {
+    "propose_cancel_pending_order": "execute_cancel_pending_order",
+    "propose_modify_pending_order_address": "execute_modify_pending_order_address",
+    "propose_modify_pending_order_payment": "execute_modify_pending_order_payment",
+    "propose_modify_pending_order_items": "execute_modify_pending_order_items",
+    "propose_return_delivered_order_items": "execute_return_delivered_order_items",
+    "propose_exchange_delivered_order_items": "execute_exchange_delivered_order_items",
+    "propose_modify_user_address": "execute_modify_user_address"
+  },
+  "evidence_facts": [
+    "authenticated_user_id",
+    "profile",
+    "order",
+    "product"
+  ],
+  "instruction": "Choose one supplied action: prepare_call, ask_customer, or an eligible public read. Resolve which object the customer means, satisfy every outstanding requirement, authenticate and verify ownership, validate the required order state, and construct unbound exact arguments. Use stored verified details the customer referred to, and actively look up missing available evidence through eligible reads. Request one specific missing customer decision only when necessary. For item changes, preserve occurrences, same-product matching, availability, quantities, payment rules, and required calculations. For returns, exchanges, cancellations, and updates, include every required detail and the applicable consent requirement. When evidence and customer requests suffice, prepare_call creates a typed draft for later explicit authorization. Draft preparation performs no mutation or execution. Do not poll for consent in this declaration."
+}

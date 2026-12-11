@@ -1,0 +1,119 @@
+{
+  "method": "eca-structured",
+  "domain": "retail",
+  "model_requested": "gpt-6.2-astra",
+  "sources": [
+    "policy",
+    "tools",
+    "types"
+  ],
+  "prompt_sha256": "0b46276cce1cc3fb439f2290ba01ba515b7468f30bd7d075d3963416c325d640",
+  "materials_sha256": "7f5b8d5dfb5032ebd771d6637b9a226e41cd38f9ac2bea95e36bb4fd3e5e64de",
+  "upstream": "1746a25db265724f6fed2260934bb67f1514fad7",
+  "api": "responses",
+  "max_tokens": 65536,
+  "model_calls_planned": 1,
+  "reasoning_effort": "medium",
+  "model_returned": "gpt-6.2-astra",
+  "finish_reason": "completed",
+  "usage": {
+    "input_tokens": 12064,
+    "input_tokens_details": {
+      "cached_tokens": 4864,
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_30m_tokens": 0,
+        "ttl_12h_tokens": 0
+      }
+    },
+    "output_tokens": 7401,
+    "output_tokens_details": {
+      "reasoning_tokens": 2044
+    },
+    "total_tokens": 19465,
+    "attribution": {
+      "items": {
+        "msg_08277e58b6a0622e016b1bdf5115cc87d0953b81d6478d3830": {
+          "input_tokens": 6999,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 0,
+          "content": [
+            {
+              "input_tokens": 6999,
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "output_tokens": 0
+            }
+          ]
+        },
+        "msg_08277e58b6a0622e016b1bdf6e052887d0b02143b26cea13af": {
+          "input_tokens": 0,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 7,
+          "content": [
+            {
+              "input_tokens": 0,
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "output_tokens": 7
+            }
+          ]
+        },
+        "msg_08277e58b6a0622e016b1bdfb0338087d0864673d892d28e3f": {
+          "input_tokens": 0,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 5350,
+          "content": [
+            {
+              "input_tokens": 0,
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "output_tokens": 5350
+            }
+          ]
+        },
+        "msg_97ab36f7-6fde-5129-b306-2ab8350c541b": {
+          "input_tokens": 5063,
+          "cached_tokens": 4864,
+          "cache_write_tokens": 0,
+          "output_tokens": 0,
+          "content": [
+            {
+              "input_tokens": 5063,
+              "cached_tokens": 4864,
+              "cache_write_tokens": 0,
+              "output_tokens": 0
+            }
+          ]
+        },
+        "rs_08277e58b6a0622e016b1bdf56c81c87d08288f516be730db9": {
+          "input_tokens": 2,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 516
+        },
+        "rs_08277e58b6a0622e016b1bdf6e379887d082adf94cd30d2037": {
+          "input_tokens": 0,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 518
+        },
+        "rs_08277e58b6a0622e016b1bdf84dec887d08d85297e87270cfe": {
+          "input_tokens": 0,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 518
+        },
+        "rs_08277e58b6a0622e016b1bdf9aee5c87d0b6c69723672e55ca": {
+          "input_tokens": 0,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 492
+        }
+      }
+    }
+  }
+}

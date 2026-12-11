@@ -1,0 +1,9 @@
+Add an authenticated read-only order index to this frozen schema. Return only a single JSON declaration,
+using the exact existing fact and action names, parameter names and public response fields. The interface is:
+owner_fact (scalar verified owner ID), parent_fact (the authenticated profile document), parent_owner_key
+(field on that profile that matches owner_fact), members_key (list of owned order IDs on profile),
+lookup_action (existing read-only action to fetch one order), parameter (its single order ID argument),
+owner_key (field in returned order matching owner_fact), key (order ID field on the returned order),
+columns (array of at most six top-level order keys; include status, items, address and payment history so
+the agent can compare orders). All except columns are single strings. Use neither example IDs nor extra fields.
+The executor will acquire only listed, owned objects and index real receipts, keeping the active business target separate.

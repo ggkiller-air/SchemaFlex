@@ -1,0 +1,73 @@
+{
+  "model": "gpt-6.2-astra",
+  "status": "completed",
+  "usage": {
+    "input_tokens": 16924,
+    "input_tokens_details": {
+      "cached_tokens": 16768,
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_30m_tokens": 0,
+        "ttl_12h_tokens": 0
+      }
+    },
+    "output_tokens": 821,
+    "output_tokens_details": {
+      "reasoning_tokens": 516
+    },
+    "total_tokens": 17745,
+    "attribution": {
+      "items": {
+        "msg_092cc64a1ea99dd1016b1c1b40dcfc87d1939a36773ea9cce8": {
+          "input_tokens": 11859,
+          "cached_tokens": 11705,
+          "cache_write_tokens": 0,
+          "output_tokens": 0,
+          "content": [
+            {
+              "input_tokens": 11859,
+              "cached_tokens": 11705,
+              "cache_write_tokens": 0,
+              "output_tokens": 0
+            }
+          ]
+        },
+        "msg_092cc64a1ea99dd1016b1c1b5afa0087d1aa7a412ae2267ff0": {
+          "input_tokens": 0,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 305,
+          "content": [
+            {
+              "input_tokens": 0,
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "output_tokens": 305
+            }
+          ]
+        },
+        "msg_97ab36f7-6fde-5129-b306-2ab8350c541b": {
+          "input_tokens": 5063,
+          "cached_tokens": 5063,
+          "cache_write_tokens": 0,
+          "output_tokens": 0,
+          "content": [
+            {
+              "input_tokens": 5063,
+              "cached_tokens": 5063,
+              "cache_write_tokens": 0,
+              "output_tokens": 0
+            }
+          ]
+        },
+        "rs_092cc64a1ea99dd1016b1c1b46b35c87d1b78a65ad63718ecb": {
+          "input_tokens": 2,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 516
+        }
+      }
+    }
+  },
+  "prompt_sha256": "eb4acba1045b185096c69f41cd681e271591063e68c87c6f22709ee9270898e3"
+}

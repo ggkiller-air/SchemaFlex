@@ -1,0 +1,20 @@
+{
+  "aggregate": "available_variant_count",
+  "requires_authenticated_user": true,
+  "detect": "From the customer history, inspect the explicit current question and the supplied observed product names and IDs. Select exactly one product_id when the question remains unanswered and explicitly asks for the unfiltered number of distinct variants currently available for the whole named product across all options. Exclude requests about purchased units, prices, modifications, a specific option subset, or merely asking which alternatives exist. Select NO_QUERY when the product is not observed, the request is ambiguous, already answered, or otherwise does not meet every condition.",
+  "source": {
+    "order_items": "order.items",
+    "item_name": "order_items[].name",
+    "product_id": "order_items[].product_id",
+    "product_identity_match": "Match the named product to an observed item_name and use that item's observed product_id."
+  },
+  "lookup": {
+    "product_action": "get_product_details",
+    "product_parameter": "product_id",
+    "response_name": "name",
+    "variants": "variants"
+  },
+  "filter": "variants[].available == true",
+  "measure": "Count distinct available variant entries in the returned variants dictionary, without filtering by options, price, item name, or order quantity.",
+  "result": "Return the count only after product_action succeeds and the returned response_name and product identity are consistent with the observed customer-history match."
+}

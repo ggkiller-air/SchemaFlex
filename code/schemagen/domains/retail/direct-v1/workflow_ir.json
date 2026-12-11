@@ -1,0 +1,1782 @@
+{
+  "fields": {
+    "resolved": "boolean flag; runner terminates when true",
+    "email": "customer email address used for identity verification",
+    "first_name": "customer first name",
+    "last_name": "customer last name",
+    "zip": "customer zip code",
+    "user_id": "authenticated user id",
+    "auth_status": "status of email lookup: 'success', 'not_found', or 'error'",
+    "name_zip_auth_status": "status of name+zip lookup: 'success', 'not_found', or 'error'",
+    "user_details": "JSON string of user profile details",
+    "request_type": "classified user request: 'cancel', 'modify_payment', 'modify_items', 'modify_address', 'return', 'exchange', 'user_address', 'user_info', 'order_info', 'product_info', 'human', 'other'",
+    "order_id": "order id",
+    "order_details": "JSON string of order details",
+    "order_status": "status of order",
+    "order_user_id": "user id associated with order",
+    "confirmation": "user confirmation 'yes' or 'no'",
+    "cancellation_reason": "reason for cancellation",
+    "new_payment_method_id": "new payment method id for pending order payment modification",
+    "item_ids_json": "JSON string list of item ids",
+    "new_item_ids_json": "JSON string list of new item ids",
+    "exchange_payment_method_id": "payment method id for price difference or refund",
+    "payment_method_id": "payment method id for return refund",
+    "new_address_json": "JSON object containing address fields",
+    "cancellation_result": "result message from cancel_pending_order",
+    "modification_payment_result": "result message from modify_pending_order_payment",
+    "modification_items_result": "result message from modify_pending_order_items",
+    "modification_address_result": "result message from modify_pending_order_address",
+    "return_result": "result message from return_delivered_order_items",
+    "exchange_result": "result message from exchange_delivered_order_items",
+    "user_address_result": "result message from modify_user_address",
+    "product_list": "JSON string of product types",
+    "product_id": "product id for product details",
+    "product_details": "JSON string of product details",
+    "transfer_summary": "summary for human transfer"
+  },
+  "identity_field": "email",
+  "identity_label": "customer email address",
+  "identity_prompt": "What is your email address?",
+  "init_rules": [
+    "Set resolved to false initially.",
+    "If the opening message contains an email address, set the email field; otherwise the runner will have collected email before starting."
+  ],
+  "steps": [
+    {
+      "name": "auth_by_email",
+      "goal": "Authenticate the user by locating their user id via email",
+      "when": [
+        []
+      ],
+      "tool": "find_user_id_by_email",
+      "writes": [
+        "user_id",
+        "auth_status"
+      ],
+      "rules": [
+        "Call find_user_id_by_email using the email field",
+        "If email is missing, ask the customer for email"
+      ],
+      "parse": [
+        "If the tool returns a user id, set user_id to it and auth_status='success'",
+        "If the tool returns an error that the user is not found, set auth_status='not_found' and user_id=''",
+        "If the tool returns any other error, set auth_status='error' and user_id=''"
+      ],
+      "done": [
+        [
+          [
+            "auth_status",
+            "==",
+            "success"
+          ]
+        ],
+        [
+          [
+            "auth_status",
+            "==",
+            "not_found"
+          ]
+        ],
+        [
+          [
+            "auth_status",
+            "==",
+            "error"
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "collect_name_zip",
+      "goal": "Collect the customer's first name, last name, and zip code when email lookup fails",
+      "when": [
+        [
+          [
+            "auth_status",
+            "==",
+            "not_found"
+          ]
+        ]
+      ],
+      "tool": null,
+      "writes": [
+        "first_name",
+        "last_name",
+        "zip"
+      ],
+      "rules": [
+        "Ask the customer for their first name, last name, and zip code"
+      ],
+      "parse": [
+        "Parse the customer's response into first_name, last_name, and zip"
+      ],
+      "done": [
+        [
+          [
+            "first_name",
+            "!=",
+            ""
+          ],
+          [
+            "last_name",
+            "!=",
+            ""
+          ],
+          [
+            "zip",
+            "!=",
+            ""
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "auth_by_name_zip",
+      "goal": "Authenticate the user by locating their user id via name and zip",
+      "when": [
+        [
+          [
+            "auth_status",
+            "==",
+            "not_found"
+          ],
+          [
+            "first_name",
+            "!=",
+            ""
+          ],
+          [
+            "last_name",
+            "!=",
+            ""
+          ],
+          [
+            "zip",
+            "!=",
+            ""
+          ]
+        ]
+      ],
+      "tool": "find_user_id_by_name_zip",
+      "writes": [
+        "user_id",
+        "name_zip_auth_status"
+      ],
+      "rules": [
+        "Call find_user_id_by_name_zip using first_name, last_name, and zip"
+      ],
+      "parse": [
+        "If the tool returns a user id, set user_id and name_zip_auth_status='success'",
+        "If the tool returns an error that the user is not found, set name_zip_auth_status='not_found' and user_id=''",
+        "If the tool returns any other error, set name_zip_auth_status='error' and user_id=''"
+      ],
+      "done": [
+        [
+          [
+            "name_zip_auth_status",
+            "==",
+            "success"
+          ]
+        ],
+        [
+          [
+            "name_zip_auth_status",
+            "==",
+            "not_found"
+          ]
+        ],
+        [
+          [
+            "name_zip_auth_status",
+            "==",
+            "error"
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "auth_fail_transfer",
+      "goal": "Transfer to human agent when authentication fails",
+      "when": [
+        [
+          [
+            "auth_status",
+            "==",
+            "error"
+          ]
+        ],
+        [
+          [
+            "name_zip_auth_status",
+            "==",
+            "not_found"
+          ]
+        ],
+        [
+          [
+            "name_zip_auth_status",
+            "==",
+            "error"
+          ]
+        ]
+      ],
+      "tool": "transfer_to_human_agents",
+      "writes": [
+        "transfer_summary",
+        "resolved"
+      ],
+      "rules": [
+        "Call transfer_to_human_agents with a summary that authentication could not be completed"
+      ],
+      "parse": [
+        "Set transfer_summary to the returned message and set resolved=true"
+      ],
+      "done": [
+        [
+          [
+            "transfer_summary",
+            "!=",
+            ""
+          ],
+          [
+            "resolved",
+            "==",
+            true
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "load_user_details",
+      "goal": "Load the authenticated user's profile details",
+      "when": [
+        [
+          [
+            "user_id",
+            "!=",
+            ""
+          ]
+        ]
+      ],
+      "tool": "get_user_details",
+      "writes": [
+        "user_details"
+      ],
+      "rules": [
+        "Call get_user_details using user_id"
+      ],
+      "parse": [
+        "Store the returned user object as a JSON string in user_details"
+      ],
+      "done": [
+        [
+          [
+            "user_details",
+            "!=",
+            ""
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "identify_request",
+      "goal": "Ask the user what they would like help with and classify the request",
+      "when": [
+        [
+          [
+            "user_details",
+            "!=",
+            ""
+          ]
+        ]
+      ],
+      "tool": null,
+      "writes": [
+        "request_type"
+      ],
+      "rules": [
+        "Present the user with the available request types and ask them to choose one"
+      ],
+      "parse": [
+        "Parse the user's intent into request_type; allowed values are cancel, modify_payment, modify_items, modify_address, return, exchange, user_address, user_info, order_info, product_info, human, other"
+      ],
+      "done": [
+        [
+          [
+            "request_type",
+            "!=",
+            ""
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "collect_order_id",
+      "goal": "Collect the order ID for order-related requests",
+      "when": [
+        [
+          [
+            "request_type",
+            "==",
+            "cancel"
+          ]
+        ],
+        [
+          [
+            "request_type",
+            "==",
+            "modify_payment"
+          ]
+        ],
+        [
+          [
+            "request_type",
+            "==",
+            "modify_items"
+          ]
+        ],
+        [
+          [
+            "request_type",
+            "==",
+            "modify_address"
+          ]
+        ],
+        [
+          [
+            "request_type",
+            "==",
+            "return"
+          ]
+        ],
+        [
+          [
+            "request_type",
+            "==",
+            "exchange"
+          ]
+        ],
+        [
+          [
+            "request_type",
+            "==",
+            "order_info"
+          ]
+        ]
+      ],
+      "tool": null,
+      "writes": [
+        "order_id"
+      ],
+      "rules": [
+        "Ask the customer for the order ID"
+      ],
+      "parse": [
+        "Store the order ID in order_id"
+      ],
+      "done": [
+        [
+          [
+            "order_id",
+            "!=",
+            ""
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "get_order_details",
+      "goal": "Retrieve and verify order details, including status and ownership",
+      "when": [
+        [
+          [
+            "order_id",
+            "!=",
+            ""
+          ]
+        ]
+      ],
+      "tool": "get_order_details",
+      "writes": [
+        "order_details",
+        "order_status",
+        "order_user_id",
+        "resolved"
+      ],
+      "rules": [
+        "Call get_order_details using order_id",
+        "Verify that order_user_id matches the authenticated user_id; if not, deny and set resolved=true",
+        "If request_type is cancel or modify_payment or modify_items or modify_address and order_status is not 'pending', set resolved=true and transfer_summary='Order is not pending'",
+        "If request_type is return or exchange and order_status is not 'delivered', set resolved=true and transfer_summary='Order is not delivered'"
+      ],
+      "parse": [
+        "Store the returned order as JSON in order_details",
+        "Extract status into order_status and user_id into order_user_id",
+        "If ownership check fails, set resolved=true",
+        "If status eligibility fails as per rules, set resolved=true"
+      ],
+      "done": [
+        [
+          [
+            "order_details",
+            "!=",
+            ""
+          ]
+        ],
+        [
+          [
+            "resolved",
+            "==",
+            true
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "cancel_collect_reason",
+      "goal": "Collect the cancellation reason for pending order",
+      "when": [
+        [
+          [
+            "request_type",
+            "==",
+            "cancel"
+          ],
+          [
+            "order_status",
+            "==",
+            "pending"
+          ]
+        ]
+      ],
+      "tool": null,
+      "writes": [
+        "cancellation_reason"
+      ],
+      "rules": [
+        "Ask the customer for the cancellation reason; acceptable reasons are 'no longer needed' or 'ordered by mistake'"
+      ],
+      "parse": [
+        "Parse the reason into cancellation_reason; if not acceptable, leave cancellation_reason empty to keep asking"
+      ],
+      "done": [
+        [
+          [
+            "cancellation_reason",
+            "==",
+            "no longer needed"
+          ]
+        ],
+        [
+          [
+            "cancellation_reason",
+            "==",
+            "ordered by mistake"
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "cancel_confirm",
+      "goal": "Confirm cancellation details with the customer",
+      "when": [
+        [
+          [
+            "request_type",
+            "==",
+            "cancel"
+          ],
+          [
+            "order_status",
+            "==",
+            "pending"
+          ],
+          [
+            "cancellation_reason",
+            "!=",
+            ""
+          ]
+        ]
+      ],
+      "tool": null,
+      "writes": [
+        "confirmation",
+        "resolved"
+      ],
+      "rules": [
+        "List the order ID, reason, and ask for explicit confirmation (yes/no)"
+      ],
+      "parse": [
+        "Parse confirmation as 'yes' or 'no'; if 'no', set resolved=true while leaving confirmation='no'"
+      ],
+      "done": [
+        [
+          [
+            "confirmation",
+            "==",
+            "yes"
+          ]
+        ],
+        [
+          [
+            "confirmation",
+            "==",
+            "no"
+          ],
+          [
+            "resolved",
+            "==",
+            true
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "cancel_execute",
+      "goal": "Execute cancellation of the pending order",
+      "when": [
+        [
+          [
+            "request_type",
+            "==",
+            "cancel"
+          ],
+          [
+            "order_status",
+            "==",
+            "pending"
+          ],
+          [
+            "confirmation",
+            "==",
+            "yes"
+          ]
+        ]
+      ],
+      "tool": "cancel_pending_order",
+      "writes": [
+        "cancellation_result",
+        "resolved"
+      ],
+      "rules": [
+        "Call cancel_pending_order with order_id and cancellation_reason"
+      ],
+      "parse": [
+        "Store the result in cancellation_result and set resolved=true"
+      ],
+      "done": [
+        [
+          [
+            "cancellation_result",
+            "!=",
+            ""
+          ],
+          [
+            "resolved",
+            "==",
+            true
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "modify_payment_collect_new_method",
+      "goal": "Collect the new payment method for modifying pending order payment",
+      "when": [
+        [
+          [
+            "request_type",
+            "==",
+            "modify_payment"
+          ],
+          [
+            "order_status",
+            "==",
+            "pending"
+          ]
+        ]
+      ],
+      "tool": null,
+      "writes": [
+        "new_payment_method_id"
+      ],
+      "rules": [
+        "Ask the customer for the new payment method id; ensure it is different from the current payment method"
+      ],
+      "parse": [
+        "Store the new payment method id in new_payment_method_id"
+      ],
+      "done": [
+        [
+          [
+            "new_payment_method_id",
+            "!=",
+            ""
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "modify_payment_confirm",
+      "goal": "Confirm payment modification details",
+      "when": [
+        [
+          [
+            "request_type",
+            "==",
+            "modify_payment"
+          ],
+          [
+            "order_status",
+            "==",
+            "pending"
+          ],
+          [
+            "new_payment_method_id",
+            "!=",
+            ""
+          ]
+        ]
+      ],
+      "tool": null,
+      "writes": [
+        "confirmation",
+        "resolved"
+      ],
+      "rules": [
+        "List the order ID, current and new payment methods, and ask for explicit confirmation (yes/no)"
+      ],
+      "parse": [
+        "Parse confirmation; if 'no', set resolved=true"
+      ],
+      "done": [
+        [
+          [
+            "confirmation",
+            "==",
+            "yes"
+          ]
+        ],
+        [
+          [
+            "confirmation",
+            "==",
+            "no"
+          ],
+          [
+            "resolved",
+            "==",
+            true
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "modify_payment_execute",
+      "goal": "Execute payment modification for the pending order",
+      "when": [
+        [
+          [
+            "request_type",
+            "==",
+            "modify_payment"
+          ],
+          [
+            "order_status",
+            "==",
+            "pending"
+          ],
+          [
+            "confirmation",
+            "==",
+            "yes"
+          ]
+        ]
+      ],
+      "tool": "modify_pending_order_payment",
+      "writes": [
+        "modification_payment_result",
+        "resolved"
+      ],
+      "rules": [
+        "Call modify_pending_order_payment with order_id and new_payment_method_id"
+      ],
+      "parse": [
+        "Store the result in modification_payment_result and set resolved=true"
+      ],
+      "done": [
+        [
+          [
+            "modification_payment_result",
+            "!=",
+            ""
+          ],
+          [
+            "resolved",
+            "==",
+            true
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "modify_items_collect_items",
+      "goal": "Collect the list of item IDs to modify in the pending order",
+      "when": [
+        [
+          [
+            "request_type",
+            "==",
+            "modify_items"
+          ],
+          [
+            "order_status",
+            "==",
+            "pending"
+          ]
+        ]
+      ],
+      "tool": null,
+      "writes": [
+        "item_ids_json"
+      ],
+      "rules": [
+        "Ask the customer which item IDs they want to modify; remind them to provide all items"
+      ],
+      "parse": [
+        "Store the item IDs as a JSON string list in item_ids_json"
+      ],
+      "done": [
+        [
+          [
+            "item_ids_json",
+            "!=",
+            ""
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "modify_items_collect_new_items_payment",
+      "goal": "Collect the replacement item IDs and payment method for price difference",
+      "when": [
+        [
+          [
+            "request_type",
+            "==",
+            "modify_items"
+          ],
+          [
+            "order_status",
+            "==",
+            "pending"
+          ],
+          [
+            "item_ids_json",
+            "!=",
+            ""
+          ]
+        ]
+      ],
+      "tool": null,
+      "writes": [
+        "new_item_ids_json",
+        "exchange_payment_method_id"
+      ],
+      "rules": [
+        "Ask for the new item IDs matching the old items in order, and a payment method id for any price difference"
+      ],
+      "parse": [
+        "Store new item IDs as JSON string list in new_item_ids_json and payment method id in exchange_payment_method_id"
+      ],
+      "done": [
+        [
+          [
+            "new_item_ids_json",
+            "!=",
+            ""
+          ],
+          [
+            "exchange_payment_method_id",
+            "!=",
+            ""
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "modify_items_confirm",
+      "goal": "Confirm item modification details with the customer",
+      "when": [
+        [
+          [
+            "request_type",
+            "==",
+            "modify_items"
+          ],
+          [
+            "order_status",
+            "==",
+            "pending"
+          ],
+          [
+            "new_item_ids_json",
+            "!=",
+            ""
+          ],
+          [
+            "exchange_payment_method_id",
+            "!=",
+            ""
+          ]
+        ]
+      ],
+      "tool": null,
+      "writes": [
+        "confirmation",
+        "resolved"
+      ],
+      "rules": [
+        "List the order ID, old item IDs, new item IDs, and payment method; remind the customer to confirm all items are provided; ask for explicit confirmation (yes/no)"
+      ],
+      "parse": [
+        "Parse confirmation; if 'no', set resolved=true"
+      ],
+      "done": [
+        [
+          [
+            "confirmation",
+            "==",
+            "yes"
+          ]
+        ],
+        [
+          [
+            "confirmation",
+            "==",
+            "no"
+          ],
+          [
+            "resolved",
+            "==",
+            true
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "modify_items_execute",
+      "goal": "Execute item modification for the pending order",
+      "when": [
+        [
+          [
+            "request_type",
+            "==",
+            "modify_items"
+          ],
+          [
+            "order_status",
+            "==",
+            "pending"
+          ],
+          [
+            "confirmation",
+            "==",
+            "yes"
+          ]
+        ]
+      ],
+      "tool": "modify_pending_order_items",
+      "writes": [
+        "modification_items_result",
+        "resolved"
+      ],
+      "rules": [
+        "Call modify_pending_order_items with order_id, parsed item_ids_json, parsed new_item_ids_json, and exchange_payment_method_id"
+      ],
+      "parse": [
+        "Store the result in modification_items_result and set resolved=true"
+      ],
+      "done": [
+        [
+          [
+            "modification_items_result",
+            "!=",
+            ""
+          ],
+          [
+            "resolved",
+            "==",
+            true
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "modify_address_collect_address",
+      "goal": "Collect the new shipping address for the pending order",
+      "when": [
+        [
+          [
+            "request_type",
+            "==",
+            "modify_address"
+          ],
+          [
+            "order_status",
+            "==",
+            "pending"
+          ]
+        ]
+      ],
+      "tool": null,
+      "writes": [
+        "new_address_json"
+      ],
+      "rules": [
+        "Ask the customer for the new shipping address including address1, address2, city, state, country, and zip; address2 may be blank"
+      ],
+      "parse": [
+        "Store the full address as a JSON object string in new_address_json"
+      ],
+      "done": [
+        [
+          [
+            "new_address_json",
+            "!=",
+            ""
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "modify_address_confirm",
+      "goal": "Confirm address modification details",
+      "when": [
+        [
+          [
+            "request_type",
+            "==",
+            "modify_address"
+          ],
+          [
+            "order_status",
+            "==",
+            "pending"
+          ],
+          [
+            "new_address_json",
+            "!=",
+            ""
+          ]
+        ]
+      ],
+      "tool": null,
+      "writes": [
+        "confirmation",
+        "resolved"
+      ],
+      "rules": [
+        "List the order ID and the new address, and ask for explicit confirmation (yes/no)"
+      ],
+      "parse": [
+        "Parse confirmation; if 'no', set resolved=true"
+      ],
+      "done": [
+        [
+          [
+            "confirmation",
+            "==",
+            "yes"
+          ]
+        ],
+        [
+          [
+            "confirmation",
+            "==",
+            "no"
+          ],
+          [
+            "resolved",
+            "==",
+            true
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "modify_address_execute",
+      "goal": "Execute shipping address modification for the pending order",
+      "when": [
+        [
+          [
+            "request_type",
+            "==",
+            "modify_address"
+          ],
+          [
+            "order_status",
+            "==",
+            "pending"
+          ],
+          [
+            "confirmation",
+            "==",
+            "yes"
+          ]
+        ]
+      ],
+      "tool": "modify_pending_order_address",
+      "writes": [
+        "modification_address_result",
+        "resolved"
+      ],
+      "rules": [
+        "Call modify_pending_order_address with order_id and parsed fields from new_address_json"
+      ],
+      "parse": [
+        "Store the result in modification_address_result and set resolved=true"
+      ],
+      "done": [
+        [
+          [
+            "modification_address_result",
+            "!=",
+            ""
+          ],
+          [
+            "resolved",
+            "==",
+            true
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "return_collect_items_payment",
+      "goal": "Collect the return item IDs and refund payment method",
+      "when": [
+        [
+          [
+            "request_type",
+            "==",
+            "return"
+          ],
+          [
+            "order_status",
+            "==",
+            "delivered"
+          ]
+        ]
+      ],
+      "tool": null,
+      "writes": [
+        "item_ids_json",
+        "payment_method_id"
+      ],
+      "rules": [
+        "Ask the customer which item IDs they want to return and which payment method to receive the refund"
+      ],
+      "parse": [
+        "Store item IDs as JSON string list and payment_method_id"
+      ],
+      "done": [
+        [
+          [
+            "item_ids_json",
+            "!=",
+            ""
+          ],
+          [
+            "payment_method_id",
+            "!=",
+            ""
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "return_confirm",
+      "goal": "Confirm return details with the customer",
+      "when": [
+        [
+          [
+            "request_type",
+            "==",
+            "return"
+          ],
+          [
+            "order_status",
+            "==",
+            "delivered"
+          ],
+          [
+            "item_ids_json",
+            "!=",
+            ""
+          ],
+          [
+            "payment_method_id",
+            "!=",
+            ""
+          ]
+        ]
+      ],
+      "tool": null,
+      "writes": [
+        "confirmation",
+        "resolved"
+      ],
+      "rules": [
+        "List the order ID, items to return, and refund method; ask for explicit confirmation (yes/no)"
+      ],
+      "parse": [
+        "Parse confirmation; if 'no', set resolved=true"
+      ],
+      "done": [
+        [
+          [
+            "confirmation",
+            "==",
+            "yes"
+          ]
+        ],
+        [
+          [
+            "confirmation",
+            "==",
+            "no"
+          ],
+          [
+            "resolved",
+            "==",
+            true
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "return_execute",
+      "goal": "Execute return of delivered order items",
+      "when": [
+        [
+          [
+            "request_type",
+            "==",
+            "return"
+          ],
+          [
+            "order_status",
+            "==",
+            "delivered"
+          ],
+          [
+            "confirmation",
+            "==",
+            "yes"
+          ]
+        ]
+      ],
+      "tool": "return_delivered_order_items",
+      "writes": [
+        "return_result",
+        "resolved"
+      ],
+      "rules": [
+        "Call return_delivered_order_items with order_id, parsed item_ids_json, and payment_method_id"
+      ],
+      "parse": [
+        "Store the result in return_result and set resolved=true"
+      ],
+      "done": [
+        [
+          [
+            "return_result",
+            "!=",
+            ""
+          ],
+          [
+            "resolved",
+            "==",
+            true
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "exchange_collect_items",
+      "goal": "Collect the item IDs to exchange from the delivered order",
+      "when": [
+        [
+          [
+            "request_type",
+            "==",
+            "exchange"
+          ],
+          [
+            "order_status",
+            "==",
+            "delivered"
+          ]
+        ]
+      ],
+      "tool": null,
+      "writes": [
+        "item_ids_json"
+      ],
+      "rules": [
+        "Ask the customer which item IDs they want to exchange; remind them to provide all items"
+      ],
+      "parse": [
+        "Store item IDs as JSON string list in item_ids_json"
+      ],
+      "done": [
+        [
+          [
+            "item_ids_json",
+            "!=",
+            ""
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "exchange_collect_new_items_payment",
+      "goal": "Collect replacement item IDs and payment method for exchange",
+      "when": [
+        [
+          [
+            "request_type",
+            "==",
+            "exchange"
+          ],
+          [
+            "order_status",
+            "==",
+            "delivered"
+          ],
+          [
+            "item_ids_json",
+            "!=",
+            ""
+          ]
+        ]
+      ],
+      "tool": null,
+      "writes": [
+        "new_item_ids_json",
+        "exchange_payment_method_id"
+      ],
+      "rules": [
+        "Ask for new item IDs matching the old items, and a payment method id for price difference"
+      ],
+      "parse": [
+        "Store new item IDs JSON string and exchange_payment_method_id"
+      ],
+      "done": [
+        [
+          [
+            "new_item_ids_json",
+            "!=",
+            ""
+          ],
+          [
+            "exchange_payment_method_id",
+            "!=",
+            ""
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "exchange_confirm",
+      "goal": "Confirm exchange details with the customer",
+      "when": [
+        [
+          [
+            "request_type",
+            "==",
+            "exchange"
+          ],
+          [
+            "order_status",
+            "==",
+            "delivered"
+          ],
+          [
+            "new_item_ids_json",
+            "!=",
+            ""
+          ],
+          [
+            "exchange_payment_method_id",
+            "!=",
+            ""
+          ]
+        ]
+      ],
+      "tool": null,
+      "writes": [
+        "confirmation",
+        "resolved"
+      ],
+      "rules": [
+        "List the order ID, old item IDs, new item IDs, and payment method; remind the customer to confirm all items are provided; ask for explicit confirmation (yes/no)"
+      ],
+      "parse": [
+        "Parse confirmation; if 'no', set resolved=true"
+      ],
+      "done": [
+        [
+          [
+            "confirmation",
+            "==",
+            "yes"
+          ]
+        ],
+        [
+          [
+            "confirmation",
+            "==",
+            "no"
+          ],
+          [
+            "resolved",
+            "==",
+            true
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "exchange_execute",
+      "goal": "Execute exchange of delivered order items",
+      "when": [
+        [
+          [
+            "request_type",
+            "==",
+            "exchange"
+          ],
+          [
+            "order_status",
+            "==",
+            "delivered"
+          ],
+          [
+            "confirmation",
+            "==",
+            "yes"
+          ]
+        ]
+      ],
+      "tool": "exchange_delivered_order_items",
+      "writes": [
+        "exchange_result",
+        "resolved"
+      ],
+      "rules": [
+        "Call exchange_delivered_order_items with order_id, parsed item_ids_json, parsed new_item_ids_json, and exchange_payment_method_id"
+      ],
+      "parse": [
+        "Store the result in exchange_result and set resolved=true"
+      ],
+      "done": [
+        [
+          [
+            "exchange_result",
+            "!=",
+            ""
+          ],
+          [
+            "resolved",
+            "==",
+            true
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "modify_user_address_collect",
+      "goal": "Collect the new default address for the user profile",
+      "when": [
+        [
+          [
+            "request_type",
+            "==",
+            "user_address"
+          ]
+        ]
+      ],
+      "tool": null,
+      "writes": [
+        "new_address_json"
+      ],
+      "rules": [
+        "Ask the customer for the new default address including address1, address2, city, state, country, and zip"
+      ],
+      "parse": [
+        "Store the full address as a JSON object string in new_address_json"
+      ],
+      "done": [
+        [
+          [
+            "new_address_json",
+            "!=",
+            ""
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "modify_user_address_confirm",
+      "goal": "Confirm default address modification",
+      "when": [
+        [
+          [
+            "request_type",
+            "==",
+            "user_address"
+          ],
+          [
+            "new_address_json",
+            "!=",
+            ""
+          ]
+        ]
+      ],
+      "tool": null,
+      "writes": [
+        "confirmation",
+        "resolved"
+      ],
+      "rules": [
+        "List the new default address and ask for explicit confirmation (yes/no)"
+      ],
+      "parse": [
+        "Parse confirmation; if 'no', set resolved=true"
+      ],
+      "done": [
+        [
+          [
+            "confirmation",
+            "==",
+            "yes"
+          ]
+        ],
+        [
+          [
+            "confirmation",
+            "==",
+            "no"
+          ],
+          [
+            "resolved",
+            "==",
+            true
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "modify_user_address_execute",
+      "goal": "Execute default user address modification",
+      "when": [
+        [
+          [
+            "request_type",
+            "==",
+            "user_address"
+          ],
+          [
+            "confirmation",
+            "==",
+            "yes"
+          ]
+        ]
+      ],
+      "tool": "modify_user_address",
+      "writes": [
+        "user_address_result",
+        "resolved"
+      ],
+      "rules": [
+        "Call modify_user_address with user_id and parsed fields from new_address_json"
+      ],
+      "parse": [
+        "Store the result in user_address_result and set resolved=true"
+      ],
+      "done": [
+        [
+          [
+            "user_address_result",
+            "!=",
+            ""
+          ],
+          [
+            "resolved",
+            "==",
+            true
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "provide_user_info",
+      "goal": "Provide the user's profile information and end the conversation",
+      "when": [
+        [
+          [
+            "request_type",
+            "==",
+            "user_info"
+          ]
+        ]
+      ],
+      "tool": null,
+      "writes": [
+        "resolved"
+      ],
+      "rules": [
+        "Using user_details, present the user's profile information to the customer"
+      ],
+      "parse": [
+        "Set resolved=true after providing the information"
+      ],
+      "done": [
+        [
+          [
+            "resolved",
+            "==",
+            true
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "provide_order_info",
+      "goal": "Provide order details to the user and end the conversation",
+      "when": [
+        [
+          [
+            "request_type",
+            "==",
+            "order_info"
+          ],
+          [
+            "order_details",
+            "!=",
+            ""
+          ]
+        ]
+      ],
+      "tool": null,
+      "writes": [
+        "resolved"
+      ],
+      "rules": [
+        "Using order_details, present the order information to the customer"
+      ],
+      "parse": [
+        "Set resolved=true after providing the information"
+      ],
+      "done": [
+        [
+          [
+            "resolved",
+            "==",
+            true
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "product_info_list",
+      "goal": "List all available product types",
+      "when": [
+        [
+          [
+            "request_type",
+            "==",
+            "product_info"
+          ]
+        ]
+      ],
+      "tool": "list_all_product_types",
+      "writes": [
+        "product_list"
+      ],
+      "rules": [
+        "Call list_all_product_types to get the list of product types"
+      ],
+      "parse": [
+        "Store the returned JSON string in product_list"
+      ],
+      "done": [
+        [
+          [
+            "product_list",
+            "!=",
+            ""
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "product_info_collect_id",
+      "goal": "Collect the product ID the customer wants details about",
+      "when": [
+        [
+          [
+            "request_type",
+            "==",
+            "product_info"
+          ],
+          [
+            "product_list",
+            "!=",
+            ""
+          ]
+        ]
+      ],
+      "tool": null,
+      "writes": [
+        "product_id"
+      ],
+      "rules": [
+        "Ask the customer which product ID they want details for"
+      ],
+      "parse": [
+        "Store the product ID in product_id"
+      ],
+      "done": [
+        [
+          [
+            "product_id",
+            "!=",
+            ""
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "product_info_details",
+      "goal": "Get and provide product details and end the conversation",
+      "when": [
+        [
+          [
+            "request_type",
+            "==",
+            "product_info"
+          ],
+          [
+            "product_id",
+            "!=",
+            ""
+          ]
+        ]
+      ],
+      "tool": "get_product_details",
+      "writes": [
+        "product_details",
+        "resolved"
+      ],
+      "rules": [
+        "Call get_product_details with product_id"
+      ],
+      "parse": [
+        "Store the product details JSON in product_details and set resolved=true"
+      ],
+      "done": [
+        [
+          [
+            "product_details",
+            "!=",
+            ""
+          ],
+          [
+            "resolved",
+            "==",
+            true
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "transfer_to_human_step",
+      "goal": "Transfer the user to a human agent",
+      "when": [
+        [
+          [
+            "request_type",
+            "==",
+            "human"
+          ]
+        ]
+      ],
+      "tool": "transfer_to_human_agents",
+      "writes": [
+        "transfer_summary",
+        "resolved"
+      ],
+      "rules": [
+        "Call transfer_to_human_agents with a summary of the user's issue"
+      ],
+      "parse": [
+        "Store the result in transfer_summary and set resolved=true"
+      ],
+      "done": [
+        [
+          [
+            "transfer_summary",
+            "!=",
+            ""
+          ],
+          [
+            "resolved",
+            "==",
+            true
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "unknown_request_transfer",
+      "goal": "Transfer the user to a human agent for unrecognized requests",
+      "when": [
+        [
+          [
+            "request_type",
+            "==",
+            "other"
+          ]
+        ]
+      ],
+      "tool": "transfer_to_human_agents",
+      "writes": [
+        "transfer_summary",
+        "resolved"
+      ],
+      "rules": [
+        "Call transfer_to_human_agents with a summary that the request cannot be handled"
+      ],
+      "parse": [
+        "Store the result in transfer_summary and set resolved=true"
+      ],
+      "done": [
+        [
+          [
+            "transfer_summary",
+            "!=",
+            ""
+          ],
+          [
+            "resolved",
+            "==",
+            true
+          ]
+        ]
+      ]
+    }
+  ]
+}

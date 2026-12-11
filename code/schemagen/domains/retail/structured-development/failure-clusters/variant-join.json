@@ -1,0 +1,19 @@
+{
+  "order_fact": "order",
+  "order_items": "items",
+  "old_key": "item_id",
+  "product_key": "product_id",
+  "item_name": "name",
+  "lookup_action": "get_product_details",
+  "lookup_param": "product_id",
+  "variants": "variants",
+  "available": "available",
+  "options": "options",
+  "price": "price",
+  "old_param": "item_ids",
+  "new_param": "new_item_ids",
+  "tools": [
+    "modify_pending_order_items",
+    "exchange_delivered_order_items"
+  ]
+}

@@ -1,0 +1,29 @@
+task,split,score,cluster,first_unmatched,tool_error,reference_orders,inspected_reference_orders,reference_writes,matched_writes,successful_order_reads,write_calls,write_errors,first_unmatched_order_focused,first_unmatched_preparation_selected,variant_reference_writes,variant_matched_writes
+0,feedback,0,no_matching_proposal,exchange_delivered_order_items,,1,1,1,0,1,0,0,1,1,1,0
+1,feedback,0,proposal_not_submitted,exchange_delivered_order_items,,1,1,1,0,1,0,0,1,1,1,0
+2,feedback,0,target_order_unread,return_delivered_order_items,,1,0,1,0,1,0,0,0,0,0,0
+3,feedback,0,target_order_unread,modify_pending_order_items,,1,0,1,0,1,0,0,0,0,1,0
+4,feedback,0,write_rejected,modify_pending_order_items,Error: Variant not found,2,1,2,0,1,1,1,1,1,2,0
+10,feedback,1,solved,,,0,0,0,0,1,0,0,,,0,0
+11,feedback,0,proposal_not_submitted,return_delivered_order_items,,2,2,2,0,2,0,0,1,1,0,0
+12,feedback,1,solved,,,0,0,0,0,1,2,2,,,0,0
+13,feedback,0,write_rejected,return_delivered_order_items,Error: Payment method should be the original payment method,1,1,1,0,1,10,10,1,1,0,0
+14,feedback,0,target_order_unread,return_delivered_order_items,,2,1,2,1,1,1,0,0,0,0,0
+23,feedback,0,write_rejected,exchange_delivered_order_items,Error: Variant not found,3,2,3,0,3,1,1,1,1,3,0
+24,feedback,1,solved,,,0,0,0,0,1,0,0,,,0,0
+41,feedback,0,target_order_unread,modify_pending_order_address,,2,1,4,2,1,5,3,0,0,1,0
+42,feedback,0,no_matching_proposal,modify_pending_order_address,,2,2,4,2,2,7,1,1,1,1,0
+65,feedback,1,solved,,,0,0,0,0,1,0,0,,,0,0
+70,feedback,0,target_order_unread,exchange_delivered_order_items,,1,0,1,0,1,0,0,0,0,1,0
+75,feedback,0,write_rejected,exchange_delivered_order_items,Error: Variant not found,1,1,1,0,1,2,2,1,1,1,0
+78,feedback,0,proposal_not_submitted,modify_pending_order_address,,2,1,3,0,1,0,0,1,1,1,0
+79,feedback,0,target_order_unread,modify_pending_order_items,,1,0,1,0,2,2,2,0,0,1,0
+88,feedback,0,target_order_unread,cancel_pending_order,,1,0,1,0,1,0,0,0,0,0,0
+89,feedback,1,solved,,,1,1,1,1,1,1,0,,,0,0
+90,feedback,0,no_matching_proposal,cancel_pending_order,,1,1,1,0,1,0,0,1,1,0,0
+96,feedback,0,proposal_not_submitted,modify_pending_order_address,,1,1,2,0,1,0,0,1,1,1,0
+97,feedback,0,proposal_not_submitted,modify_pending_order_address,,1,1,2,0,1,0,0,1,1,1,0
+103,feedback,0,target_order_unread,return_delivered_order_items,,3,1,4,0,2,0,0,0,0,1,0
+104,feedback,0,target_order_unread,return_delivered_order_items,,4,2,5,2,2,4,0,0,0,1,0
+108,feedback,0,target_order_unread,return_delivered_order_items,,1,0,1,0,1,0,0,0,0,0,0
+113,feedback,0,proposal_not_submitted,cancel_pending_order,,2,1,2,0,2,0,0,1,1,0,0

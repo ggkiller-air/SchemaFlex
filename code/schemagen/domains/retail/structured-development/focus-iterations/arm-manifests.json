@@ -1,0 +1,128 @@
+{
+  "control": {
+    "schema_sha256": {
+      "retail_compiled/eca.json": "cc6693d45f16a72b2ca1df94706057ae80908c6c7b65bd246d89523a8ddd89ad"
+    },
+    "source_hash": "9fa5072aee051bd24136e26693e2f2244bd6f712ca8e7ab22dcc9010ec769865",
+    "upstream": "1746a25db265724f6fed2260934bb67f1514fad7",
+    "task_hash": "13bb3cebbccdffe6de508edc1de6f92c539a0a7a6451c7123cb632537a3c7bac",
+    "seed": 300,
+    "model": "qwen3-8b",
+    "model_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+    "precision": "bfloat16",
+    "user_model": "deepseek-flash",
+    "judge_model": "deepseek/deepseek-flash",
+    "max_steps": 150,
+    "max_tokens": 1024,
+    "env": {
+      "SCHEMAFLEX_QWEN_EXECUTION": "grounded-v1",
+      "SCHEMAFLEX_RECEIPT_INDEX": "discover"
+    }
+  },
+  "focus": {
+    "schema_sha256": {
+      "retail_compiled/eca.json": "cc6693d45f16a72b2ca1df94706057ae80908c6c7b65bd246d89523a8ddd89ad"
+    },
+    "source_hash": "9fa5072aee051bd24136e26693e2f2244bd6f712ca8e7ab22dcc9010ec769865",
+    "upstream": "1746a25db265724f6fed2260934bb67f1514fad7",
+    "task_hash": "13bb3cebbccdffe6de508edc1de6f92c539a0a7a6451c7123cb632537a3c7bac",
+    "seed": 300,
+    "model": "qwen3-8b",
+    "model_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+    "precision": "bfloat16",
+    "user_model": "deepseek-flash",
+    "judge_model": "deepseek/deepseek-flash",
+    "max_steps": 150,
+    "max_tokens": 1024,
+    "env": {
+      "SCHEMAFLEX_ORDER_FOCUS": "1",
+      "SCHEMAFLEX_QWEN_EXECUTION": "grounded-v1",
+      "SCHEMAFLEX_RECEIPT_INDEX": "discover"
+    }
+  },
+  "draft": {
+    "schema_sha256": {
+      "retail_compiled/eca.json": "2f9f7998e4af637f3b51a8e865d99d16d24b9ab8ee9d22bfcdfed276154e8519"
+    },
+    "source_hash": "599cffbfb4d65837a6d77e615f996418541bf38712173e2c18c05bd64181000d",
+    "upstream": "1746a25db265724f6fed2260934bb67f1514fad7",
+    "task_hash": "13bb3cebbccdffe6de508edc1de6f92c539a0a7a6451c7123cb632537a3c7bac",
+    "seed": 300,
+    "model": "qwen3-8b",
+    "model_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+    "precision": "bfloat16",
+    "user_model": "deepseek-flash",
+    "judge_model": "deepseek/deepseek-flash",
+    "max_steps": 150,
+    "max_tokens": 1024,
+    "env": {
+      "SCHEMAFLEX_DRAFT": "1",
+      "SCHEMAFLEX_QWEN_EXECUTION": "grounded-v1",
+      "SCHEMAFLEX_RECEIPT_INDEX": "discover"
+    }
+  },
+  "focus-draft": {
+    "schema_sha256": {
+      "retail_compiled/eca.json": "2f9f7998e4af637f3b51a8e865d99d16d24b9ab8ee9d22bfcdfed276154e8519"
+    },
+    "source_hash": "599cffbfb4d65837a6d77e615f996418541bf38712173e2c18c05bd64181000d",
+    "upstream": "1746a25db265724f6fed2260934bb67f1514fad7",
+    "task_hash": "13bb3cebbccdffe6de508edc1de6f92c539a0a7a6451c7123cb632537a3c7bac",
+    "seed": 300,
+    "model": "qwen3-8b",
+    "model_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+    "precision": "bfloat16",
+    "user_model": "deepseek-flash",
+    "judge_model": "deepseek/deepseek-flash",
+    "max_steps": 150,
+    "max_tokens": 1024,
+    "env": {
+      "SCHEMAFLEX_DRAFT": "1",
+      "SCHEMAFLEX_ORDER_FOCUS": "1",
+      "SCHEMAFLEX_QWEN_EXECUTION": "grounded-v1",
+      "SCHEMAFLEX_RECEIPT_INDEX": "discover"
+    }
+  },
+  "focus-count": {
+    "schema_sha256": {
+      "retail_compiled/eca.json": "f88d8fe051a8d66d5efd82c4712c43ee5f9db20936269410362f2c27a33494cf"
+    },
+    "source_hash": "c2ce2cbb1a414f530c325a266eec6af8161eaf510395ec6049e213b4a24de321",
+    "upstream": "1746a25db265724f6fed2260934bb67f1514fad7",
+    "task_hash": "13bb3cebbccdffe6de508edc1de6f92c539a0a7a6451c7123cb632537a3c7bac",
+    "seed": 300,
+    "model": "qwen3-8b",
+    "model_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+    "precision": "bfloat16",
+    "user_model": "deepseek-flash",
+    "judge_model": "deepseek/deepseek-flash",
+    "max_steps": 150,
+    "max_tokens": 1024,
+    "env": {
+      "SCHEMAFLEX_ORDER_FOCUS": "1",
+      "SCHEMAFLEX_QWEN_EXECUTION": "grounded-v1",
+      "SCHEMAFLEX_RECEIPT_INDEX": "discover"
+    }
+  },
+  "focus-count-grounded": {
+    "schema_sha256": {
+      "retail_compiled/eca.json": "f88d8fe051a8d66d5efd82c4712c43ee5f9db20936269410362f2c27a33494cf"
+    },
+    "source_hash": "475f37cc1a56183f7bd82a140e3cf4d2d8448084bee713773cb73cb9acf91a7e",
+    "upstream": "1746a25db265724f6fed2260934bb67f1514fad7",
+    "task_hash": "13bb3cebbccdffe6de508edc1de6f92c539a0a7a6451c7123cb632537a3c7bac",
+    "seed": 300,
+    "model": "qwen3-8b",
+    "model_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+    "precision": "bfloat16",
+    "user_model": "deepseek-flash",
+    "judge_model": "deepseek/deepseek-flash",
+    "max_steps": 150,
+    "max_tokens": 1024,
+    "env": {
+      "SCHEMAFLEX_ORDER_FOCUS": "1",
+      "SCHEMAFLEX_QWEN_EXECUTION": "grounded-v1",
+      "SCHEMAFLEX_RECEIPT_INDEX": "discover"
+    }
+  }
+}

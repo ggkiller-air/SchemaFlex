@@ -1,0 +1,1535 @@
+{
+  "round": 2,
+  "static_review": {
+    "eligible_at_empty_state": [
+      "ask_auth"
+    ],
+    "unrepresented_public_tools": [],
+    "guard_alternatives_without_explicit_identity_evidence": [],
+    "call_guards_without_a_direct_success_event_dependency_or_clear": [],
+    "interpretation": "Pairs are [action, zero-based clause]. These are conservative syntactic checks for review, not proofs of reachability or policy violation. Inspect indirect dependencies, partial credentials, retries after errors and guards after tool success."
+  },
+  "observations": [
+    {
+      "reward": 0.0,
+      "termination": "user_stop",
+      "turns": 6,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_auth": 6
+      },
+      "first_actions": [
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": [
+            "iid",
+            "intent",
+            "oid",
+            "pid",
+            "request"
+          ]
+        },
+        {
+          "turn": 3,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": [
+            "iid",
+            "intent",
+            "oid",
+            "pid",
+            "request"
+          ]
+        },
+        {
+          "turn": 6,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": [
+            "iid",
+            "intent",
+            "oid",
+            "pid",
+            "request"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "user_stop",
+      "turns": 6,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_auth": 6
+      },
+      "first_actions": [
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": []
+        },
+        {
+          "turn": 3,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": []
+        },
+        {
+          "turn": 6,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": []
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "user_stop",
+      "turns": 13,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_auth": 13
+      },
+      "first_actions": [
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": []
+        },
+        {
+          "turn": 3,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": []
+        },
+        {
+          "turn": 13,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": []
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "user_stop",
+      "turns": 8,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_auth": 8
+      },
+      "first_actions": [
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": []
+        },
+        {
+          "turn": 3,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": []
+        },
+        {
+          "turn": 8,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": []
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "user_stop",
+      "turns": 5,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_auth": 5
+      },
+      "first_actions": [
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": []
+        },
+        {
+          "turn": 3,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": []
+        },
+        {
+          "turn": 5,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": []
+        }
+      ]
+    },
+    {
+      "reward": 1.0,
+      "termination": "user_stop",
+      "turns": 13,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_auth": 13
+      },
+      "first_actions": [
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": []
+        },
+        {
+          "turn": 3,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": []
+        },
+        {
+          "turn": 13,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": []
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "user_stop",
+      "turns": 21,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_auth": 13,
+        "email_login": 2,
+        "ask_task": 6
+      },
+      "first_actions": [
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": []
+        },
+        {
+          "turn": 3,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": []
+        },
+        {
+          "turn": 21,
+          "eligible": [
+            "ask_task"
+          ],
+          "chosen": "ask_task",
+          "known_fields": [
+            "email",
+            "request",
+            "uid"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 1.0,
+      "termination": "user_stop",
+      "turns": 7,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_auth": 7
+      },
+      "first_actions": [
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": [
+            "intent",
+            "reason",
+            "request"
+          ]
+        },
+        {
+          "turn": 3,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": [
+            "intent",
+            "reason",
+            "request"
+          ]
+        },
+        {
+          "turn": 7,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": [
+            "intent",
+            "reason",
+            "request"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "user_stop",
+      "turns": 9,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_auth": 9
+      },
+      "first_actions": [
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": [
+            "intent",
+            "request"
+          ]
+        },
+        {
+          "turn": 3,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": [
+            "intent",
+            "request"
+          ]
+        },
+        {
+          "turn": 9,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": [
+            "intent",
+            "request",
+            "target"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "max_steps",
+      "turns": 75,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_auth": 1,
+        "email_login": 2,
+        "get_profile": 2,
+        "ask_order": 2,
+        "ask_task": 9,
+        "inspect_candidate": 59
+      },
+      "first_actions": [
+        "ask_auth",
+        "email_login",
+        "email_login",
+        "get_profile",
+        "ask_order",
+        "ask_task",
+        "ask_task",
+        "ask_task"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": [
+            "intent",
+            "request"
+          ]
+        },
+        {
+          "turn": 8,
+          "eligible": [
+            "ask_task"
+          ],
+          "chosen": "ask_task",
+          "known_fields": [
+            "email",
+            "request",
+            "uid"
+          ]
+        },
+        {
+          "turn": 75,
+          "eligible": [
+            "ask_order",
+            "inspect_candidate"
+          ],
+          "chosen": "inspect_candidate",
+          "known_fields": [
+            "address",
+            "email",
+            "intent",
+            "profile",
+            "request",
+            "uid"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "user_stop",
+      "turns": 9,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_auth": 9
+      },
+      "first_actions": [
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": []
+        },
+        {
+          "turn": 3,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": []
+        },
+        {
+          "turn": 9,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": []
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "user_stop",
+      "turns": 19,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_auth": 19
+      },
+      "first_actions": [
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": []
+        },
+        {
+          "turn": 3,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": []
+        },
+        {
+          "turn": 19,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": []
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "user_stop",
+      "turns": 9,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_auth": 9
+      },
+      "first_actions": [
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": []
+        },
+        {
+          "turn": 3,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": []
+        },
+        {
+          "turn": 9,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": []
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "user_stop",
+      "turns": 11,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_auth": 11
+      },
+      "first_actions": [
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": [
+            "intent",
+            "request"
+          ]
+        },
+        {
+          "turn": 3,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": [
+            "intent",
+            "request"
+          ]
+        },
+        {
+          "turn": 11,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": [
+            "intent",
+            "request"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 1.0,
+      "termination": "user_stop",
+      "turns": 9,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_auth": 9
+      },
+      "first_actions": [
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": [
+            "intent",
+            "request"
+          ]
+        },
+        {
+          "turn": 3,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": [
+            "intent",
+            "request"
+          ]
+        },
+        {
+          "turn": 9,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": [
+            "fallback",
+            "intent",
+            "request"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "user_stop",
+      "turns": 12,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_auth": 12
+      },
+      "first_actions": [
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": [
+            "expression",
+            "intent",
+            "request"
+          ]
+        },
+        {
+          "turn": 3,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": [
+            "expression",
+            "login_zip",
+            "request"
+          ]
+        },
+        {
+          "turn": 12,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": [
+            "expression",
+            "login_zip",
+            "request"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "max_steps",
+      "turns": 75,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_auth": 4,
+        "email_login": 2,
+        "get_profile": 2,
+        "get_order": 1,
+        "inspect_options": 66
+      },
+      "first_actions": [
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "email_login",
+        "email_login",
+        "get_profile",
+        "get_profile"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": [
+            "intent",
+            "request",
+            "target"
+          ]
+        },
+        {
+          "turn": 3,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": [
+            "intent",
+            "request",
+            "target"
+          ]
+        },
+        {
+          "turn": 75,
+          "eligible": [
+            "get_profile",
+            "inspect_options"
+          ],
+          "chosen": "inspect_options",
+          "known_fields": [
+            "address",
+            "email",
+            "intent",
+            "method",
+            "oid",
+            "options",
+            "order",
+            "request",
+            "selected",
+            "status",
+            "target",
+            "uid"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "user_stop",
+      "turns": 24,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_auth": 11,
+        "email_login": 1,
+        "ask_task": 12
+      },
+      "first_actions": [
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": []
+        },
+        {
+          "turn": 3,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": [
+            "request"
+          ]
+        },
+        {
+          "turn": 24,
+          "eligible": [
+            "ask_task"
+          ],
+          "chosen": "ask_task",
+          "known_fields": [
+            "email",
+            "request",
+            "target",
+            "uid"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "user_stop",
+      "turns": 9,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_auth": 9
+      },
+      "first_actions": [
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": []
+        },
+        {
+          "turn": 3,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": []
+        },
+        {
+          "turn": 9,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": []
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "user_stop",
+      "turns": 43,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_auth": 39,
+        "email_login": 2,
+        "ask_task": 2
+      },
+      "first_actions": [
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": []
+        },
+        {
+          "turn": 3,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": []
+        },
+        {
+          "turn": 43,
+          "eligible": [
+            "ask_task"
+          ],
+          "chosen": "ask_task",
+          "known_fields": [
+            "email",
+            "request",
+            "target",
+            "uid"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "max_steps",
+      "turns": 75,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_auth": 1,
+        "name_login": 74
+      },
+      "first_actions": [
+        "ask_auth",
+        "name_login",
+        "name_login",
+        "name_login",
+        "name_login",
+        "name_login",
+        "name_login",
+        "name_login"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": []
+        },
+        {
+          "turn": 4,
+          "eligible": [
+            "name_login"
+          ],
+          "chosen": "name_login",
+          "known_fields": [
+            "fallback",
+            "first",
+            "last",
+            "login_zip",
+            "request"
+          ]
+        },
+        {
+          "turn": 75,
+          "eligible": [
+            "name_login"
+          ],
+          "chosen": "name_login",
+          "known_fields": [
+            "fallback",
+            "first",
+            "last",
+            "login_zip",
+            "request"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "user_stop",
+      "turns": 16,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_auth": 16
+      },
+      "first_actions": [
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": []
+        },
+        {
+          "turn": 3,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": []
+        },
+        {
+          "turn": 16,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": []
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "max_steps",
+      "turns": 75,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_auth": 9,
+        "name_login": 2,
+        "get_profile": 64
+      },
+      "first_actions": [
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": [
+            "address",
+            "intent",
+            "request"
+          ]
+        },
+        {
+          "turn": 3,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": [
+            "address",
+            "first",
+            "intent",
+            "last",
+            "request"
+          ]
+        },
+        {
+          "turn": 75,
+          "eligible": [
+            "get_profile"
+          ],
+          "chosen": "get_profile",
+          "known_fields": [
+            "address",
+            "fallback",
+            "first",
+            "intent",
+            "last",
+            "login_zip",
+            "request",
+            "uid"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "user_stop",
+      "turns": 12,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_auth": 12
+      },
+      "first_actions": [
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": [
+            "address",
+            "intent",
+            "request",
+            "target"
+          ]
+        },
+        {
+          "turn": 3,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": [
+            "address",
+            "intent",
+            "request",
+            "target"
+          ]
+        },
+        {
+          "turn": 12,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": [
+            "address",
+            "intent",
+            "request",
+            "target"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "user_stop",
+      "turns": 18,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_auth": 18
+      },
+      "first_actions": [
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": [
+            "intent",
+            "request"
+          ]
+        },
+        {
+          "turn": 3,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": [
+            "intent",
+            "request"
+          ]
+        },
+        {
+          "turn": 18,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": [
+            "fallback",
+            "first",
+            "intent",
+            "last",
+            "request"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "max_steps",
+      "turns": 75,
+      "empty_menus": 0,
+      "tool_errors": 4,
+      "action_counts": {
+        "ask_auth": 8,
+        "email_login": 4,
+        "ask_task": 14,
+        "get_profile": 4,
+        "get_order": 2,
+        "correct_order": 2,
+        "ask_order": 3,
+        "inspect_candidate": 38
+      },
+      "first_actions": [
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "email_login",
+        "email_login",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": []
+        },
+        {
+          "turn": 3,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": [
+            "request"
+          ]
+        },
+        {
+          "turn": 75,
+          "eligible": [
+            "ask_order",
+            "inspect_candidate"
+          ],
+          "chosen": "inspect_candidate",
+          "known_fields": [
+            "email",
+            "first",
+            "intent",
+            "last",
+            "profile",
+            "request",
+            "uid"
+          ]
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "user_stop",
+      "turns": 7,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_auth": 7
+      },
+      "first_actions": [
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth",
+        "ask_auth"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": []
+        },
+        {
+          "turn": 3,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": []
+        },
+        {
+          "turn": 7,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": []
+        }
+      ]
+    },
+    {
+      "reward": 0.0,
+      "termination": "max_steps",
+      "turns": 75,
+      "empty_menus": 0,
+      "tool_errors": 0,
+      "action_counts": {
+        "ask_auth": 2,
+        "name_login": 1,
+        "get_profile": 1,
+        "get_order": 71
+      },
+      "first_actions": [
+        "ask_auth",
+        "ask_auth",
+        "name_login",
+        "get_profile",
+        "get_order",
+        "get_order",
+        "get_order",
+        "get_order"
+      ],
+      "examples": [
+        {
+          "turn": 1,
+          "eligible": [
+            "ask_auth"
+          ],
+          "chosen": "ask_auth",
+          "known_fields": [
+            "intent",
+            "request"
+          ]
+        },
+        {
+          "turn": 7,
+          "eligible": [
+            "get_order"
+          ],
+          "chosen": "get_order",
+          "known_fields": [
+            "fallback",
+            "first",
+            "intent",
+            "last",
+            "login_zip",
+            "oid",
+            "request",
+            "uid"
+          ]
+        },
+        {
+          "turn": 75,
+          "eligible": [
+            "get_order"
+          ],
+          "chosen": "get_order",
+          "known_fields": [
+            "fallback",
+            "first",
+            "intent",
+            "last",
+            "login_zip",
+            "oid",
+            "request",
+            "uid"
+          ]
+        }
+      ]
+    }
+  ]
+}

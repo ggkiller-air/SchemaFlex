@@ -1,0 +1,754 @@
+{
+  "facts": {
+    "email": {
+      "description": "Customer's own email for initial authentication.",
+      "from": [
+        "user",
+        "reply:identify",
+        "reply:fallback"
+      ],
+      "scope": []
+    },
+    "fallback_reason": {
+      "description": "Customer cannot supply email, or email lookup returned a failure message.",
+      "from": [
+        "user",
+        "reply:identify",
+        "reply:fallback",
+        "ok:find_user_id_by_email",
+        "error:find_user_id_by_email"
+      ],
+      "scope": []
+    },
+    "name_zip": {
+      "description": "Complete first name, last name and postal code offered together for authentication.",
+      "from": [
+        "user",
+        "reply:identify",
+        "reply:fallback"
+      ],
+      "scope": []
+    },
+    "user_id": {
+      "description": "Authenticated customer ID returned by a successful identity lookup. Keep for the conversation.",
+      "from": [
+        "ok:find_user_id_by_email",
+        "ok:find_user_id_by_name_zip"
+      ],
+      "scope": []
+    },
+    "identity_error": {
+      "description": "Failure message from name and postal code lookup.",
+      "from": [
+        "ok:find_user_id_by_name_zip",
+        "error:find_user_id_by_name_zip"
+      ],
+      "scope": []
+    },
+    "request": {
+      "description": "Current customer goal in their words, including the target. Replace when the customer changes goals.",
+      "from": [
+        "user",
+        "reply:identify",
+        "reply:fallback",
+        "reply:ask_goal",
+        "reply:clarify",
+        "reply:confirm",
+        "reply:recover"
+      ],
+      "scope": []
+    },
+    "intent": {
+      "description": "Classify the current goal as profile_info, order_info, product_info, default_address, cancel, shipping_address, payment, modify_items, return, exchange, deny or human. Use deny for another user's data, prohibited actions or subjective recommendations. Use human for an explicit handoff or an issue beyond available assistance.",
+      "from": [
+        "user",
+        "reply:identify",
+        "reply:fallback",
+        "reply:ask_goal",
+        "reply:clarify",
+        "reply:confirm",
+        "reply:recover"
+      ],
+      "scope": [
+        "request"
+      ]
+    },
+    "profile": {
+      "description": "Authenticated customer's returned profile including order IDs, address and payment methods.",
+      "from": [
+        "ok:get_user_details"
+      ],
+      "scope": [
+        "user_id",
+        "request"
+      ]
+    },
+    "selection": {
+      "description": "Latest customer specification or correction of target, items, quantities, options, address, reason or payment. Preserve relevant earlier details in observations.",
+      "from": [
+        "user",
+        "reply:clarify",
+        "reply:confirm",
+        "reply:recover"
+      ],
+      "scope": [
+        "request"
+      ]
+    },
+    "order_id": {
+      "description": "Target order ID verified in the authenticated profile's orders. Select only on an unambiguous match to the customer's request or subsequent selection.",
+      "from": [
+        "ok:get_user_details",
+        "user",
+        "reply:clarify",
+        "reply:recover"
+      ],
+      "scope": [
+        "profile"
+      ]
+    },
+    "status": {
+      "description": "Exact status of the selected order from a matching order record owned by the authenticated customer.",
+      "from": [
+        "ok:get_order_details"
+      ],
+      "scope": [
+        "order_id"
+      ]
+    },
+    "product": {
+      "description": "Latest product record returned for the current request. Earlier product records remain evidence for their respective IDs.",
+      "from": [
+        "ok:get_product_details"
+      ],
+      "scope": [
+        "request",
+        "user_id"
+      ]
+    },
+    "catalog": {
+      "description": "Returned product name to product ID mapping.",
+      "from": [
+        "ok:list_all_product_types"
+      ],
+      "scope": [
+        "request",
+        "user_id"
+      ]
+    },
+    "item": {
+      "description": "Latest returned variant record including item ID, options, price and availability.",
+      "from": [
+        "ok:get_item_details"
+      ],
+      "scope": [
+        "request",
+        "user_id"
+      ]
+    },
+    "amount": {
+      "description": "Latest calculation result for the current request. Use only with its originating expression.",
+      "from": [
+        "ok:calculate"
+      ],
+      "scope": [
+        "request",
+        "user_id"
+      ]
+    },
+    "reason": {
+      "description": "Customer's cancellation reason normalized to exactly 'no longer needed' or 'ordered by mistake' only when supported.",
+      "from": [
+        "user",
+        "reply:identify",
+        "reply:ask_goal",
+        "reply:clarify",
+        "reply:confirm",
+        "reply:recover"
+      ],
+      "scope": [
+        "request"
+      ]
+    },
+    "address_yes": {
+      "description": "True only for an explicit yes to the complete default-address proposal. False for a refusal. Corrections require a fresh proposal.",
+      "from": [
+        "reply:confirm"
+      ],
+      "scope": [
+        "intent",
+        "profile",
+        "selection"
+      ]
+    },
+    "order_yes": {
+      "description": "True only for an explicit yes to the complete, validated proposal for this order, with no revisions. False for a refusal. For item changes the yes must cover the complete list.",
+      "from": [
+        "reply:confirm"
+      ],
+      "scope": [
+        "intent",
+        "selection",
+        "status"
+      ]
+    },
+    "result": {
+      "description": "Successful mutation result for this request, including the updated order or profile.",
+      "from": [
+        "ok:cancel_pending_order",
+        "ok:modify_user_address",
+        "ok:modify_pending_order_address",
+        "ok:modify_pending_order_payment",
+        "ok:modify_pending_order_items",
+        "ok:return_delivered_order_items",
+        "ok:exchange_delivered_order_items"
+      ],
+      "scope": [
+        "request",
+        "user_id"
+      ]
+    },
+    "failure": {
+      "description": "Tool failure message for the current request.",
+      "from": [
+        "error:get_user_details",
+        "error:get_order_details",
+        "error:get_product_details",
+        "error:get_item_details",
+        "error:list_all_product_types",
+        "error:calculate",
+        "error:cancel_pending_order",
+        "error:modify_user_address",
+        "error:modify_pending_order_address",
+        "error:modify_pending_order_payment",
+        "error:modify_pending_order_items",
+        "error:return_delivered_order_items",
+        "error:exchange_delivered_order_items",
+        "error:transfer_to_human_agents"
+      ],
+      "scope": [
+        "request",
+        "user_id"
+      ]
+    },
+    "handoff": {
+      "description": "Successful transfer acknowledgement.",
+      "from": [
+        "ok:transfer_to_human_agents"
+      ],
+      "scope": [
+        "request",
+        "user_id"
+      ]
+    }
+  },
+  "actions": {
+    "identify": {
+      "kind": "ask",
+      "when": [
+        {
+          "user_id": "$missing",
+          "email": "$missing",
+          "fallback_reason": "$missing"
+        }
+      ],
+      "instruction": "Ask for the customer's email to locate their account, even if they supplied a user ID. If they cannot provide email, collect first name, last name and postal code."
+    },
+    "by_email": {
+      "kind": "call",
+      "tool": "find_user_id_by_email",
+      "bind": {
+        "email": "email"
+      },
+      "when": [
+        {
+          "user_id": "$missing",
+          "fallback_reason": "$missing",
+          "email": "$known"
+        }
+      ],
+      "instruction": "Locate the customer's account by email."
+    },
+    "fallback": {
+      "kind": "ask",
+      "when": [
+        {
+          "user_id": "$missing",
+          "fallback_reason": "$known",
+          "name_zip": "$missing"
+        },
+        {
+          "user_id": "$missing",
+          "identity_error": "$known"
+        }
+      ],
+      "instruction": "Ask for missing or corrected first name, last name and postal code. Use only the customer's own credentials.",
+      "clear": [
+        "name_zip",
+        "identity_error"
+      ]
+    },
+    "by_name": {
+      "kind": "call",
+      "tool": "find_user_id_by_name_zip",
+      "when": [
+        {
+          "user_id": "$missing",
+          "fallback_reason": "$known",
+          "name_zip": "$known",
+          "identity_error": "$missing"
+        }
+      ],
+      "instruction": "Use the supplied first name, last name and postal code."
+    },
+    "ask_goal": {
+      "kind": "ask",
+      "when": [
+        {
+          "user_id": "$known",
+          "request": "$missing"
+        }
+      ],
+      "instruction": "Ask what the customer would like help with."
+    },
+    "read_profile": {
+      "kind": "call",
+      "tool": "get_user_details",
+      "bind": {
+        "user_id": "user_id"
+      },
+      "when": [
+        {
+          "user_id": "$known",
+          "request": "$known",
+          "profile": "$missing",
+          "failure": "$missing"
+        }
+      ],
+      "instruction": "Read the authenticated profile when needed for account information, order identification, payment validation or an address update. Never look up another customer."
+    },
+    "read_order": {
+      "kind": "call",
+      "tool": "get_order_details",
+      "bind": {
+        "order_id": "order_id"
+      },
+      "when": [
+        {
+          "order_id": "$known",
+          "status": "$missing",
+          "failure": "$missing"
+        }
+      ],
+      "instruction": "Read the selected owned order for its details and current status. Verify the returned owner before using any information."
+    },
+    "find_products": {
+      "kind": "call",
+      "tool": "list_all_product_types",
+      "when": [
+        {
+          "user_id": "$known",
+          "request": "$known",
+          "catalog": "$missing",
+          "failure": "$missing"
+        }
+      ],
+      "instruction": "Use when a catalog listing is requested or a product name needs resolution to a product ID."
+    },
+    "read_product": {
+      "kind": "call",
+      "tool": "get_product_details",
+      "when": [
+        {
+          "user_id": "$known",
+          "request": "$known",
+          "failure": "$missing"
+        }
+      ],
+      "instruction": "Fetch one needed product by evidenced product ID for information or item selection. Check each distinct relevant product in turn. Reuse records already obtained."
+    },
+    "read_item": {
+      "kind": "call",
+      "tool": "get_item_details",
+      "when": [
+        {
+          "user_id": "$known",
+          "request": "$known",
+          "failure": "$missing"
+        }
+      ],
+      "instruction": "Fetch one needed variant by evidenced item ID for its options, availability or price. Establish product membership from order and product records."
+    },
+    "calculate_amount": {
+      "kind": "call",
+      "tool": "calculate",
+      "when": [
+        {
+          "user_id": "$known",
+          "request": "$known",
+          "failure": "$missing"
+        }
+      ],
+      "instruction": "Calculate an outstanding total or price difference from evidenced prices and quantities. Include duplicate units. Reuse the result for that expression."
+    },
+    "clarify": {
+      "kind": "ask",
+      "when": [
+        {
+          "user_id": "$known",
+          "request": "$known",
+          "result": "$missing",
+          "failure": "$missing",
+          "handoff": "$missing"
+        }
+      ],
+      "instruction": "Ask only for unresolved customer choices after using available records. Resolve ambiguous order IDs against the profile. Collect the complete address, accepted cancellation reason, item quantities, replacement options and payment choice as applicable. For an invalid choice explain the eligible choices. If all details came with the initial goal and selection is missing, ask the customer to specify their selection."
+    },
+    "confirm": {
+      "kind": "ask",
+      "when": [
+        {
+          "intent": "default_address",
+          "profile": "$known",
+          "selection": "$known",
+          "address_yes": "$missing",
+          "failure": "$missing",
+          "result": "$missing"
+        },
+        {
+          "intent": "cancel",
+          "status": "pending",
+          "reason": "$known",
+          "selection": "$known",
+          "order_yes": "$missing",
+          "failure": "$missing",
+          "result": "$missing"
+        },
+        {
+          "intent": "shipping_address",
+          "status": "pending",
+          "selection": "$known",
+          "order_yes": "$missing",
+          "failure": "$missing",
+          "result": "$missing"
+        },
+        {
+          "intent": "payment",
+          "status": "pending",
+          "selection": "$known",
+          "order_yes": "$missing",
+          "failure": "$missing",
+          "result": "$missing"
+        },
+        {
+          "intent": "modify_items",
+          "status": "pending",
+          "selection": "$known",
+          "order_yes": "$missing",
+          "failure": "$missing",
+          "result": "$missing"
+        },
+        {
+          "intent": "return",
+          "status": "delivered",
+          "selection": "$known",
+          "order_yes": "$missing",
+          "failure": "$missing",
+          "result": "$missing"
+        },
+        {
+          "intent": "exchange",
+          "status": "delivered",
+          "selection": "$known",
+          "order_yes": "$missing",
+          "failure": "$missing",
+          "result": "$missing"
+        }
+      ],
+      "instruction": "Ask for an explicit yes only once every argument is resolved and valid. List the exact operation, target and all arguments in customer-readable terms. For addresses include both street lines, city, state, country and postal code. For cancellation state the accepted reason and original refund method. For payment use one different existing method and verify gift-card coverage of the total. Explain original-payment refunds are immediate for gift cards and take 5 to 7 business days otherwise. For returns verify each purchased unit and an original payment method or existing gift card. For replacements verify each purchased unit, available different option of the same product, paired quantities, net charge or refund, selected payment method and sufficient gift-card balance for any charge. Ask the customer to confirm ALL items for the one-time item modification or exchange. Explain pending item modification prevents later modification or cancellation. For returns and exchanges explain the follow-up email, and for exchange that no new order is needed. Re-list the complete proposal after any revision."
+    },
+    "update_default": {
+      "kind": "call",
+      "tool": "modify_user_address",
+      "bind": {
+        "user_id": "user_id"
+      },
+      "when": [
+        {
+          "intent": "default_address",
+          "address_yes": true,
+          "result": "$missing",
+          "failure": "$missing"
+        }
+      ],
+      "instruction": "Apply exactly the confirmed default address.",
+      "clear": [
+        "address_yes"
+      ]
+    },
+    "cancel": {
+      "kind": "call",
+      "tool": "cancel_pending_order",
+      "bind": {
+        "order_id": "order_id",
+        "reason": "reason"
+      },
+      "when": [
+        {
+          "intent": "cancel",
+          "status": "pending",
+          "reason": "no longer needed",
+          "order_yes": true,
+          "result": "$missing",
+          "failure": "$missing"
+        },
+        {
+          "intent": "cancel",
+          "status": "pending",
+          "reason": "ordered by mistake",
+          "order_yes": true,
+          "result": "$missing",
+          "failure": "$missing"
+        }
+      ],
+      "instruction": "Cancel the exact confirmed order for the confirmed reason.",
+      "clear": [
+        "order_yes"
+      ]
+    },
+    "update_shipping": {
+      "kind": "call",
+      "tool": "modify_pending_order_address",
+      "bind": {
+        "order_id": "order_id"
+      },
+      "when": [
+        {
+          "intent": "shipping_address",
+          "status": "pending",
+          "order_yes": true,
+          "result": "$missing",
+          "failure": "$missing"
+        }
+      ],
+      "instruction": "Apply exactly the confirmed shipping address.",
+      "clear": [
+        "order_yes"
+      ]
+    },
+    "update_payment": {
+      "kind": "call",
+      "tool": "modify_pending_order_payment",
+      "bind": {
+        "order_id": "order_id"
+      },
+      "when": [
+        {
+          "intent": "payment",
+          "status": "pending",
+          "order_yes": true,
+          "result": "$missing",
+          "failure": "$missing"
+        }
+      ],
+      "instruction": "Use the single validated and confirmed replacement payment method ID.",
+      "clear": [
+        "order_yes"
+      ]
+    },
+    "update_items": {
+      "kind": "call",
+      "tool": "modify_pending_order_items",
+      "bind": {
+        "order_id": "order_id"
+      },
+      "when": [
+        {
+          "intent": "modify_items",
+          "status": "pending",
+          "order_yes": true,
+          "result": "$missing",
+          "failure": "$missing"
+        }
+      ],
+      "instruction": "Submit all confirmed old and new item IDs in corresponding positions, preserving duplicate units, with the confirmed payment method in one call.",
+      "clear": [
+        "order_yes"
+      ]
+    },
+    "return_items": {
+      "kind": "call",
+      "tool": "return_delivered_order_items",
+      "bind": {
+        "order_id": "order_id"
+      },
+      "when": [
+        {
+          "intent": "return",
+          "status": "delivered",
+          "order_yes": true,
+          "result": "$missing",
+          "failure": "$missing"
+        }
+      ],
+      "instruction": "Submit the entire confirmed return list with quantities represented by repeated item IDs and the confirmed refund method.",
+      "clear": [
+        "order_yes"
+      ]
+    },
+    "exchange_items": {
+      "kind": "call",
+      "tool": "exchange_delivered_order_items",
+      "bind": {
+        "order_id": "order_id"
+      },
+      "when": [
+        {
+          "intent": "exchange",
+          "status": "delivered",
+          "order_yes": true,
+          "result": "$missing",
+          "failure": "$missing"
+        }
+      ],
+      "instruction": "Submit all confirmed old and new item IDs in corresponding positions, preserving duplicate units, with the confirmed payment method in one call.",
+      "clear": [
+        "order_yes"
+      ]
+    },
+    "report": {
+      "kind": "finish",
+      "when": [
+        {
+          "result": "$known"
+        }
+      ],
+      "instruction": "Report the observed update and applicable refund timing or emailed return instructions. For exchange explain that no new order is needed.",
+      "clear": [
+        "request"
+      ]
+    },
+    "inform": {
+      "kind": "finish",
+      "when": [
+        {
+          "intent": "profile_info",
+          "profile": "$known"
+        },
+        {
+          "intent": "order_info",
+          "profile": "$known"
+        },
+        {
+          "intent": "product_info",
+          "catalog": "$known"
+        },
+        {
+          "intent": "product_info",
+          "product": "$known"
+        },
+        {
+          "intent": "product_info",
+          "item": "$known"
+        }
+      ],
+      "instruction": "Answer when the requested information is fully supported by authenticated records and relevant tool results. Use order details for order status, tracking and contents. Interpret database times as 24-hour EST. Give factual product information only.",
+      "clear": [
+        "request"
+      ]
+    },
+    "decline": {
+      "kind": "finish",
+      "when": [
+        {
+          "user_id": "$known",
+          "intent": "deny"
+        },
+        {
+          "order_yes": false
+        },
+        {
+          "address_yes": false
+        },
+        {
+          "status": "$known",
+          "intent": "cancel"
+        },
+        {
+          "status": "$known",
+          "intent": "shipping_address"
+        },
+        {
+          "status": "$known",
+          "intent": "payment"
+        },
+        {
+          "status": "$known",
+          "intent": "modify_items"
+        },
+        {
+          "status": "$known",
+          "intent": "return"
+        },
+        {
+          "status": "$known",
+          "intent": "exchange"
+        }
+      ],
+      "instruction": "Use only for a prohibited request, a declined proposal, or a verified ineligible status. Respect a refusal and close without updating. For ineligible orders explain that cancellation and modification require pending status, and return and exchange require delivered status. Deny other-user requests without revealing account information.",
+      "clear": [
+        "request"
+      ]
+    },
+    "recover": {
+      "kind": "ask",
+      "when": [
+        {
+          "failure": "$known"
+        }
+      ],
+      "instruction": "For a correctable failure, explain the supported issue and ask for the specific correction. Refresh affected records and obtain fresh confirmation before any write retry. If completion is uncertain, verify current state first.",
+      "clear": [
+        "failure",
+        "profile",
+        "address_yes",
+        "order_yes"
+      ]
+    },
+    "transfer": {
+      "kind": "call",
+      "tool": "transfer_to_human_agents",
+      "when": [
+        {
+          "user_id": "$known",
+          "intent": "human",
+          "handoff": "$missing"
+        },
+        {
+          "user_id": "$known",
+          "failure": "$known",
+          "handoff": "$missing"
+        },
+        {
+          "user_id": "$known",
+          "request": "$known",
+          "result": "$missing",
+          "handoff": "$missing"
+        }
+      ],
+      "instruction": "Transfer only for an explicit human-agent request or when available actions cannot resolve a permissible request. Deny prohibited requests directly. Summarize the actual issue and relevant attempts. If transfer itself failed, retry only for a recoverable failure."
+    },
+    "transferred": {
+      "kind": "finish",
+      "when": [
+        {
+          "handoff": "$known"
+        }
+      ],
+      "instruction": "Send exactly: YOU ARE BEING TRANSFERRED TO A HUMAN AGENT. PLEASE HOLD ON.",
+      "clear": [
+        "request"
+      ]
+    }
+  }
+}

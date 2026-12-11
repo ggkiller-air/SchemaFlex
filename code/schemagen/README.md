@@ -1,5 +1,7 @@
 # SchemaGen
 
+按领域开展的生成实验从 [Retail 直接生成与后续对照](domains/README.md) 开始。
+
 主评测读取 `code/schemas/*_compiled/`。从仓库根目录可重建全部主实验产物。
 
 ```bash

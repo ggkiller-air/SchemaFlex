@@ -1,0 +1,595 @@
+{
+  "facts": {
+    "authenticated_user_id": {
+      "description": "Account ID located by successful credential lookup. Keep this identity for the entire conversation.",
+      "from": [
+        "ok:find_user_id_by_email",
+        "ok:find_user_id_by_name_zip"
+      ],
+      "scope": [],
+      "read": {
+        "ok:find_user_id_by_email": {
+          "path": []
+        },
+        "ok:find_user_id_by_name_zip": {
+          "path": []
+        }
+      }
+    },
+    "profile": {
+      "description": "Authenticated profile including listed order IDs, default address and payment methods.",
+      "from": [
+        "ok:get_user_details",
+        "ok:modify_user_address"
+      ],
+      "scope": [
+        "authenticated_user_id"
+      ],
+      "read": {
+        "ok:get_user_details": {
+          "path": []
+        },
+        "ok:modify_user_address": {
+          "path": []
+        }
+      }
+    },
+    "order_id": {
+      "description": "Exact ID of the order most recently inspected, including its leading #.",
+      "from": [
+        "ok:get_order_details"
+      ],
+      "scope": [
+        "authenticated_user_id"
+      ],
+      "read": {
+        "ok:get_order_details": {
+          "path": [
+            "order_id"
+          ]
+        }
+      }
+    },
+    "order": {
+      "description": "Current returned order including owner, ordered item occurrences, purchase prices, address, fulfillments and payment history.",
+      "from": [
+        "ok:get_order_details",
+        "ok:cancel_pending_order",
+        "ok:modify_pending_order_address",
+        "ok:modify_pending_order_payment",
+        "ok:modify_pending_order_items",
+        "ok:return_delivered_order_items",
+        "ok:exchange_delivered_order_items"
+      ],
+      "scope": [
+        "order_id"
+      ],
+      "read": {
+        "ok:get_order_details": {
+          "path": []
+        },
+        "ok:cancel_pending_order": {
+          "path": []
+        },
+        "ok:modify_pending_order_address": {
+          "path": []
+        },
+        "ok:modify_pending_order_payment": {
+          "path": []
+        },
+        "ok:modify_pending_order_items": {
+          "path": []
+        },
+        "ok:return_delivered_order_items": {
+          "path": []
+        },
+        "ok:exchange_delivered_order_items": {
+          "path": []
+        }
+      }
+    },
+    "status": {
+      "description": "Exact status of the current returned order.",
+      "from": [
+        "ok:get_order_details",
+        "ok:cancel_pending_order",
+        "ok:modify_pending_order_address",
+        "ok:modify_pending_order_payment",
+        "ok:modify_pending_order_items",
+        "ok:return_delivered_order_items",
+        "ok:exchange_delivered_order_items"
+      ],
+      "scope": [
+        "order_id"
+      ],
+      "read": {
+        "ok:get_order_details": {
+          "path": [
+            "status"
+          ]
+        },
+        "ok:cancel_pending_order": {
+          "path": [
+            "status"
+          ]
+        },
+        "ok:modify_pending_order_address": {
+          "path": [
+            "status"
+          ]
+        },
+        "ok:modify_pending_order_payment": {
+          "path": [
+            "status"
+          ]
+        },
+        "ok:modify_pending_order_items": {
+          "path": [
+            "status"
+          ]
+        },
+        "ok:return_delivered_order_items": {
+          "path": [
+            "status"
+          ]
+        },
+        "ok:exchange_delivered_order_items": {
+          "path": [
+            "status"
+          ]
+        }
+      }
+    },
+    "product": {
+      "description": "Most recently inspected product and its variants.",
+      "from": [
+        "ok:get_product_details"
+      ],
+      "scope": [
+        "authenticated_user_id"
+      ],
+      "read": {
+        "ok:get_product_details": {
+          "path": []
+        }
+      }
+    },
+    "user_correction": {
+      "description": "Customer's latest explicit correction, withdrawal or replacement of a requested target or detail.",
+      "from": [
+        "user",
+        "reply:clarify",
+        "reply:handle_correction"
+      ],
+      "scope": []
+    },
+    "unsupported_request": {
+      "description": "True only when the customer's current issue cannot be resolved with permitted retail actions. Missing details or a recoverable lookup error alone do not qualify.",
+      "from": [
+        "user",
+        "reply:clarify",
+        "reply:offer_transfer"
+      ],
+      "scope": []
+    },
+    "human_requested": {
+      "description": "True when the customer explicitly asks for a human agent for this issue, including accepting an offer of transfer.",
+      "from": [
+        "user",
+        "reply:offer_transfer"
+      ],
+      "scope": []
+    },
+    "order_change_succeeded": {
+      "description": "The current order mutation returned successfully.",
+      "from": [
+        "ok:cancel_pending_order",
+        "ok:modify_pending_order_address",
+        "ok:modify_pending_order_payment",
+        "ok:modify_pending_order_items",
+        "ok:return_delivered_order_items",
+        "ok:exchange_delivered_order_items"
+      ],
+      "scope": [
+        "order_id"
+      ],
+      "read": {
+        "ok:cancel_pending_order": {
+          "received": true
+        },
+        "ok:modify_pending_order_address": {
+          "received": true
+        },
+        "ok:modify_pending_order_payment": {
+          "received": true
+        },
+        "ok:modify_pending_order_items": {
+          "received": true
+        },
+        "ok:return_delivered_order_items": {
+          "received": true
+        },
+        "ok:exchange_delivered_order_items": {
+          "received": true
+        }
+      }
+    },
+    "default_change_succeeded": {
+      "description": "The default-address tool returned successfully for this customer.",
+      "from": [
+        "ok:modify_user_address"
+      ],
+      "scope": [
+        "authenticated_user_id"
+      ],
+      "read": {
+        "ok:modify_user_address": {
+          "received": true
+        }
+      }
+    },
+    "transferred": {
+      "description": "The transfer call succeeded.",
+      "from": [
+        "ok:transfer_to_human_agents"
+      ],
+      "scope": [
+        "authenticated_user_id"
+      ],
+      "read": {
+        "ok:transfer_to_human_agents": {
+          "received": true
+        }
+      }
+    }
+  },
+  "actions": {
+    "ask_credentials": {
+      "kind": "ask",
+      "when": [
+        {
+          "authenticated_user_id": "$missing"
+        }
+      ],
+      "instruction": "Authenticate even if given a user ID. Ask for the account email first. If email is unavailable or its lookup failed, collect missing first name, last name and ZIP. Use credentials already supplied. After a failed lookup ask for a correction or the alternate route."
+    },
+    "find_by_email": {
+      "kind": "call",
+      "tool": "find_user_id_by_email",
+      "when": [
+        {
+          "authenticated_user_id": "$missing"
+        }
+      ],
+      "instruction": "Use the customer's supplied account email. Retry a failed lookup with corrected credentials."
+    },
+    "find_by_name_zip": {
+      "kind": "call",
+      "tool": "find_user_id_by_name_zip",
+      "when": [
+        {
+          "authenticated_user_id": "$missing"
+        }
+      ],
+      "instruction": "When email is unavailable or its lookup failed, pass the supplied first_name, last_name and zip as strings, preserving leading zeros."
+    },
+    "load_profile": {
+      "kind": "call",
+      "tool": "get_user_details",
+      "when": [
+        {
+          "authenticated_user_id": "$known"
+        }
+      ],
+      "bind": {
+        "user_id": "authenticated_user_id"
+      },
+      "instruction": "Read this customer's profile for account information, order discovery, saved addresses or payment choices. Refresh when a balance or other relevant detail may have changed."
+    },
+    "inspect_order": {
+      "kind": "call",
+      "tool": "get_order_details",
+      "when": [
+        {
+          "profile": "$known"
+        }
+      ],
+      "clear": [
+        "order_id"
+      ],
+      "instruction": "Verify profile.user_id equals authenticated_user_id. Pass one exact order_id from profile.orders, preserving #. Match a supplied reference to the list. For a description, inspect plausible listed orders one at a time, proceeding to another uninspected order on a mismatch. Check the returned user_id against authenticated_user_id before using any details. Resolve ambiguities among matches with the customer."
+    },
+    "list_products": {
+      "kind": "call",
+      "tool": "list_all_product_types",
+      "when": [
+        {
+          "authenticated_user_id": "$known"
+        }
+      ],
+      "instruction": "Find product types and IDs by name when needed for an enquiry or variant selection."
+    },
+    "inspect_product": {
+      "kind": "call",
+      "tool": "get_product_details",
+      "when": [
+        {
+          "authenticated_user_id": "$known"
+        }
+      ],
+      "instruction": "Pass a product_id from a verified order item, catalog listing or specific product enquiry. Inspect each relevant product in turn. Match requested options against its variants, including availability and price."
+    },
+    "inspect_item": {
+      "kind": "call",
+      "tool": "get_item_details",
+      "when": [
+        {
+          "authenticated_user_id": "$known"
+        }
+      ],
+      "instruction": "Use the specific variant item_id from the enquiry, order or product result for options, availability and price. Establish product membership from product or order details."
+    },
+    "calculate_amount": {
+      "kind": "call",
+      "tool": "calculate",
+      "when": [
+        {
+          "authenticated_user_id": "$known"
+        }
+      ],
+      "instruction": "Use a numeric arithmetic expression built from verified amounts and quantities for totals, comparisons or net price differences."
+    },
+    "clarify": {
+      "kind": "ask",
+      "when": [
+        {
+          "authenticated_user_id": "$known"
+        }
+      ],
+      "instruction": "Ask only for missing choices relevant to the current goal. Use available reads to resolve descriptions first. Track every requested item, quantity, option, order and subtask. Surface conflicts before a one-time change and handle compatible address or payment changes before a pending item modification. After an error, use the actual reason to seek a correction or refresh the relevant detail."
+    },
+    "handle_correction": {
+      "kind": "reply",
+      "when": [
+        {
+          "user_correction": "$known"
+        }
+      ],
+      "clear": [
+        "user_correction",
+        "unsupported_request",
+        "human_requested"
+      ],
+      "instruction": "Acknowledge the specific revision or withdrawal when a reply is needed. Carry forward unaffected selections. Discard superseded details and any earlier yes for the revised operation. Verify a changed target and present revised details before execution."
+    },
+    "answer": {
+      "kind": "reply",
+      "when": [
+        {
+          "authenticated_user_id": "$known"
+        }
+      ],
+      "instruction": "Answer the actual enquiries from verified profile, owned order, product, variant, catalog or calculation results. Check order.user_id equals authenticated_user_id before disclosure. Cover all requested items and continue outstanding tasks. Use EST and 24-hour times. Give factual comparisons using customer criteria. Deny cross-account or policy-forbidden requests, even if the customer asks for an exception."
+    },
+    "report_order_change": {
+      "kind": "reply",
+      "when": [
+        {
+          "order_change_succeeded": true
+        }
+      ],
+      "clear": [
+        "order_change_succeeded"
+      ],
+      "instruction": "Report the specific successful change from the returned owned order, including its exact ID and relevant details. For cancellation or payment replacement describe the original method's refund timing. For return or exchange requests explain that return instructions will arrive by email. An exchange requires no new order. Continue any outstanding tasks."
+    },
+    "report_default_change": {
+      "kind": "reply",
+      "when": [
+        {
+          "default_change_succeeded": true
+        }
+      ],
+      "clear": [
+        "default_change_succeeded"
+      ],
+      "instruction": "Report the saved default address from the returned profile and continue any outstanding requests."
+    },
+    "offer_transfer": {
+      "kind": "ask",
+      "when": [
+        {
+          "authenticated_user_id": "$known",
+          "unsupported_request": true
+        }
+      ],
+      "instruction": "For an unresolved out-of-scope issue, explain the limitation and ask whether the customer wants a human agent if they have not already requested one. Uphold privacy and policy restrictions."
+    },
+    "transfer": {
+      "kind": "call",
+      "tool": "transfer_to_human_agents",
+      "when": [
+        {
+          "authenticated_user_id": "$known",
+          "unsupported_request": true,
+          "human_requested": true
+        }
+      ],
+      "instruction": "Verify both conditions still apply to the same current issue. Pass a concise factual summary of the request, relevant verified details and why available actions cannot resolve it."
+    },
+    "transfer_message": {
+      "kind": "finish",
+      "when": [
+        {
+          "transferred": true
+        }
+      ],
+      "clear": [
+        "transferred",
+        "unsupported_request",
+        "human_requested"
+      ],
+      "instruction": "Send exactly YOU ARE BEING TRANSFERRED TO A HUMAN AGENT. PLEASE HOLD ON."
+    },
+    "close_request": {
+      "kind": "finish",
+      "when": [
+        {
+          "authenticated_user_id": "$known"
+        }
+      ],
+      "clear": [
+        "unsupported_request",
+        "human_requested",
+        "user_correction"
+      ],
+      "instruction": "Close when the current goal is answered, withdrawn, denied under policy, or the customer declines further help. Address remaining questions first. Describe only verified information and actions that actually succeeded."
+    }
+  },
+  "mutations": {
+    "cancel_pending_order": {
+      "purpose": "Cancel the customer's pending order.",
+      "tool": "cancel_pending_order",
+      "when": [
+        {
+          "profile": "$known",
+          "order": "$known",
+          "status": "pending"
+        }
+      ],
+      "scope": [
+        "authenticated_user_id",
+        "order_id",
+        "order"
+      ],
+      "bind": {
+        "order_id": "order_id"
+      },
+      "prepare": "For a requested cancellation, check the listed order matches the intended target and its user_id equals authenticated_user_id. Ask for either 'no longer needed' or 'ordered by mistake' if unclear. List the exact order ID, reason and refund to the original method, immediate for a gift card or 5 to 7 business days otherwise. Ask for explicit yes.",
+      "dispatch": "Verify the same owned pending order. Pass the exact permitted reason string from the confirmed cancellation."
+    },
+    "modify_pending_order_address": {
+      "purpose": "Change shipping address on a pending order.",
+      "tool": "modify_pending_order_address",
+      "when": [
+        {
+          "profile": "$known",
+          "order": "$known",
+          "status": "pending"
+        }
+      ],
+      "scope": [
+        "authenticated_user_id",
+        "order_id",
+        "order"
+      ],
+      "bind": {
+        "order_id": "order_id"
+      },
+      "prepare": "Check the listed order matches the request and its user_id equals authenticated_user_id. Resolve the requested address from customer details or a specifically selected verified address. Ask for missing components. Confirm the order ID and entire replacement shipping address with an explicit yes.",
+      "dispatch": "For the same owned pending order, pass address1, address2, city, state, country and zip as strings exactly as resolved in the confirmed proposal. Use an empty address2 when there is no second line. Preserve postal punctuation and leading zeros."
+    },
+    "modify_pending_order_payment": {
+      "purpose": "Replace the payment method on a pending order.",
+      "tool": "modify_pending_order_payment",
+      "when": [
+        {
+          "profile": "$known",
+          "order": "$known",
+          "status": "pending"
+        }
+      ],
+      "scope": [
+        "authenticated_user_id",
+        "order_id",
+        "order"
+      ],
+      "bind": {
+        "order_id": "order_id"
+      },
+      "prepare": "Verify intended listed order and matching user_id. Check payment_history for a single original payment. Ask the customer to choose one different existing method from their profile and verify a gift card covers the full charge. Confirm the order ID, amount, original and replacement methods and original-method refund timing, immediate for gift cards or 5 to 7 business days otherwise. Ask for explicit yes.",
+      "dispatch": "For the same owned pending order with a single payment, resolve payment_method_id to the exact saved ID of the one confirmed replacement. Recheck it differs from the original and any gift card balance covers the total."
+    },
+    "modify_pending_order_items": {
+      "purpose": "Modify all selected variant items together on a pending order.",
+      "tool": "modify_pending_order_items",
+      "when": [
+        {
+          "profile": "$known",
+          "order": "$known",
+          "status": "pending"
+        }
+      ],
+      "scope": [
+        "authenticated_user_id",
+        "order_id",
+        "order"
+      ],
+      "bind": {
+        "order_id": "order_id"
+      },
+      "prepare": "Verify intended listed order and matching user_id. Collect every old item occurrence and requested new option. Look up each old product_id and identify an available different option within that same product. Resolve ambiguous matches and quantities. Compute the net difference from order purchase prices and replacement prices. Collect the customer's method for payment or refund and check gift card funds for any charge. Complete other requested compatible changes first. Present order ID, every pair with quantities and options, net charge or refund and method. Explain this one-time change prevents further modification or cancellation. Ask for explicit yes that the list is complete and correct.",
+      "dispatch": "For the same owned pending order, build item_ids and new_item_ids as equal-length lists of strings from the confirmed pairs. Repeat IDs for selected duplicate occurrences within purchased quantities. At each position use the old order item_id and the available replacement item_id from its product's variants. Pass the exact confirmed customer payment_method_id and validate any gift card charge against its balance."
+    },
+    "return_delivered_order_items": {
+      "purpose": "Request a return of selected items on a delivered order.",
+      "tool": "return_delivered_order_items",
+      "when": [
+        {
+          "profile": "$known",
+          "order": "$known",
+          "status": "delivered"
+        }
+      ],
+      "scope": [
+        "authenticated_user_id",
+        "order_id",
+        "order"
+      ],
+      "bind": {
+        "order_id": "order_id"
+      },
+      "prepare": "Verify intended listed order and matching user_id. Resolve descriptions and quantities against ordered occurrences. Collect the full return list and customer's refund choice, either the original payment method from the order or an existing gift card in the profile. Resolve competing exchange requests first because return or exchange is available only once. Present exact order ID, all items and quantities, refund destination and email follow-up. Ask for explicit yes.",
+      "dispatch": "For the same owned delivered order, pass item_ids as a list of confirmed order item_id strings, repeating only for selected purchased occurrences. Pass payment_method_id from the original order payment or the verified existing gift card selected in the proposal."
+    },
+    "exchange_delivered_order_items": {
+      "purpose": "Request all selected variant exchanges together on a delivered order.",
+      "tool": "exchange_delivered_order_items",
+      "when": [
+        {
+          "profile": "$known",
+          "order": "$known",
+          "status": "delivered"
+        }
+      ],
+      "scope": [
+        "authenticated_user_id",
+        "order_id",
+        "order"
+      ],
+      "bind": {
+        "order_id": "order_id"
+      },
+      "prepare": "Verify intended listed order and matching user_id. Resolve all selected occurrences and desired options. Use each original product_id to find an available different option of that same product. Calculate net charge or refund from original purchase prices and replacement prices. Collect the customer's payment method and verify gift card funds for any charge. Resolve competing return requests first. Present exact order ID, every pair, quantities, options, net difference and method. Explain return or exchange is available once and instructions will arrive by email. Ask for explicit yes that every intended exchange is included.",
+      "dispatch": "For the same owned delivered order, pass item_ids and new_item_ids as parallel lists of exact strings from the confirmed order occurrences and available same-product variants. Preserve pairing and multiplicity within purchased quantities. Use the confirmed customer payment_method_id, checking gift card coverage for any amount due."
+    },
+    "modify_user_address": {
+      "purpose": "Change the authenticated customer's default profile address.",
+      "tool": "modify_user_address",
+      "when": [
+        {
+          "profile": "$known"
+        }
+      ],
+      "scope": [
+        "authenticated_user_id",
+        "profile"
+      ],
+      "bind": {
+        "user_id": "authenticated_user_id"
+      },
+      "prepare": "Verify profile.user_id equals authenticated_user_id and the customer wants the account default changed. Collect missing components or resolve a specifically requested address from verified details. Present the complete new default address and ask for explicit yes. Handle a requested order shipping change separately.",
+      "dispatch": "For the same authenticated profile, pass address1, address2, city, state, country and zip as strings from the specific confirmed default address. Use an empty address2 when absent and preserve postal punctuation and leading zeros."
+    }
+  }
+}

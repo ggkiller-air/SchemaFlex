@@ -1,0 +1,248 @@
+arm,split,task,turn,product,available,question_mentions_product_and_count
+focus-count,feedback,0,10,Mechanical Keyboard,13,0
+focus-count,feedback,0,27,Smart Thermostat,6,0
+focus-count,feedback,0,29,Mechanical Keyboard,13,0
+focus-count,feedback,0,31,Smart Thermostat,6,0
+focus-count,feedback,0,33,Mechanical Keyboard,13,0
+focus-count,feedback,0,37,Mechanical Keyboard,13,0
+focus-count,feedback,0,39,Mechanical Keyboard,13,0
+focus-count,feedback,0,43,Mechanical Keyboard,13,0
+focus-count,feedback,0,46,Mechanical Keyboard,13,0
+focus-count,feedback,0,48,Mechanical Keyboard,13,0
+focus-count,feedback,0,50,Mechanical Keyboard,13,0
+focus-count,feedback,0,52,Mechanical Keyboard,13,0
+focus-count,feedback,0,54,Mechanical Keyboard,13,0
+focus-count,feedback,0,56,Mechanical Keyboard,13,0
+focus-count,feedback,1,10,Mechanical Keyboard,13,0
+focus-count,feedback,1,14,Smart Thermostat,6,0
+focus-count,feedback,1,17,Smart Thermostat,6,0
+focus-count,feedback,1,19,Smart Thermostat,6,0
+focus-count,feedback,1,21,Smart Thermostat,6,0
+focus-count,feedback,1,23,Smart Thermostat,6,0
+focus-count,feedback,1,25,Smart Thermostat,6,0
+focus-count,feedback,1,27,Smart Thermostat,6,0
+focus-count,feedback,1,29,Smart Thermostat,6,0
+focus-count,feedback,1,31,Smart Thermostat,6,0
+focus-count,feedback,1,33,Smart Thermostat,6,0
+focus-count,feedback,1,35,Smart Thermostat,6,0
+focus-count,feedback,2,11,Smart Watch,6,0
+focus-count,feedback,2,19,T-Shirt,10,1
+focus-count,feedback,2,21,T-Shirt,10,1
+focus-count,feedback,2,23,T-Shirt,10,0
+focus-count,feedback,2,25,T-Shirt,10,0
+focus-count,feedback,2,27,T-Shirt,10,0
+focus-count,feedback,2,29,T-Shirt,10,0
+focus-count,feedback,2,31,T-Shirt,10,0
+focus-count,feedback,2,33,T-Shirt,10,0
+focus-count,feedback,3,13,T-Shirt,10,1
+focus-count,feedback,4,11,T-Shirt,10,1
+focus-count,feedback,10,7,Water Bottle,12,0
+focus-count,feedback,11,7,Water Bottle,12,0
+focus-count,feedback,11,51,Gaming Mouse,5,0
+focus-count,feedback,11,54,Gaming Mouse,5,0
+focus-count,feedback,11,56,Gaming Mouse,5,0
+focus-count,feedback,11,58,Gaming Mouse,5,0
+focus-count,feedback,11,62,Gaming Mouse,5,0
+focus-count,feedback,11,65,Gaming Mouse,5,0
+focus-count,feedback,11,68,Gaming Mouse,5,0
+focus-count,feedback,12,10,Water Bottle,12,0
+focus-count,feedback,13,8,Water Bottle,12,0
+focus-count,feedback,13,15,Water Bottle,12,0
+focus-count,feedback,13,17,Water Bottle,12,0
+focus-count,feedback,13,19,Water Bottle,12,0
+focus-count,feedback,13,21,Water Bottle,12,0
+focus-count,feedback,13,23,Water Bottle,12,0
+focus-count,feedback,13,25,Water Bottle,12,0
+focus-count,feedback,14,8,Action Camera,5,0
+focus-count,feedback,14,10,Mechanical Keyboard,13,0
+focus-count,feedback,14,16,Mechanical Keyboard,13,0
+focus-count,heldout,15,9,Hiking Boots,9,0
+focus-count,heldout,15,31,Hiking Boots,9,0
+focus-count,heldout,15,33,Hiking Boots,9,0
+focus-count,heldout,15,42,Hiking Boots,9,0
+focus-count,heldout,15,44,Hiking Boots,9,0
+focus-count,heldout,15,50,Hiking Boots,9,0
+focus-count,heldout,16,9,Wristwatch,7,0
+focus-count,heldout,18,8,Office Chair,12,0
+focus-count,heldout,18,14,Office Chair,12,0
+focus-count,heldout,18,16,Office Chair,12,0
+focus-count,heldout,18,25,Office Chair,12,0
+focus-count,heldout,18,27,Office Chair,12,0
+focus-count,heldout,19,7,Water Bottle,12,0
+focus-count,heldout,20,10,Running Shoes,5,0
+focus-count,heldout,20,27,Running Shoes,5,0
+focus-count,heldout,20,29,Running Shoes,5,0
+focus-count,heldout,20,31,Running Shoes,5,0
+focus-count,heldout,20,33,Running Shoes,5,0
+focus-count,heldout,20,35,Running Shoes,5,0
+focus-count,heldout,20,37,Running Shoes,5,0
+focus-count,heldout,20,39,Running Shoes,5,0
+focus-count,heldout,20,41,Running Shoes,5,0
+focus-count,heldout,20,43,Running Shoes,5,0
+focus-count,heldout,20,45,Running Shoes,5,0
+focus-count,heldout,20,47,Running Shoes,5,0
+focus-count,heldout,20,49,Running Shoes,5,0
+focus-count,heldout,20,51,Running Shoes,5,0
+focus-count,heldout,20,53,Running Shoes,5,0
+focus-count,heldout,20,55,Running Shoes,5,0
+focus-count,heldout,20,57,Running Shoes,5,0
+focus-count,heldout,20,59,Running Shoes,5,0
+focus-count,heldout,20,61,Running Shoes,5,0
+focus-count,heldout,20,63,Running Shoes,5,0
+focus-count,heldout,21,8,Portable Charger,5,0
+focus-count,heldout,21,10,Running Shoes,5,0
+focus-count,feedback,23,11,Luggage Set,6,0
+focus-count,feedback,23,16,Luggage Set,6,0
+focus-count,feedback,23,21,Luggage Set,6,0
+focus-count,feedback,23,23,Luggage Set,6,0
+focus-count,feedback,23,25,Luggage Set,6,0
+focus-count,feedback,23,27,Luggage Set,6,0
+focus-count,feedback,24,12,Grill,8,0
+focus-count,feedback,24,14,T-Shirt,10,0
+focus-count,heldout,33,9,Office Chair,12,0
+focus-count,heldout,33,16,Office Chair,12,0
+focus-count,heldout,33,21,Office Chair,12,0
+focus-count,heldout,33,23,Office Chair,12,0
+focus-count,heldout,33,25,Office Chair,12,0
+focus-count,heldout,33,27,Office Chair,12,0
+focus-count,heldout,34,8,Office Chair,12,0
+focus-count,heldout,39,8,Gaming Mouse,5,0
+focus-count,heldout,39,19,Gaming Mouse,5,0
+focus-count,heldout,39,31,Gaming Mouse,5,0
+focus-count,heldout,39,36,Gaming Mouse,5,0
+focus-count,heldout,39,38,Gaming Mouse,5,0
+focus-count,heldout,39,40,Gaming Mouse,5,0
+focus-count,heldout,39,42,Gaming Mouse,5,0
+focus-count,heldout,39,44,Gaming Mouse,5,0
+focus-count,heldout,40,6,Bluetooth Speaker,9,0
+focus-count,feedback,41,8,Jigsaw Puzzle,9,0
+focus-count,feedback,41,11,Jigsaw Puzzle,9,0
+focus-count,feedback,41,13,Jigsaw Puzzle,9,0
+focus-count,feedback,41,18,Jigsaw Puzzle,9,0
+focus-count,feedback,41,20,Jigsaw Puzzle,9,0
+focus-count,feedback,41,25,Jigsaw Puzzle,9,0
+focus-count,feedback,41,29,Jigsaw Puzzle,9,0
+focus-count,feedback,42,14,Garden Hose,6,0
+focus-count,feedback,42,26,Garden Hose,6,0
+focus-count,feedback,42,28,Garden Hose,6,0
+focus-count,feedback,42,30,Garden Hose,6,0
+focus-count,feedback,42,32,Garden Hose,6,0
+focus-count,feedback,42,34,Garden Hose,6,0
+focus-count,feedback,42,36,Garden Hose,6,0
+focus-count,feedback,42,43,Garden Hose,6,0
+focus-count,feedback,42,45,Garden Hose,6,0
+focus-count,feedback,42,49,Garden Hose,6,0
+focus-count,feedback,42,53,Garden Hose,6,0
+focus-count,feedback,42,59,Garden Hose,6,0
+focus-count,feedback,42,61,Garden Hose,6,0
+focus-count,feedback,42,65,Garden Hose,6,0
+focus-count,heldout,45,9,Vacuum Cleaner,9,0
+focus-count,heldout,45,20,Vacuum Cleaner,9,0
+focus-count,heldout,46,9,Air Purifier,8,0
+focus-count,heldout,46,11,Air Purifier,8,0
+focus-count,heldout,47,8,Air Purifier,8,0
+focus-count,heldout,47,15,Air Purifier,8,0
+focus-count,heldout,48,12,Air Purifier,8,0
+focus-count,heldout,48,15,Air Purifier,8,0
+focus-count,heldout,48,19,Air Purifier,8,0
+focus-count,heldout,48,23,Air Purifier,8,0
+focus-count,heldout,48,28,Air Purifier,8,0
+focus-count,heldout,48,30,Air Purifier,8,0
+focus-count,heldout,48,32,Air Purifier,8,0
+focus-count,heldout,48,34,Air Purifier,8,0
+focus-count,heldout,52,9,Digital Camera,8,0
+focus-count,heldout,53,9,Bicycle,4,0
+focus-count,heldout,64,8,Action Camera,5,0
+focus-count,heldout,64,10,Indoor Security Camera,3,0
+focus-count,heldout,64,12,Action Camera,5,0
+focus-count,feedback,70,10,Cycling Helmet,11,0
+focus-count,heldout,73,6,Espresso Machine,12,0
+focus-count,heldout,74,10,Laptop,9,0
+focus-count,heldout,74,21,Laptop,9,0
+focus-count,heldout,74,23,Laptop,9,0
+focus-count,heldout,74,28,Laptop,9,0
+focus-count,heldout,74,32,Laptop,9,0
+focus-count,heldout,74,38,Laptop,9,0
+focus-count,heldout,74,42,Laptop,9,0
+focus-count,heldout,74,44,Laptop,9,0
+focus-count,heldout,74,46,Laptop,9,0
+focus-count,heldout,74,48,Laptop,9,0
+focus-count,heldout,74,53,Laptop,9,0
+focus-count,heldout,74,55,Laptop,9,0
+focus-count,heldout,74,57,Laptop,9,0
+focus-count,heldout,74,59,Laptop,9,0
+focus-count,heldout,74,61,Laptop,9,0
+focus-count,heldout,74,64,Laptop,9,0
+focus-count,feedback,75,8,Wireless Earbuds,7,0
+focus-count,heldout,76,11,Fleece Jacket,6,0
+focus-count,feedback,78,14,Makeup Kit,7,0
+focus-count,feedback,78,28,Makeup Kit,7,0
+focus-count,feedback,78,30,Makeup Kit,7,0
+focus-count,feedback,78,33,Makeup Kit,7,0
+focus-count,feedback,78,36,Makeup Kit,7,0
+focus-count,feedback,79,9,Water Bottle,12,0
+focus-count,heldout,81,10,Hiking Boots,9,0
+focus-count,feedback,88,8,Bookshelf,15,0
+focus-count,feedback,89,7,Mechanical Keyboard,13,0
+focus-count,feedback,90,8,Digital Camera,8,0
+focus-count,heldout,93,8,Office Chair,12,0
+focus-count,heldout,93,12,Laptop,9,0
+focus-count,heldout,94,9,Office Chair,12,0
+focus-count,heldout,94,11,Laptop,9,0
+focus-count,heldout,94,14,Laptop,9,0
+focus-count,heldout,94,16,Laptop,9,0
+focus-count,heldout,94,18,Laptop,9,0
+focus-count,heldout,94,20,Laptop,9,0
+focus-count,heldout,94,22,Laptop,9,0
+focus-count,heldout,94,24,Laptop,9,0
+focus-count,heldout,94,26,Portable Charger,5,0
+focus-count,heldout,94,28,Portable Charger,5,0
+focus-count,heldout,94,30,Portable Charger,5,0
+focus-count,heldout,94,32,Portable Charger,5,0
+focus-count,heldout,94,34,Portable Charger,5,0
+focus-count,heldout,94,36,Portable Charger,5,0
+focus-count,heldout,95,8,Office Chair,12,0
+focus-count,heldout,95,10,Laptop,9,0
+focus-count,heldout,95,20,Laptop,9,0
+focus-count,feedback,96,7,Bluetooth Speaker,9,0
+focus-count,feedback,96,10,Bluetooth Speaker,9,0
+focus-count,feedback,96,12,Bluetooth Speaker,9,0
+focus-count,feedback,97,8,Bluetooth Speaker,9,0
+focus-count,feedback,97,11,Bluetooth Speaker,9,0
+focus-count,feedback,97,21,Bluetooth Speaker,9,0
+focus-count,feedback,97,25,Bluetooth Speaker,9,0
+focus-count,feedback,97,27,Bluetooth Speaker,9,0
+focus-count,feedback,97,29,Bluetooth Speaker,9,0
+focus-count,feedback,97,31,Bluetooth Speaker,9,0
+focus-count,feedback,97,33,Bluetooth Speaker,9,0
+focus-count,feedback,97,35,Bluetooth Speaker,9,0
+focus-count,feedback,97,39,Bluetooth Speaker,9,0
+focus-count,feedback,97,41,Bluetooth Speaker,9,0
+focus-count,feedback,97,43,Bluetooth Speaker,9,0
+focus-count,heldout,98,11,Bicycle,4,0
+focus-count,heldout,99,10,Bicycle,4,0
+focus-count,feedback,103,11,Bookshelf,15,0
+focus-count,feedback,103,19,Smartphone,2,0
+focus-count,feedback,103,21,Backpack,10,0
+focus-count,feedback,103,29,Backpack,10,0
+focus-count,feedback,103,31,Backpack,10,0
+focus-count,feedback,103,34,Backpack,10,0
+focus-count,feedback,103,40,Backpack,10,0
+focus-count,feedback,103,46,Luggage Set,6,0
+focus-count,feedback,103,49,Luggage Set,6,0
+focus-count,feedback,103,51,Luggage Set,6,0
+focus-count,feedback,104,10,Water Bottle,12,0
+focus-count,feedback,104,12,Smartphone,2,0
+focus-count,feedback,104,15,Jigsaw Puzzle,9,0
+focus-count,feedback,104,19,Bookshelf,15,0
+focus-count,feedback,104,26,Bookshelf,15,0
+focus-count,feedback,104,30,Backpack,10,0
+focus-count,feedback,104,34,Backpack,10,0
+focus-count,feedback,104,36,Backpack,10,0
+focus-count,feedback,104,41,Luggage Set,6,0
+focus-count,feedback,104,48,Luggage Set,6,0
+focus-count,feedback,104,50,Bookshelf,15,0
+focus-count,feedback,108,8,E-Reader,5,0
+focus-count-grounded,feedback,2,10,T-Shirt,10,1
+focus-count-grounded,feedback,3,11,T-Shirt,10,1
+focus-count-grounded,feedback,4,12,T-Shirt,10,1
